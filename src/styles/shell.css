@@ -1,0 +1,272 @@
+/* =========================================================
+   Shell de la app: marca, barra lateral, barra superior,
+   navegación inferior, carril derecho y capas a pantalla completa.
+   Breakpoints: <768 móvil · 768–1239 barra lateral compacta · ≥1000 con carril derecho · ≥1240 barra lateral completa
+   ========================================================= */
+
+/* ---------- Marca ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-eager-green);
+  font-family: var(--font-feather);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-mark { width: 48px; height: 48px; flex: none; padding: 5px 4px 3px; border-radius: 14px; background: var(--color-eager-green); object-fit: contain; }
+.brand.sm { font-size: 24px; }
+.brand.sm .brand-mark { width: 38px; height: 38px; border-radius: 11px; }
+
+/* ---------- Estructura ---------- */
+.app { min-height: 100vh; min-height: 100dvh; background: var(--surface); }
+.app-body {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  padding: 0 16px calc(var(--bottomnav-h) + var(--safe-bottom) + 32px);
+}
+.app-main { width: 100%; max-width: var(--column-w); min-width: 0; }
+.app-rail { display: none; }
+
+/* ---------- Barra superior (móvil y tablet) ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: calc(var(--topbar-h) + var(--safe-top));
+  padding: var(--safe-top) 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border-bottom: 2px solid var(--line);
+}
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  font-weight: 800;
+  font-size: var(--text-nav-label);
+  color: var(--hare);
+}
+.stat-chip > img { width: 30px; height: 30px; }
+.stat-chip.is-streak { color: var(--orange); }
+.stat-chip.is-xp { color: var(--color-spark-blue); }
+.stat-chip.is-hearts { color: var(--red); }
+.stat-chip.is-off { color: var(--hare); }
+.stat-chip.is-off img { filter: grayscale(1); opacity: .55; }
+button.stat-chip:hover { background: var(--surface-soft); }
+.course-flag {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--course, var(--color-eager-green));
+  color: #fff;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--course, var(--color-eager-green)) 72%, #000);
+}
+.course-flag.lg { width: 56px; height: 46px; border-radius: 12px; }
+.topbar .avatar-btn { padding: 0; border: 0; background: none; border-radius: 50%; }
+
+/* ---------- Navegación inferior (móvil) ---------- */
+.bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  height: calc(var(--bottomnav-h) + var(--safe-bottom));
+  padding: 6px 8px var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(var(--nav-count, 4), 1fr);
+  gap: 4px;
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+}
+.bottomnav button {
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  padding: 0;
+}
+.bottomnav button.is-active { background: var(--blue-wash); border-color: var(--blue-edge); }
+.nav-icon { position: relative; display: block; width: 32px; height: 32px; }
+.nav-icon img { width: 100%; height: 100%; }
+
+/* ---------- Barra lateral (tablet / escritorio) ---------- */
+.sidebar { display: none; }
+.sidebar-nav { display: grid; gap: 8px; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--text-body);
+  font-weight: 800;
+  font-size: var(--text-nav-label);
+  letter-spacing: var(--tracking-nav-label);
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+.sidebar-link:hover { background: var(--surface-soft); }
+.sidebar-link.is-active { background: var(--blue-wash); border-color: var(--blue-edge); color: var(--color-spark-blue); }
+.sidebar-link .nav-icon { flex: none; }
+.sidebar-link .avatar { flex: none; }
+
+/* ---------- Carril derecho ---------- */
+.rail-stats { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 12px 0 8px; }
+.rail-card { display: grid; gap: 16px; }
+.rail-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rail-card-head h3 { font-weight: 800; font-size: var(--text-subheading); line-height: 1.2; color: var(--text-strong); }
+.rail-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-spark-blue);
+  font-weight: 800;
+  font-size: var(--text-nav-label);
+  letter-spacing: var(--tracking-nav-label);
+  text-transform: uppercase;
+}
+.rail-link:hover { color: var(--blue-edge); }
+.quest-row { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: center; }
+.quest-row img, .quest-row .quest-icon { width: 48px; height: 48px; }
+.quest-row b { display: block; font-weight: 800; font-size: var(--text-body-size); color: var(--text-strong); margin-bottom: 8px; }
+.quest-row .progress { --bar: var(--gold); }
+.quest-meta { display: flex; align-items: center; gap: 12px; }
+.quest-meta .progress { flex: 1; }
+.quest-meta span { font-weight: 800; font-size: var(--text-caption); color: var(--hare); min-width: 46px; text-align: right; }
+.weak-row { display: grid; gap: 6px; }
+.weak-row > div { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: var(--text-small); color: var(--text-body); }
+.weak-row b { color: var(--text-strong); }
+.weak-row .progress { --bar: var(--color-spark-blue); }
+.rail-promo { display: grid; grid-template-columns: 1fr 116px; gap: 12px; align-items: center; }
+.rail-promo h3 { font-weight: 800; font-size: 19px; color: var(--text-strong); margin-bottom: 6px; }
+.rail-promo p { font-size: var(--text-small); color: var(--text-body); line-height: 1.4; }
+.rail-promo img { width: 116px; height: auto; }
+.rail-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; padding: 8px 0 24px; }
+.rail-footer button { border: 0; background: none; padding: 0; color: var(--text-muted); font-weight: 800; font-size: var(--text-caption); text-transform: uppercase; letter-spacing: var(--tracking-nav-label); }
+.rail-footer button:hover { color: var(--text-body); }
+
+/* ---------- Tablet: barra lateral compacta ---------- */
+@media (min-width: 768px) {
+  .bottomnav { display: none; }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: 88px;
+    padding: 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border-right: 2px solid var(--line);
+    background: var(--surface);
+  }
+  .sidebar .brand { justify-content: center; padding: 0; }
+  .sidebar .brand-word { display: none; }
+  .sidebar-link { justify-content: center; padding: 0; gap: 0; }
+  .sidebar-link .label { display: none; }
+  .sidebar-bottom { margin-top: auto; display: grid; gap: 8px; }
+  .topbar { margin-left: 88px; padding-left: 24px; padding-right: 24px; justify-content: flex-end; gap: 16px; }
+  .app-body { margin-left: 88px; padding: 24px 24px 64px; }
+}
+
+/* ---------- Laptop: aparece el carril derecho ---------- */
+@media (min-width: 1000px) {
+  .topbar { display: none; }
+  .app-body { gap: 32px; padding: 0 32px 64px; }
+  .app-main { padding-top: 24px; }
+  .app-rail {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    width: var(--rail-w);
+    flex: none;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-bottom: 24px;
+    scrollbar-width: none;
+  }
+}
+
+/* ---------- Escritorio completo: barra lateral con textos ---------- */
+@media (min-width: 1240px) {
+  .sidebar { width: var(--sidebar-w); padding: 24px 16px; }
+  .sidebar .brand { justify-content: flex-start; padding: 4px 8px 8px; font-size: 32px; }
+  .sidebar .brand-word { display: inline; }
+  .sidebar-link { justify-content: flex-start; padding: 0 16px; gap: 18px; height: 60px; }
+  .sidebar-link .label { display: inline; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar .nav-icon { width: 38px; height: 38px; }
+  .sidebar .nav-icon svg { width: 36px; height: 36px; }
+  .sidebar-link > .avatar, .sidebar-link > .course-flag { width: 38px !important; }
+  .sidebar-link > .avatar { height: 38px !important; }
+  .sidebar-link > .course-flag { height: 33px !important; }
+  .app-body { margin-left: var(--sidebar-w); gap: 40px; }
+}
+
+/* ---------- Capas a pantalla completa (lección, guía, perfil…) ---------- */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  animation: slide-up .2s ease-out;
+}
+.layer-page { min-height: 100%; display: flex; flex-direction: column; }
+.layer-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: calc(16px + var(--safe-top)) 16px 16px;
+  background: var(--surface);
+}
+.layer-head .titles { min-width: 0; flex: 1; }
+.layer-head h2 { font-weight: 800; font-size: 19px; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer-body { width: 100%; max-width: 960px; margin: 0 auto; padding: 8px 16px calc(32px + var(--safe-bottom)); flex: 1; }
+@media (min-width: 768px) {
+  .layer-head { padding: 24px 40px; }
+  .layer-body { padding-left: 32px; padding-right: 32px; }
+}
+
+/* Modal centrado (vacío, confirmaciones) */
+.empty-state {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+  text-align: center;
+}
+.empty-state img { width: min(320px, 70vw); height: auto; }
+.empty-state h2 { font-weight: 800; font-size: var(--text-title); color: var(--text-strong); }
+.empty-state p { max-width: 420px; color: var(--text-body); }
+.empty-state .btn { min-width: 240px; }

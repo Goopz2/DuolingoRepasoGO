@@ -1,0 +1,119 @@
+/* =========================================================
+   Repaso GO · Tokens de diseño
+   Basado en DESIGN.md (Duolingo — "Playful classroom mascot on white paper").
+   Toda la UI debe consumir estas variables; no escribas colores sueltos.
+   ========================================================= */
+:root {
+  /* Paleta principal (DESIGN.md) */
+  --color-eager-green: #58cc02;
+  --color-storybook-green: #d7ffb8;
+  --color-spark-blue: #1cb0f6;
+  --color-fresh-leaf: #a5ed6e;
+  --color-night-ink: #000437;
+  --color-paper-white: #ffffff;
+  --color-charcoal: #4b4b4b;
+  --color-pencil-gray: #777777;
+  --color-faded-gray: #afafaf;
+
+  /* Tonos de apoyo de la app (bordes "sticker" y estados) */
+  --green-lip: #58a700;
+  --green-ink: #58a700;
+  --blue-lip: #1899d6;
+  --blue-ink: #1899d6;
+  --blue-wash: #ddf4ff;
+  --blue-edge: #84d8ff;
+  --red: #ff4b4b;
+  --red-lip: #ea2b2b;
+  --red-wash: #ffdfe0;
+  --red-edge: #ffb2b2;
+  --gold: #ffc800;
+  --gold-lip: #e5a400;
+  --orange: #ff9600;
+  --orange-lip: #e08600;
+  --purple: #ce82ff;
+  --purple-lip: #a568cc;
+  --swan: #e5e5e5;      /* bordes y pistas vacías */
+  --polar: #f7f7f7;     /* superficies suaves */
+  --hare: #afafaf;      /* bloqueado / deshabilitado */
+  --hare-lip: #b7b7b7;
+
+  /* Roles semánticos */
+  --text-strong: var(--color-charcoal);
+  --text-body: var(--color-pencil-gray);
+  --text-muted: var(--color-faded-gray);
+  --surface: var(--color-paper-white);
+  --surface-soft: var(--polar);
+  --line: var(--swan);
+  --accent: var(--color-spark-blue);
+  --success: var(--color-eager-green);
+  --success-wash: var(--color-storybook-green);
+
+  /* Tipografía — feather → Nunito 900, duolingo-sans → Nunito */
+  --font-feather: 'Nunito', 'Feather Bold', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-duolingo-sans: 'Nunito', 'DIN Next Rounded', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-caption: 13px;
+  --text-nav-label: 15px;
+  --tracking-nav-label: 0.053em;
+  --text-small: 15px;
+  --text-title: 26px;       /* títulos de pantalla */
+  --text-body-size: 17px;
+  --text-subheading: 19px;
+  --text-heading-sm: 32px;
+  --text-heading: 48px;
+  --text-display: 64px;
+
+  /* Espaciado (base 4px) */
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  --spacing-48: 48px;
+  --spacing-64: 64px;
+
+  /* Formas */
+  --radius-xl: 12px;     /* botones, pills, links, nav */
+  --radius-card: 16px;   /* tarjetas */
+  --radius-pill: 999px;
+  --lip: 4px;            /* "borde inferior" tipo sticker */
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --sidebar-w: 272px;
+  --rail-w: 320px;
+  --column-w: 760px;
+  --topbar-h: 58px;
+  --bottomnav-h: 66px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* La escala crece con la pantalla: en computadora todo se lee y se toca más grande. */
+@media (min-width: 768px) {
+  :root {
+    --text-caption: 14px;
+    --text-small: 16px;
+    --text-nav-label: 16px;
+    --text-body-size: 18px;
+    --text-subheading: 21px;
+    --text-title: 32px;
+  }
+}
+@media (min-width: 1240px) {
+  :root {
+    --text-caption: 15px;
+    --text-small: 17px;
+    --text-nav-label: 17px;
+    --text-body-size: 19px;
+    --text-subheading: 23px;
+    --text-heading-sm: 38px;
+    --text-title: 38px;
+    --rail-w: 350px;
+    --radius-xl: 14px;
+    --radius-card: 20px;
+  }
+}
+@media (min-width: 1400px) { :root { --rail-w: 390px; --column-w: 820px; } }
+@media (min-width: 1700px) { :root { --sidebar-w: 300px; --rail-w: 440px; --column-w: 960px; } }

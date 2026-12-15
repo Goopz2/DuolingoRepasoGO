@@ -1,0 +1,134 @@
+import { supabase, supabaseConfigured } from './supabaseClient';
+
+export const today = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+export const scopedProgressKey = (storageKey, userId) => userId ? `${storageKey}::${userId}` : storageKey;
+
+export function ensureScopedProgress(storageKey, userId) {
+  const key = scopedProgressKey(storageKey, userId);
+  if (userId) migrateLegacyProgress(storageKey, key, userId);
+  return key;
+}
+
+export const freshProgress = () => ({
+  xp: 0,
+  streak: 0,
+  lastDate: null,
+  todayDate: today(),
+  todayXp: 0,
+  lessonDone: [],
+  mastery: {},
+  mistakes: [],
+  seen: {},
+  sound: true,
+  examHistory: []
+});
+
+export function readLocalProgress(storageKey) {
+  try {
+    const saved = { ...freshProgress(), ...JSON.parse(localStorage.getItem(storageKey) || '{}') };
+    if (saved.todayDate !== today()) {
+      saved.todayDate = today();
+      saved.todayXp = 0;
+    }
+    return saved;
+  } catch {
+    return freshProgress();
+  }
+}
+
+export function writeLocalProgress(storageKey, state) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    // localStorage puede fallar en modo privado; la app sigue funcionando en memoria/nube.
+  }
+}
+
+function hasLocalValue(storageKey) {
+  try { return localStorage.getItem(storageKey) !== null; } catch { return false; }
+}
+
+function migrateLegacyProgress(storageKey, scopedKey, userId) {
+  if (!userId || hasLocalValue(scopedKey) || !hasLocalValue(storageKey)) return;
+  try {
+    const ownerKey = `repaso-go-legacy-owner::${storageKey}`;
+    const owner = localStorage.getItem(ownerKey);
+    // El progreso antiguo sin usuario solo se asigna al primer usuario que lo migra.
+    if (!owner || owner === userId) {
+      writeLocalProgress(scopedKey, readLocalProgress(storageKey));
+      localStorage.setItem(ownerKey, userId);
+    }
+  } catch {
+    // Si localStorage falla, simplemente no se migra el caché antiguo.
+  }
+}
+
+export function stateToRow(userId, courseId, state) {
+  return {
+    user_id: userId,
+    course_id: courseId,
+    xp: state.xp,
+    streak: state.streak,
+    last_date: state.lastDate,
+    today_date: state.todayDate,
+    today_xp: state.todayXp,
+    lesson_done: state.lessonDone,
+    mastery: state.mastery,
+    mistakes: state.mistakes,
+    seen: state.seen,
+    sound: state.sound,
+    exam_history: state.examHistory,
+    updated_at: new Date().toISOString()
+  };
+}
+
+export function rowToState(row) {
+  const state = {
+    xp: row.xp ?? 0,
+    streak: row.streak ?? 0,
+    lastDate: row.last_date ?? null,
+    todayDate: row.today_date || today(),
+    todayXp: row.today_xp ?? 0,
+    lessonDone: Array.isArray(row.lesson_done) ? row.lesson_done : [],
+    mastery: row.mastery && typeof row.mastery === 'object' ? row.mastery : {},
+    mistakes: Array.isArray(row.mistakes) ? row.mistakes : [],
+    seen: row.seen && typeof row.seen === 'object' ? row.seen : {},
+    sound: row.sound ?? true,
+    examHistory: Array.isArray(row.exam_history) ? row.exam_history : []
+  };
+  if (state.todayDate !== today()) {
+    state.todayDate = today();
+    state.todayXp = 0;
+  }
+  return state;
+}
+
+export async function hydrateAllCoursesFromCloud(userId, courseList) {
+  if (!supabaseConfigured || !userId) return;
+  try {
+    const { data, error } = await supabase.from('progress').select('*').eq('user_id', userId);
+    if (error) {
+      console.error('[Supabase] No se pudo sincronizar el progreso al iniciar sesión:', error.message);
+      return;
+    }
+    const byCourse = Object.fromEntries((data || []).map((row) => [row.course_id, row]));
+    for (const course of courseList) {
+      const scopedKey = ensureScopedProgress(course.progressKey, userId);
+      const row = byCourse[course.id];
+      if (row) {
+        writeLocalProgress(scopedKey, rowToState(row));
+      } else {
+        migrateLegacyProgress(course.progressKey, scopedKey, userId);
+      }
+    }
+  } catch (error) {
+    console.error('[Supabase] Error de red al sincronizar el progreso:', error?.message || error);
+  }
+}

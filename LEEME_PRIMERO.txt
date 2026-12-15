@@ -1,0 +1,24 @@
+REPASO GO V11
+==============
+
+1) SUPABASE (solo una vez)
+   - Abre SUPABASE_SETUP_COMPLETO.sql
+   - Copia todo
+   - Supabase > SQL Editor > New query > pega > Run
+   - Authentication > Providers: Email ON. Google no se usa.
+   - Authentication > URL Configuration: configura tu Netlify y localhost.
+
+2) PROBAR EN PC
+   Doble clic en INICIAR_REPASO_GO.bat
+   o desde PowerShell:
+     npm install
+     npm run check
+     npm run dev
+
+3) PUBLICAR
+   Doble clic en COMPILAR_PARA_NETLIFY.bat
+   o:
+     npm run build
+   Publica la carpeta dist/.
+
+Más detalles: SUPABASE_PASO_A_PASO.md

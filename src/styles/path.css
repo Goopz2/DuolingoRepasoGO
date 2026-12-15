@@ -1,0 +1,199 @@
+/* =========================================================
+   Ruta de aprendizaje (camino de lecciones tipo Duolingo)
+   ========================================================= */
+.path { --node-w: 78px; --zig: 62px; --mascot: 150px; position: relative; padding-bottom: 32px; }
+
+/* Cartel de unidad fijo */
+.unit-banner-wrap {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--safe-top));
+  z-index: 40;
+  padding: 16px 0 12px;
+  background: var(--surface);
+}
+.unit-banner {
+  --unit: var(--color-eager-green);
+  --unit-dark: color-mix(in srgb, var(--unit) 78%, #000);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 84px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--unit);
+  color: #fff;
+  box-shadow: 0 var(--lip) 0 var(--unit-dark);
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.unit-banner .copy { flex: 1; min-width: 0; }
+.unit-banner .kicker {
+  display: block;
+  font-weight: 800;
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-nav-label);
+  text-transform: uppercase;
+  opacity: .82;
+  margin-bottom: 4px;
+}
+.unit-banner h2 { font-weight: 800; font-size: 20px; line-height: 1.2; }
+.guide-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid color-mix(in srgb, var(--unit) 70%, #000);
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: #fff;
+  box-shadow: 0 var(--lip) 0 color-mix(in srgb, var(--unit) 70%, #000);
+  font-weight: 800;
+  font-size: var(--text-nav-label);
+  letter-spacing: var(--tracking-nav-label);
+  text-transform: uppercase;
+  margin-bottom: var(--lip);
+  margin-top: var(--lip);
+}
+.guide-btn:hover { background: rgba(255,255,255,.1); }
+.guide-btn:active { transform: translateY(var(--lip)); box-shadow: none; }
+.guide-btn img { width: 22px; height: 22px; filter: brightness(0) invert(1); }
+
+/* Separador de sección */
+.unit-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 40px 0 32px;
+  color: var(--hare);
+  font-weight: 800;
+  font-size: var(--text-body-size);
+  text-align: center;
+}
+.unit-divider::before, .unit-divider::after { content: ''; flex: 1; height: 2px; background: var(--line); }
+
+/* Camino */
+.unit { --unit: var(--color-eager-green); }
+.unit-path { position: relative; display: grid; justify-items: center; gap: 22px;
+  padding: 76px 0 36px;
+  border-radius: 28px;
+  overflow: hidden;
+  /* Escenario suave con el color de la unidad: colinas y cielo en vez de fondo vacío */
+  background:
+    radial-gradient(70% 150px at 18% 100%, color-mix(in srgb, var(--unit) 20%, #fff) 98%, transparent) no-repeat,
+    radial-gradient(80% 110px at 88% 100%, color-mix(in srgb, var(--unit) 27%, #fff) 98%, transparent) no-repeat,
+    radial-gradient(46px 18px at 14% 70px, #fff 96%, transparent) no-repeat,
+    radial-gradient(30px 22px at 18% 60px, #fff 96%, transparent) no-repeat,
+    radial-gradient(54px 18px at 84% 120px, #fff 96%, transparent) no-repeat,
+    radial-gradient(32px 24px at 81% 108px, #fff 96%, transparent) no-repeat,
+    color-mix(in srgb, var(--unit) 11%, #fff);
+}
+.node-row { transform: translateX(calc(var(--x, 0) * var(--zig))); z-index: 1; }
+.node-row.has-bubble:not(:first-child) { margin-top: 30px; }
+.node-wrap { position: relative; display: grid; place-items: center; width: calc(var(--node-w) * 1.4); height: calc(var(--node-w) * 1.36); }
+.node-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.node-ring circle { fill: none; stroke-width: 8; }
+.node-ring .track { stroke: #fff; }
+.node-ring .fill { stroke: var(--unit); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+.node {
+  --node: var(--unit);
+  --node-dark: color-mix(in srgb, var(--unit) 76%, #000);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--node-w);
+  height: calc(var(--node-w) * .88);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--node);
+  color: #fff;
+  box-shadow: 0 8px 0 var(--node-dark);
+  transform: translateY(-4px);
+  transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+}
+.node:hover:not(:disabled) { filter: brightness(1.05); }
+.node:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--node-dark); }
+.node svg { width: 60%; height: 55%; }
+.node.is-locked { --node: var(--swan); --node-dark: var(--hare-lip); color: var(--hare); }
+.node.is-done { --node: var(--unit); }
+.node.is-mastery.is-done { --node: var(--gold); --node-dark: var(--gold-lip); }
+.node.is-jump { --node: var(--swan); --node-dark: var(--hare-lip); outline: 3px dashed color-mix(in srgb, var(--unit) 55%, #fff); outline-offset: 6px; }
+
+/* Globo "EMPEZAR" */
+.node-bubble {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  z-index: 2;
+  padding: 12px 18px;
+  border: 2px solid var(--swan);
+  border-radius: var(--radius-xl);
+  background: #fff;
+  color: var(--unit);
+  font-weight: 800;
+  font-size: var(--text-nav-label);
+  letter-spacing: var(--tracking-nav-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: bob 1.4s ease-in-out infinite;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.node-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  background: #fff;
+  border-right: 2px solid var(--swan);
+  border-bottom: 2px solid var(--swan);
+  transform: translateX(-50%) rotate(45deg);
+}
+.node-bubble.is-jump { color: var(--text-body); }
+
+/* Mascota junto al camino: ocupa el lado que deja libre el zigzag */
+.path-mascot {
+  position: absolute;
+  top: 50%;
+  width: var(--mascot);
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+.path-mascot.is-right { right: 3%; }
+.path-mascot.is-left { left: 3%; }
+
+/* En el celular el botón de guía va solo con ícono para dejarle espacio al título */
+@media (max-width: 479px) {
+  .guide-btn span { display: none; }
+  .guide-btn img { width: 26px; height: 26px; }
+}
+@media (min-width: 560px) {
+  .path { --zig: 100px; --mascot: 230px; }
+  .path-mascot.is-right { right: 6%; }
+  .path-mascot.is-left { left: 6%; }
+}
+@media (min-width: 768px) {
+  .path { --node-w: 92px; --zig: 116px; --mascot: 250px; }
+  .unit-banner { min-height: 104px; padding: 18px 20px 18px 28px; }
+  .unit-banner h2 { font-size: 26px; }
+  .guide-btn { min-height: 56px; padding: 0 20px; }
+  .guide-btn img { width: 26px; height: 26px; }
+}
+@media (min-width: 1000px) {
+  .path { --node-w: 88px; --zig: 90px; --mascot: 210px; }
+  .unit-banner-wrap { top: 0; padding-top: 24px; margin-top: -24px; }
+}
+@media (min-width: 1400px) {
+  .path { --node-w: 98px; --zig: 128px; --mascot: 270px; }
+  .unit-banner h2 { font-size: 28px; }
+}
+@media (min-width: 1700px) {
+  .path { --node-w: 106px; --zig: 170px; --mascot: 320px; }
+}
