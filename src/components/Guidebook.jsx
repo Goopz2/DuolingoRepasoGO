@@ -1,5 +1,5 @@
 import Icon from './Icon';
-import studyImg from '../assets/illustrations/meto-study.svg';
+import Mascot from './Mascot';
 
 export default function Guidebook({ module, onClose, onPractice }) {
   return <div className="layer-page">
@@ -12,7 +12,7 @@ export default function Guidebook({ module, onClose, onPractice }) {
         <small>{module.unit || 'Unidad'}</small>
         <h1>{module.title}</h1>
         {module.desc && <p>{module.desc}</p>}
-        <img src={studyImg} alt="" />
+        <Mascot clip="study" />
       </section>
       <h2 className="section-label">Lo que debes dominar</h2>
       <div className="concepts">

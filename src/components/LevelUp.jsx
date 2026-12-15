@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSound } from '../utils/audio';
-import toyImg from '../assets/illustrations/peluche-vuelo.svg';
-import jumpImg from '../assets/illustrations/meto-jump.svg';
-import heroImg from '../assets/illustrations/meto-triunfo.svg';
+import Mascot from './Mascot';
 
 // Escena de nivel nuevo: el peluche sale volando entre las nubes, Punch salta a buscarlo
-// y el abrazo dispara el estallido de luz. Los tiempos viven en styles/celebrate.css.
-const BURST_MS = 2500;
-const END_MS = 4000;
+// y el abrazo dispara el estallido de luz. La actuación está en mascot/clips.js (levelup y triumph);
+// el cielo, las monedas y los textos, en styles/celebrate.css.
+const BURST_MS = 2460;
+const END_MS = 3900;
 
 const COINS = [[-38, 62, 0], [-24, 78, 0.12], [-10, 70, 0.04], [6, 84, 0.18], [18, 66, 0.08], [32, 76, 0.22], [44, 58, 0.14], [-48, 50, 0.26]];
 const SPARKS = [[-46, -30, 18, 0], [44, -38, 24, 0.5], [-38, 26, 14, 0.9], [50, 14, 16, 0.3], [-8, -56, 14, 1.2], [26, 44, 12, 0.7]];
@@ -42,16 +41,16 @@ export default function LevelUp({ level, courseName, lessonsDone = 0, sound, onC
       <div className="lvl-rays" />
       <Cloud className="is-far" style={{ '--x': '-46%', '--y': '8%', '--w': '62%' }} />
       <Cloud className="is-far" style={{ '--x': '52%', '--y': '-14%', '--w': '50%' }} />
-      <div className="lvl-coins">{COINS.map(([x, h, d], i) => <span key={i} style={{ '--x': `${x}vmin`, '--h': `-${h}vh`, '--d': `${d}s` }}><i><Coin /></i></span>)}</div>
-      <div className="lvl-toy"><img src={toyImg} alt="" /></div>
-      <div className="lvl-punch"><div><img src={jumpImg} alt="" /></div></div>
       <div className="lvl-flash" />
       <div className="lvl-ring" />
-      <div className="lvl-hero"><img src={heroImg} alt="" />
-        {SPARKS.map(([x, y, size, d], i) => <Star key={i} className="lvl-spark" style={{ left: `${50 + x}%`, top: `${50 + y}%`, width: size, '--d': `${d}s` }} />)}
+      <div className="lvl-coins">{COINS.map(([x, h, d], i) => <span key={i} style={{ '--x': `${x}vmin`, '--h': `-${h}vh`, '--d': `${d}s` }}><i><Coin /></i></span>)}</div>
+      <div className="lvl-cast">
+        <Cloud className="is-floor" />
+        <Mascot clip={skipped ? 'triumph' : 'levelup'} />
+        {SPARKS.map(([x, y, size, d], i) => <Star key={i} className="lvl-spark" style={{ left: `${50 + x}%`, top: `${55 + y}%`, width: size, '--d': `${d}s` }} />)}
       </div>
-      <Cloud className="is-near" style={{ '--x': '-34%', '--y': '0%', '--w': '78%' }} />
-      <Cloud className="is-near" style={{ '--x': '40%', '--y': '8%', '--w': '84%', '--d': '.08s' }} />
+      <Cloud className="is-near" style={{ '--x': '-42%', '--y': '-12%', '--w': '62%' }} />
+      <Cloud className="is-near" style={{ '--x': '46%', '--y': '-10%', '--w': '66%', '--d': '.08s' }} />
     </div>
     <div className="lvl-info">
       <small>Nivel · {courseName}</small>

@@ -26,11 +26,7 @@ import MethodologyStudyEngine from './components/MethodologyStudyEngine';
 import Icon from './components/Icon';
 import PdfImport from './features/pdf-import/PdfImport';
 import { methodologySession, recoverySession } from './data/methodologyLearning';
-import studyImg from './assets/illustrations/meto-study.svg';
-import examImg from './assets/illustrations/meto-exam.svg';
-import emptyImg from './assets/illustrations/meto-empty.svg';
-import bananaImg from './assets/illustrations/peluche-platano.svg';
-import toyJumpImg from './assets/illustrations/peluche-salto.svg';
+import Mascot from './components/Mascot';
 
 function courseFromUrl() {
   try {
@@ -333,7 +329,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Centro de práctica</h1>
               <p>Repasa lo que más te cuesta o entra directo a los casos.</p>
             </div>
-            <img src={studyImg} alt="" />
+            <Mascot clip="study" />
           </header>
           <div className="hub-list">
             {course.id === 'methodology' && <HubCard tone="var(--orange)" icon="target" title="Modo recuperación" text="15–20 min: paradigmas, población/muestra, cálculo muestral, H0/H1, preguntas y objetivos." onClick={recoveryMode} />}
@@ -351,7 +347,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>{state.mistakes.length ? 'Convierte errores en aciertos' : 'Sin errores pendientes'}</h1>
               <p>{state.mistakes.length ? 'Cada respuesta incorrecta se queda aquí hasta que la resuelvas bien.' : 'Sigue practicando. Cuando falles algo, aparecerá aquí para repetirlo.'}</p>
             </div>
-            <img src={state.mistakes.length ? emptyImg : toyJumpImg} alt="" />
+            <Mascot clip={state.mistakes.length ? 'sad' : 'toyDance'} />
           </header>
           {mistakesByTopic.length > 0 && <section className="card">
             <h3 className="subheading" style={{ marginBottom: 14 }}>Temas que más te cuestan</h3>
@@ -374,7 +370,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Examen completo sin pistas</h1>
               <p>{examCount} retos de los {modules.length} módulos. Las correcciones aparecen al final.</p>
             </div>
-            <img src={examImg} alt="" />
+            <Mascot clip="exam" />
           </header>
           <div className="exam-facts">
             <div><strong>{examCount}</strong><span>retos</span></div>
@@ -415,7 +411,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       {layer.type === 'levelup' && <LevelUp level={layer.level} courseName={course.shortName} lessonsDone={state.lessonDone.length} sound={state.sound} onClose={closeLayer} />}
       {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={progress.addXp} onClose={closeLayer} />}
       {layer.type === 'emptyErrors' && <div className="empty-state">
-        <img src={bananaImg} alt="" />
+        <Mascot clip="toyBanana" />
         <h2>No tienes errores pendientes</h2>
         <p>Cuando una pregunta te cueste, se guardará aquí automáticamente.</p>
         <button className="btn" onClick={() => { closeLayer(); adaptive(); }}>Practicar ahora</button>

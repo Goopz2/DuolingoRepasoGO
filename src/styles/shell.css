@@ -163,7 +163,7 @@ button.stat-chip:hover { background: var(--surface-soft); }
 .rail-promo { display: grid; grid-template-columns: 1fr 116px; gap: 12px; align-items: center; }
 .rail-promo h3 { font-weight: 800; font-size: 19px; color: var(--text-strong); margin-bottom: 6px; }
 .rail-promo p { font-size: var(--text-small); color: var(--text-body); line-height: 1.4; }
-.rail-promo img { width: 116px; height: auto; }
+.rail-promo .mascot { width: 116px; height: auto; }
 .rail-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; padding: 8px 0 24px; }
 .rail-footer button { border: 0; background: none; padding: 0; color: var(--text-muted); font-weight: 800; font-size: var(--text-caption); text-transform: uppercase; letter-spacing: var(--tracking-nav-label); }
 .rail-footer button:hover { color: var(--text-body); }
@@ -266,7 +266,7 @@ button.stat-chip:hover { background: var(--surface-soft); }
   padding: 48px 24px;
   text-align: center;
 }
-.empty-state img { width: min(320px, 70vw); height: auto; }
+.empty-state .mascot { width: min(320px, 70vw); height: auto; }
 .empty-state h2 { font-weight: 800; font-size: var(--text-title); color: var(--text-strong); }
 .empty-state p { max-width: 420px; color: var(--text-body); }
 .empty-state .btn { min-width: 240px; }

@@ -1,13 +1,13 @@
 {
   "name": "repaso-go",
   "private": true,
-  "version": "17.0.0",
+  "version": "18.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort",
-    "mascot": "node scripts/build-mascot.mjs",
+    "mascot": "node scripts/mascot-sheet.mjs",
     "validate:data": "node scripts/validate-data.mjs",
     "check": "npm run validate:data && npm run build"
   },

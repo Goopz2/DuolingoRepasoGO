@@ -5,8 +5,7 @@ import { playSound } from '../utils/audio';
 import { ensureScopedProgress } from '../lib/progressSync';
 import { countLessons } from '../lib/courseSchema';
 import { useAuth } from '../contexts/AuthContext';
-import waveArt from '../assets/illustrations/meto-wave.svg';
-import uploadArt from '../assets/illustrations/meto-study.svg';
+import Mascot from './Mascot';
 
 function readProgress(course, userId) {
   const totalLessons = countLessons(course.data);
@@ -42,7 +41,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
             <h1>¿Qué quieres repasar hoy?</h1>
             <p>Elige una materia y sigue donde te quedaste.</p>
           </div>
-          <img src={waveArt} alt="" />
+          <Mascot clip="wave" />
         </section>
 
         <div className="course-grid">
@@ -78,7 +77,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
             <p>Repaso GO lee el PDF de tu clase y lo convierte en lecciones cortas, casos, tarjetas y un simulacro, como en Duolingo.</p>
             <button className="btn btn-secondary" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
           </div>
-          <img className="art" src={uploadArt} alt="" />
+          <Mascot className="art" clip="study" />
         </section>
       </main>
     </div>

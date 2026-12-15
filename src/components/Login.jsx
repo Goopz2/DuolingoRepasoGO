@@ -1,12 +1,7 @@
 import { useMemo, useState } from 'react';
 import Icon from './Icon';
 import Brand from './Brand';
-import waveImg from '../assets/illustrations/meto-wave.svg';
-import studyImg from '../assets/illustrations/meto-study.svg';
-import examImg from '../assets/illustrations/meto-exam.svg';
-import hugImg from '../assets/illustrations/meto-hug.svg';
-import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
-import toyJumpImg from '../assets/illustrations/peluche-salto.svg';
+import Mascot from './Mascot';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -27,7 +22,7 @@ function friendlyError(error) {
 }
 
 function StudyHeroArt() {
-  return <div className="hero-art" aria-hidden="true"><img src={waveImg} alt="" /></div>;
+  return <div className="hero-art" aria-hidden="true"><Mascot clip="wave" /></div>;
 }
 
 function AuthField({ label, type = 'text', value, onChange, placeholder, autoComplete, minLength, maxLength, hint }) {
@@ -235,33 +230,33 @@ export default function Login() {
               <div><span className="step-num">3</span><span><b>Repasa como un juego</b><span>XP, rachas y errores que vuelven hasta dominarlos.</span></span></div>
             </div>
           </div>
-          <img src={studyImg} alt="" />
+          <Mascot clip="study" />
         </section>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">respaldado por la práctica</h2>
             <p>Recuperación activa, repetición de errores y repaso adaptativo: cada sesión se enfoca en los temas que más te cuestan.</p>
           </div>
-          <img src={examImg} alt="" />
+          <Mascot clip="exam" />
         </section>
         <section className="landing-section">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">mantén la motivación</h2>
             <p>Gana XP, sube de nivel, cuida tu racha diaria y llega al examen con un simulacro completo y un diagnóstico por tema.</p>
           </div>
-          <img src={celebrateImg} alt="" />
+          <Mascot clip="celebrate" />
         </section>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">en honor a punch</h2>
             <p>Nuestra mascota está inspirada en Punch (2025–2026), el macaco bebé de Japón que encontró consuelo abrazado a su orangután de peluche. Nos recuerda que se puede seguir adelante, un abrazo a la vez.</p>
           </div>
-          <img src={hugImg} alt="Un monito abrazando a su peluche de orangután" />
+          <Mascot clip="hug" title="Un monito abrazando a su peluche de orangután" />
         </section>
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
-          <img className="site-foot-toy" src={toyJumpImg} alt="" />
+          <Mascot className="site-foot-toy" clip="toyDance" />
           <h2 className="display">repasa con repaso go</h2>
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>

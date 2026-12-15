@@ -16,7 +16,7 @@
   text-align: center;
 }
 .splash .brand { color: #fff; font-size: 40px; }
-.splash img { width: min(300px, 64vw); height: auto; }
+.splash .mascot { width: min(300px, 64vw); height: auto; }
 .splash p { font-weight: 800; font-size: var(--text-nav-label); letter-spacing: var(--tracking-nav-label); text-transform: uppercase; opacity: .9; }
 .dots { display: inline-flex; gap: 8px; }
 .dots i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; animation: dot 1s ease-in-out infinite; }
@@ -56,7 +56,7 @@
   text-align: center;
 }
 .hero-art { position: relative; width: min(100%, 520px); padding: 6% 12% 0; border-radius: 40px; overflow: hidden; background: radial-gradient(75% 26% at 20% 100%, var(--color-fresh-leaf) 98%, transparent) no-repeat, radial-gradient(85% 20% at 90% 100%, #8fe04f 98%, transparent) no-repeat, var(--color-storybook-green); }
-.hero-art img { width: 100%; height: auto; margin-bottom: -5%; }
+.hero-art .mascot { width: 100%; height: auto; margin-bottom: -5%; }
 .landing-hero h1 { font-weight: 800; font-size: 30px; line-height: 1.25; color: var(--text-strong); max-width: 480px; }
 .landing-hero .actions { width: 100%; max-width: 330px; display: grid; gap: 12px; margin-top: 8px; }
 .landing-section {
@@ -70,7 +70,7 @@
   text-align: center;
   border-top: 2px solid var(--line);
 }
-.landing-section img { width: min(280px, 72vw); height: auto; }
+.landing-section .mascot { width: min(280px, 72vw); height: auto; }
 .landing-section .display { font-size: 40px; }
 .landing-section p { max-width: 480px; color: var(--text-body); font-size: var(--text-body-size); line-height: 1.45; }
 .landing-steps { display: grid; gap: 16px; width: 100%; max-width: 560px; text-align: left; }
@@ -92,7 +92,7 @@
   .landing-section { grid-template-columns: 1fr 1fr; text-align: left; justify-items: start; padding: 64px 24px; gap: 64px; }
   .landing-section.flip > :first-child { order: 2; }
   .landing-section .display { font-size: var(--text-heading); }
-  .landing-section img { width: min(400px, 100%); justify-self: center; }
+  .landing-section .mascot { width: min(400px, 100%); justify-self: center; }
   .site-foot .display { font-size: var(--text-heading); }
 }
 
@@ -183,7 +183,7 @@
 .picker-hero .copy { align-self: center; padding-bottom: 24px; }
 .picker-hero h1 { font-weight: 900; font-size: var(--text-title); line-height: 1.15; letter-spacing: -.01em; }
 .picker-hero p { margin-top: 8px; font-weight: 700; font-size: var(--text-body-size); line-height: 1.35; }
-.picker-hero img { width: 118px; margin-bottom: -10px; }
+.picker-hero .mascot { width: 118px; margin-bottom: -10px; }
 .course-grid { display: flex; flex-wrap: wrap; gap: 16px; }
 .course-card {
   --course: var(--color-eager-green);
@@ -239,7 +239,7 @@
   .picker-hero { grid-template-columns: 1fr 260px; padding: 28px 40px 0 48px; min-height: 260px; }
   .picker-hero h1 { font-size: clamp(38px, 4vw, 54px); }
   .picker-hero p { font-size: var(--text-subheading); max-width: 560px; }
-  .picker-hero img { width: 250px; margin-bottom: -22px; }
+  .picker-hero .mascot { width: 250px; margin-bottom: -22px; }
   .course-grid { gap: 20px; }
   .course-card { grid-template-columns: 96px 1fr; gap: 20px; padding: 24px; min-height: 170px; }
   .course-card .course-flag { width: 96px; height: 88px; border-radius: 22px; }
@@ -266,7 +266,7 @@
 .hub-hero .eyebrow { color: color-mix(in srgb, var(--tone) 80%, #000); }
 .hub-hero h1 { font-weight: 800; font-size: var(--text-title); line-height: 1.2; color: var(--text-strong); margin: 4px 0 8px; }
 .hub-hero p { color: var(--text-strong); font-size: var(--text-small); line-height: 1.45; }
-.hub-hero img { width: 124px; height: auto; }
+.hub-hero .mascot { width: 124px; height: auto; }
 .hub-list { display: grid; gap: 14px; }
 .hub-card {
   display: grid;
@@ -307,7 +307,7 @@
   .hub { padding-top: 0; }
   .hub-hero { padding: 24px 28px 24px 36px; }
   .hub-hero p { font-size: var(--text-body-size); }
-  .hub-hero img { width: 220px; }
+  .hub-hero .mascot { width: 220px; }
   .hub-card { grid-template-columns: 76px 1fr 28px; padding: 20px; gap: 20px; }
   .hub-icon { width: 76px; height: 76px; border-radius: 18px; }
   .hub-icon svg { width: 40px; height: 40px; }
@@ -375,7 +375,7 @@
 .icon-choice { display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--swan); border-radius: var(--radius-xl); background: #fff; color: var(--text-body); box-shadow: 0 3px 0 var(--swan); }
 .icon-choice.is-selected { border-color: var(--blue-edge); background: var(--blue-wash); color: var(--color-spark-blue); box-shadow: 0 3px 0 var(--blue-edge); }
 .gen-state { display: grid; justify-items: center; gap: 16px; padding: 32px 0; text-align: center; }
-.gen-state img { width: 240px; height: auto; }
+.gen-state .mascot { width: 240px; height: auto; }
 .gen-state h2 { font-weight: 800; font-size: 24px; color: var(--text-strong); }
 .gen-state p { color: var(--text-body); max-width: 440px; }
 .gen-state .dots { color: var(--color-eager-green); }

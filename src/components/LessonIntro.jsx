@@ -1,9 +1,7 @@
 import Icon from './Icon';
-import studyImg from '../assets/illustrations/meto-study.svg';
-import examImg from '../assets/illustrations/meto-exam.svg';
-import waveImg from '../assets/illustrations/meto-wave.svg';
+import Mascot from './Mascot';
 
-const ART = { learn: studyImg, practice: examImg, case: waveImg };
+const ART = { learn: 'study', practice: 'exam', case: 'wave' };
 
 const KINDS = {
   learn: ['Conceptos', 'Aprende la idea antes de memorizarla', 'Lee estas ideas esenciales. Después tendrás retos cortos con corrección inmediata.'],
@@ -22,7 +20,7 @@ export default function LessonIntro({ module, lesson, onStart, onClose }) {
         <small>{label} · {module.title}</small>
         <h1>{title}</h1>
         <p>{copy}</p>
-        <img src={ART[lesson.kind] || studyImg} alt="" />
+        <Mascot clip={ART[lesson.kind] || 'study'} />
       </section>
       <h2 className="section-label">Ideas clave</h2>
       <div className="concepts">

@@ -1,22 +1,13 @@
 import Icon from './Icon';
-import studyImg from '../assets/illustrations/meto-study.svg';
-import examImg from '../assets/illustrations/meto-exam.svg';
-import waveImg from '../assets/illustrations/meto-wave.svg';
-import sleepImg from '../assets/illustrations/meto-sleep.svg';
-import toyHi from '../assets/illustrations/peluche-hola.svg';
-import toyJump from '../assets/illustrations/peluche-salto.svg';
-import toyBanana from '../assets/illustrations/peluche-platano.svg';
-import toyNap from '../assets/illustrations/peluche-siesta.svg';
 import PokeMascot from './PokeMascot';
-import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
 
 // Zigzag del camino: las unidades pares van a la izquierda y las impares a la derecha.
 // Cada valor se multiplica por --zig (path.css), que crece con la pantalla.
 const SHIFTS = [0, -0.65, -1, -0.65];
 // Punch y su peluche se turnan para acompañar cada unidad.
-const MASCOTS = [waveImg, toyBanana, studyImg, toyHi, examImg];
-const SLEEPERS = [sleepImg, toyNap];
-const WINNERS = [celebrateImg, toyJump];
+const MASCOTS = ['wave', 'toyBanana', 'study', 'toyWave', 'exam'];
+const SLEEPERS = ['sleep', 'toyNap'];
+const WINNERS = ['celebrate', 'toyDance'];
 const NAP_PHRASES = ['Zzz… termina la unidad anterior y me despierto', 'Zzz… cinco minutos más'];
 
 function ProgressRing({ value }) {
@@ -97,7 +88,7 @@ export default function CourseUnit({ module, index, lessons, done, mastery, sect
             </button>
           </div>
         </div>
-        <PokeMascot className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} src={mascot} phrases={asleep ? NAP_PHRASES : undefined} />
+        <PokeMascot className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} clip={mascot} phrases={asleep ? NAP_PHRASES : undefined} />
       </div>
     </section>
   );

@@ -1,8 +1,7 @@
 import Icon from './Icon';
 import { StatChips } from './TopBar';
 import xpIcon from '../assets/stats/xp.svg';
-import uploadArt from '../assets/illustrations/meto-study.svg';
-import toyImg from '../assets/illustrations/peluche-hola.svg';
+import Mascot from './Mascot';
 import { levelInfo } from '../lib/level';
 
 export const DAILY_GOAL = 40;
@@ -22,14 +21,14 @@ export default function RightRail({ state, course, weak, moduleTitle, onCourseCh
             <h3>Repasa tus propias diapositivas</h3>
             <p>Sube el PDF de tu clase y Repaso GO arma las lecciones por ti.</p>
           </div>
-          <img src={uploadArt} alt="" />
+          <Mascot clip="study" />
         </div>
         <button className="btn btn-secondary btn-wide" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
       </section>
 
       <section className="card rail-card">
         <div className="level-row">
-          <img src={toyImg} alt="" />
+          <Mascot clip="toyWave" />
           <div>
             <b>Nivel {level.level}</b>
             <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>

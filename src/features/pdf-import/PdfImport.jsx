@@ -3,10 +3,7 @@ import Icon from '../../components/Icon';
 import { MODULE_COLORS } from '../../lib/courseSchema';
 import { extractPdfText } from './extractPdfText';
 import { GENERATE_ENDPOINT, GeneratorUnavailableError, generateCourse } from './generateCourse';
-import studyImg from '../../assets/illustrations/meto-study.svg';
-import emptyImg from '../../assets/illustrations/meto-empty.svg';
-import doubtImg from '../../assets/illustrations/peluche-duda.svg';
-import celebrateImg from '../../assets/illustrations/meto-celebrate.svg';
+import Mascot from '../../components/Mascot';
 
 const ICONS = ['book', 'research', 'scales', 'terminal', 'brain', 'chart', 'case', 'spark'];
 const STEPS = ['name', 'files', 'review', 'generate'];
@@ -183,7 +180,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
           </>}
 
           {step === 'generate' && gen.status === 'working' && <div className="gen-state">
-            <img src={studyImg} alt="" />
+            <Mascot clip="study" />
             <h2>Creando tus lecciones</h2>
             <p>{gen.progress?.phase === 'modules'
               ? `Escribiendo retos: ${gen.progress.done} de ${gen.progress.total} módulos listos.`
@@ -196,7 +193,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
           </div>}
 
           {step === 'generate' && gen.status === 'unavailable' && <div className="gen-state">
-            <img src={emptyImg} alt="" />
+            <Mascot clip="sad" />
             <h2>Tus diapositivas están listas</h2>
             <p>Ya leímos {slideCount} diapositivas, pero el generador con IA todavía no está activado en este servidor.</p>
             <div className="contract">
@@ -206,14 +203,14 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
           </div>}
 
           {step === 'generate' && gen.status === 'error' && <div className="gen-state">
-            <img src={doubtImg} alt="" />
+            <Mascot clip="toyThink" />
             <h2>No pudimos crear el repaso</h2>
             <p>{gen.message}</p>
             <button className="btn btn-outline" onClick={generate}>Intentar de nuevo</button>
           </div>}
 
           {step === 'generate' && gen.status === 'done' && <div className="gen-state">
-            <img src={celebrateImg} alt="" />
+            <Mascot clip="celebrate" />
             <h2>¡Tu materia está lista!</h2>
             <p>{gen.course.data.modules.length} módulos y {Object.values(gen.course.data.lesson_defs).flat().length} lecciones creadas desde tus diapositivas.</p>
             {gen.skipped?.length > 0 && <p className="alert info">No pudimos crear retos para: {gen.skipped.join(', ')}.</p>}

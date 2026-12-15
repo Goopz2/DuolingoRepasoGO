@@ -1,7 +1,5 @@
 import Icon from './Icon';
-import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
-import cheerImg from '../assets/illustrations/peluche-animo.svg';
-import toyImg from '../assets/illustrations/peluche-hola.svg';
+import Mascot from './Mascot';
 import { levelInfo } from '../lib/level';
 
 export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, onMistakes, onClose }) {
@@ -22,7 +20,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
 
   return <div className="result">
     <main className="result-main">
-      <img src={passed ? celebrateImg : cheerImg} alt="" />
+      <Mascot clip={passed ? 'celebrate' : 'toyHeart'} />
       <h1 className={`result-title ${tone}`}>{title}</h1>
       <p className="result-sub">{passed ? 'Sigue así: cada repaso fortalece tu memoria.' : 'Los retos que fallaste quedaron guardados para repasarlos.'}</p>
       <div className="stat-boxes">
@@ -34,7 +32,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
         </div>
       </div>
       <div className="level-row">
-        <img src={toyImg} alt="" />
+        <Mascot clip="toyWave" />
         <div>
           <b>Nivel {level.level}</b>
           <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>
