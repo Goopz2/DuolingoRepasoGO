@@ -264,6 +264,7 @@ export default function Login() {
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>
           <small>Hecho para estudiantes que tienen examen pronto.</small>
+          <a className="site-foot-link" href="/privacidad.html">Política de privacidad</a>
         </div>
       </footer>
     </div>;

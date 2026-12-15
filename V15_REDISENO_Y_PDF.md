@@ -38,7 +38,7 @@ PdfImport.jsx  ──►  extractPdfText.js  ──►  generateCourse.js  ─�
 | Registro de materias creadas (`src/lib/customCourses.js`, `src/hooks/useCourses.js`) | **Funciona** en `localStorage` por usuario. |
 | Generador con IA (`netlify/functions/generate-course.mjs` + `netlify/lib/courseGenerator.mjs`) | **Conectado a Claude** (`claude-opus-5-5`). Se activa al configurar `ANTHROPIC_API_KEY`. |
 | Control de acceso (`netlify/lib/auth.mjs`) | Solo usuarios con sesión de Supabase pueden generar (cada llamada consume créditos). |
-| Sincronizar materias creadas en Supabase | **Pendiente.** Tabla lista en `supabase/custom_courses.sql`. |
+| Sincronizar materias creadas en Supabase | Hecho. La tabla se crea con `SUPABASE_SETUP_COMPLETO.sql`. |
 
 ### Activar el generador
 
