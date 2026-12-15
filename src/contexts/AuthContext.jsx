@@ -14,7 +14,7 @@ function metadataProfile(user) {
   return {
     id: user.id,
     email: user.email,
-    display_name: m.display_name || m.full_name || local,
+    display_name: m.display_name || m.full_name || m.name || local,
     username: m.username || local,
     avatar_key: m.avatar_key || 'lion',
     avatar_bg: cleanAvatarBg(m.avatar_bg),
@@ -115,6 +115,14 @@ export function AuthProvider({ children }) {
       const { data, error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
       if (error) throw error;
       return data;
+    },
+
+    async signInWithGoogle() {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/`, queryParams: { prompt: 'select_account' } }
+      });
+      if (error) throw error;
     },
 
     async signUpWithEmail({ email, password, displayName, username, avatarKey, avatarBg }) {

@@ -4,6 +4,7 @@ import Brand from './Brand';
 import waveImg from '../assets/illustrations/meto-wave.svg';
 import studyImg from '../assets/illustrations/meto-study.svg';
 import examImg from '../assets/illustrations/meto-exam.svg';
+import hugImg from '../assets/illustrations/meto-hug.svg';
 import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import { useAuth } from '../contexts/AuthContext';
@@ -16,6 +17,8 @@ function friendlyError(error) {
   if (code === 'email_exists' || m.includes('already registered') || m.includes('user already registered')) return 'Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.';
   if (code === 'email_address_not_authorized') return 'Supabase no puede enviar correos a esta dirección con la configuración SMTP actual.';
   if (code === 'email_address_invalid') return 'Ese correo no puede usarse. Prueba con una dirección de correo real.';
+  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) return 'No pudimos conectarnos con el servidor. Revisa tu internet e inténtalo otra vez en un momento.';
+  if (m.includes('provider is not enabled')) return 'El ingreso con Google todavía no está activado. Usa tu correo y contraseña.';
   if (m.includes('password')) return 'Usa una contraseña de al menos 8 caracteres.';
   if (m.includes('rate limit')) return 'Hiciste varios intentos seguidos. Espera un momento y vuelve a probar.';
   if (m.includes('database error')) return 'No pudimos crear tu perfil. Revisa el trigger y las tablas de Supabase.';
@@ -32,6 +35,18 @@ function AuthField({ label, type = 'text', value, onChange, placeholder, autoCom
     <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete={autoComplete} minLength={minLength} maxLength={maxLength} required />
     {hint && <small>{hint}</small>}
   </label>;
+}
+
+function GoogleButton({ onClick, disabled, children }) {
+  return <button type="button" className="btn btn-outline btn-wide btn-google" onClick={onClick} disabled={disabled}>
+    <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z" />
+      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+    {children}
+  </button>;
 }
 
 function StepDots({ step }) {
@@ -62,7 +77,7 @@ export function AvatarPicker({ avatarKey, setAvatarKey, avatarBg, setAvatarBg })
 }
 
 export default function Login() {
-  const { signInWithPassword, signUpWithEmail, resendSignupConfirmation, sendPasswordReset, configured } = useAuth();
+  const { signInWithPassword, signInWithGoogle, signUpWithEmail, resendSignupConfirmation, sendPasswordReset, configured } = useAuth();
   const [screen, setScreen] = useState('welcome');
   const [signupStep, setSignupStep] = useState(1);
   const [email, setEmail] = useState('');
@@ -93,6 +108,16 @@ export default function Login() {
     setBusy(true); setError(''); setNotice('');
     try {
       await signInWithPassword(email.trim().toLowerCase(), password);
+    } catch (err) {
+      setError(friendlyError(err));
+      setBusy(false);
+    }
+  }
+
+  async function google() {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await signInWithGoogle(); // el navegador pasa a la página de Google
     } catch (err) {
       setError(friendlyError(err));
       setBusy(false);
@@ -225,6 +250,13 @@ export default function Login() {
           </div>
           <img src={celebrateImg} alt="" />
         </section>
+        <section className="landing-section flip">
+          <div style={{ display: 'grid', gap: 16 }}>
+            <h2 className="display">en honor a punch</h2>
+            <p>Nuestra mascota está inspirada en Punch (2025–2026), el macaco bebé de Japón que encontró consuelo abrazado a su orangután de peluche. Nos recuerda que se puede seguir adelante, un abrazo a la vez.</p>
+          </div>
+          <img src={hugImg} alt="Un monito abrazando a su peluche de orangután" />
+        </section>
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
@@ -259,6 +291,11 @@ export default function Login() {
       <p className="lead">{subtitle}</p>
 
       {!configured && <p className="alert error">No se pudo conectar con Supabase. Revisa la configuración del proyecto.</p>}
+
+      {(screen === 'signin' || (isSignup && signupStep === 1)) && <div className="auth-form">
+        <GoogleButton onClick={google} disabled={busy || !configured}>Continuar con Google</GoogleButton>
+        <span className="auth-or">o con tu correo</span>
+      </div>}
 
       {screen === 'signin' && <form className="auth-form" onSubmit={login}>
         <AuthField label="Correo" type="email" value={email} onChange={setEmail} placeholder="tu@correo.com" autoComplete="email" />

@@ -1,4 +1,4 @@
-// Genera las ilustraciones de la mascota (Meto, el oso de anteojos) a partir de
+// Genera las ilustraciones de la mascota (un macaco bebé con su peluche, en honor a Punch) a partir de
 // piezas compartidas, para que todas las poses sean el mismo personaje.
 // Uso: npm run mascot
 import { writeFileSync } from 'node:fs';
@@ -8,22 +8,25 @@ const OUT = fileURLToPath(new URL('../src/assets/illustrations/', import.meta.ur
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 
 const C = {
-  fur: '#9A6140', furDark: '#7C4A2E', furLight: '#B27650',
-  cream: '#FFE3B8', creamDark: '#F8CB91', ink: '#3A2218',
-  green: '#58CC02', greenDark: '#46A302', greenLight: '#89E219',
+  fur: '#A58D7A', furDark: '#86705F', furLight: '#C6B19F',
+  skin: '#FFC9B3', skinDark: '#F2A48E', muzzle: '#FFDCCB', ink: '#3A2A22',
+  plush: '#FF8A1F', plushDark: '#E36C0A', plushCream: '#FFE9CC',
+  green: '#58CC02', greenDark: '#46A302',
   blue: '#1CB0F6', blueDark: '#1899D6', gold: '#FFC800', goldDark: '#E5A400',
-  pink: '#FF9C8F', red: '#FF4B4B', white: '#FFFFFF', paper: '#FFFFFF', line: '#D7DEE5', purple: '#CE82FF'
+  pink: '#FF8F86', red: '#FF4B4B', white: '#FFFFFF', paper: '#FFFFFF', line: '#D7DEE5', purple: '#CE82FF',
+  tear: '#7FD4FF', wood: '#FFE3B8'
 };
 
 const el = (cx, cy, rx, ry, fill, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
 const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
 const line = (d, color, width, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 
-const HEAD = 'M200 50C292 50 330 96 330 160C330 226 280 252 200 252C120 252 70 226 70 160C70 96 108 50 200 50Z';
+// Cabeza con mechón despeinado, como un macaco bebé
+const HEAD = 'M200 46C206 34 216 26 228 26C224 34 224 40 228 46C292 54 326 98 326 158C326 224 278 254 200 254C122 254 74 224 74 158C74 98 108 54 172 46C168 38 162 34 154 32C170 26 190 32 200 46Z';
 
 const ears = () => `
-  ${el(106, 78, 39, 39, C.fur)}${el(294, 78, 39, 39, C.fur)}
-  ${el(106, 80, 21, 21, C.furDark)}${el(294, 80, 21, 21, C.furDark)}`;
+  ${el(72, 152, 32, 36, C.skinDark)}${el(328, 152, 32, 36, C.skinDark)}
+  ${el(74, 152, 23, 27, C.skin)}${el(326, 152, 23, 27, C.skin)}`;
 
 // look: hacia dónde mira cada pupila
 function openEyes([dx, dy] = [0, 0], { lid = 0 } = {}) {
@@ -32,7 +35,7 @@ function openEyes([dx, dy] = [0, 0], { lid = 0 } = {}) {
     ${el(cx + inner + dx, 149 + dy, 25, 28, C.ink)}
     ${el(cx + inner + dx + 9, 138 + dy, 9.5, 10.5, C.white)}
     ${el(cx + inner + dx - 9, 161 + dy, 4.5, 4.5, C.white)}`;
-  const lids = lid ? `<clipPath id="e"><ellipse cx="147" cy="146" rx="40" ry="43"/><ellipse cx="253" cy="146" rx="40" ry="43"/></clipPath><g clip-path="url(#e)"><rect x="100" y="100" width="200" height="${lid}" fill="${C.creamDark}"/></g>` : '';
+  const lids = lid ? `<clipPath id="e"><ellipse cx="147" cy="146" rx="40" ry="43"/><ellipse cx="253" cy="146" rx="40" ry="43"/></clipPath><g clip-path="url(#e)"><rect x="100" y="100" width="200" height="${lid}" fill="${C.skinDark}"/></g>` : '';
   return `<g class="blink">${eye(147, 5)}${eye(253, -5)}${lids}</g>`;
 }
 const happyEyes = () => line('M118 156Q147 112 176 156', C.ink, 13) + line('M224 156Q253 112 282 156', C.ink, 13);
@@ -59,35 +62,46 @@ function head({ eyes, mouth = 'smile', brows = 'none', tilt = 0, extra = '' } = 
   return `<g transform="rotate(${tilt} 200 235)">
     ${ears()}
     ${path(HEAD, C.fur)}
-    ${path('M70 168C74 228 124 252 200 252C276 252 326 228 330 168C318 212 270 234 200 234C130 234 82 212 70 168Z', C.furDark, 'opacity=".55"')}
-    ${path('M147 92C179 92 190 112 200 112C210 112 221 92 253 92C287 92 309 116 309 148C309 178 290 200 262 203C256 232 232 248 200 248C168 248 144 232 138 203C110 200 91 178 91 148C91 116 113 92 147 92Z', C.cream)}
-    ${el(106, 196, 17, 11, C.pink, 'opacity=".75"')}${el(294, 196, 17, 11, C.pink, 'opacity=".75"')}
+    ${path('M74 158C74 224 122 254 200 254C278 254 326 224 326 158C318 208 272 236 200 236C128 236 82 208 74 158Z', C.furDark, 'opacity=".5"')}
+    ${path('M150 88C178 88 190 106 200 106C210 106 222 88 250 88C286 88 308 114 308 148C308 176 294 196 270 204C262 232 234 246 200 246C166 246 138 232 130 204C106 196 92 176 92 148C92 114 114 88 150 88Z', C.skin)}
+    ${el(200, 212, 62, 34, C.muzzle)}
+    ${el(112, 198, 16, 10, C.pink, 'opacity=".6"')}${el(288, 198, 16, 10, C.pink, 'opacity=".6"')}
     ${BROWS[brows]}
     ${eyes || openEyes()}
-    ${path('M200 177C214 177 224 182 224 190C224 200 211 207 200 207C189 207 176 200 176 190C176 182 186 177 200 177Z', C.ink)}
-    ${el(194, 185, 7, 3.5, C.white, 'opacity=".45"')}
+    ${line('M190 194Q193 190 196 194M204 194Q207 190 210 194', C.ink, 6)}
     ${mouths[mouth]}
     ${extra}
   </g>`;
 }
 
 const body = ({ feet = true } = {}) => `
-  ${feet ? `${el(150, 388, 42, 23, C.furDark)}${el(250, 388, 42, 23, C.furDark)}` : ''}
-  ${path('M200 215C272 215 302 272 302 322C302 370 262 390 200 390C138 390 98 370 98 322C98 272 128 215 200 215Z', C.fur)}
-  ${path('M200 262C240 262 260 296 260 326C260 362 236 380 200 380C164 380 140 362 140 326C140 296 160 262 200 262Z', C.cream)}`;
+  ${feet ? foot(150, 388) + foot(250, 388) : ''}
+  ${path('M200 212C268 212 300 270 300 322C300 370 262 390 200 390C138 390 100 370 100 322C100 270 132 212 200 212Z', C.fur)}
+  ${path('M100 322C100 370 138 390 200 390C262 390 300 370 300 322C292 358 254 374 200 374C146 374 108 358 100 322Z', C.furDark, 'opacity=".5"')}
+  ${path('M200 262C240 262 258 296 258 324C258 358 234 374 200 374C166 374 142 358 142 324C142 296 160 262 200 262Z', C.furLight)}`;
+const foot = (cx, cy) => `${el(cx, cy, 42, 22, C.skinDark)}${el(cx, cy - 2, 40, 19, C.skin)}${line(`M${cx - 14} ${cy + 4}v8M${cx} ${cy + 6}v8M${cx + 14} ${cy + 4}v8`, C.skinDark, 5)}`;
 
-const scarf = (side = 1) => {
-  const x = (v) => (side > 0 ? v : 400 - v);
-  return `
-  ${path(`M${x(240)} 262L${x(286)} 256Q${x(296)} 292 ${x(290)} 326Q${x(288)} 334 ${x(280)} 333L${x(252)} 330Q${x(244)} 329 ${x(245)} 320Q${x(250)} 292 ${x(240)} 262Z`, C.greenDark)}
-  ${line('M120 243Q200 284 280 243', C.green, 36)}
-  ${line('M140 244Q200 270 260 244', C.greenLight, 7, 'opacity=".8"')}`;
-};
+// El inseparable peluche de orangután
+const plush = (x, y, k = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})">
+  ${line('M-24 50Q-50 74 -46 104', C.plushDark, 23)}${line('M24 50Q50 74 46 104', C.plushDark, 23)}
+  ${el(-46, 108, 13, 12, C.plushCream)}${el(46, 108, 13, 12, C.plushCream)}
+  ${line('M-18 108Q-30 128 -32 138M18 108Q30 128 32 138', C.plushDark, 27)}
+  ${el(-34, 146, 19, 13, C.plushCream)}${el(34, 146, 19, 13, C.plushCream)}
+  ${el(0, 80, 37, 43, C.plush)}
+  ${path('M-12 -42C-8 -56 2 -58 8 -54C4 -50 6 -46 10 -42Z', C.plushDark)}
+  ${el(0, 0, 50, 45, C.plush)}
+  ${path('M-50 2C-48 34 -24 45 0 45C24 45 48 34 50 2C44 26 24 35 0 35C-24 35 -44 26 -50 2Z', C.plushDark, 'opacity=".55"')}
+  ${el(-18, -9, 18, 18, C.plushCream)}${el(18, -9, 18, 18, C.plushCream)}
+  ${el(0, 17, 31, 21, C.plushCream)}
+  ${el(-17, -9, 10.5, 11.5, C.ink)}${el(17, -9, 10.5, 11.5, C.ink)}
+  ${el(-13, -13, 4, 4, C.white)}${el(21, -13, 4, 4, C.white)}
+  ${line('M-5 8v1M5 8v1', C.ink, 5)}${line('M-13 20Q0 30 13 20', C.ink, 4.5)}
+</g>`;
 
 const ARM = C.furDark;
+const hand = (cx, cy, r = 21) => `${el(cx, cy, r, r * 0.92, C.skinDark)}${el(cx - 1, cy - 2, r - 2.5, r * 0.92 - 2.5, C.skin)}`;
 const arm = (d, w = 44) => line(d, ARM, w);
 const shadow = (w = 112, y = 408) => el(200, y, w, 11, '#000', 'opacity=".09"');
-const pads = (cx, cy) => el(cx, cy, 11, 10, C.creamDark);
 const star = (cx, cy, r, fill) => {
   const p = [];
   for (let i = 0; i < 10; i++) {
@@ -112,83 +126,91 @@ const STYLE = `<style>
 const svg = (content, box = '30 24 340 400') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${STYLE}${content}</svg>`
   .replace(/\n\s*/g, '').replace(/ +\/>/g, '/>');
 
+// Ojos a punto de llorar, para la pose del abrazo triste
+const tearyEyes = () => openEyes([0, -3]) + el(147, 170, 15, 6, C.tear, 'opacity=".9"') + el(253, 170, 15, 6, C.tear, 'opacity=".9"')
+  + path('M286 178C296 192 298 198 298 204A11 11 0 0 1 276 204C276 198 279 190 286 178Z', C.tear);
+
 const poses = {
-  // Leyendo: libro abierto en las manos
+  // Leyendo, con el peluche sentado al lado
   'meto-study': svg(`
-    ${shadow()}${body()}${scarf()}
+    ${shadow(130)}${plush(338, 240, 1.1, 8)}${body()}
     ${head({ eyes: openEyes([0, 9]), mouth: 'smile' })}
     ${arm('M116 290Q90 318 104 342')}${arm('M284 290Q310 318 296 342')}
-    ${path('M200 300C170 280 126 280 96 290Q90 292 90 299V372Q90 380 98 378C130 370 170 372 200 388C230 372 270 370 302 378Q310 380 310 372V299Q310 292 304 290C274 280 230 280 200 300Z', C.blue)}
-    ${path('M200 300C170 280 126 280 96 290Q90 292 90 299V372Q90 380 98 378C130 370 170 372 200 388Z', C.blueDark)}
+    ${path('M200 300C170 280 126 280 96 290Q90 292 90 299V372Q90 380 98 378C130 370 170 372 200 388C230 372 270 370 302 378Q310 380 310 372V299Q310 292 304 290C274 280 230 280 200 300Z', C.green)}
+    ${path('M200 300C170 280 126 280 96 290Q90 292 90 299V372Q90 380 98 378C130 370 170 372 200 388Z', C.greenDark)}
     ${star(255, 334, 19, C.gold)}${line('M120 318Q146 313 170 321M120 340Q142 336 160 341', C.white, 8, 'opacity=".55"')}
     ${path('M100 290C130 276 172 280 200 296C228 280 270 276 300 290L300 282C270 266 228 270 200 286C172 270 130 266 100 282Z', C.paper)}
-    ${el(98, 344, 20, 18, ARM)}${el(302, 344, 20, 18, ARM)}`),
+    ${hand(96, 346)}${hand(304, 346)}`, '30 20 372 404'),
 
-  // Examen: concentrado, con lápiz gigante y hoja
+  // Examen: concentrado, lápiz en una mano y el peluche bajo el brazo
   'meto-exam': svg(`
-    ${shadow()}${body()}${scarf(-1)}
+    ${shadow(124)}${body()}
+    ${plush(98, 268, 1.02, -8)}
+    ${arm('M78 338Q84 362 140 356', 38)}${hand(146, 354, 20)}
     ${head({ eyes: openEyes([6, 7]), mouth: 'side', brows: 'focus' })}
-    ${arm('M120 286Q78 300 82 340')}
-    <g transform="rotate(-9 130 330)">
-      <rect x="84" y="276" width="96" height="112" rx="12" fill="${C.gold}"/><rect x="93" y="288" width="78" height="92" rx="6" fill="#fff"/>
-      <rect x="112" y="267" width="40" height="18" rx="7" fill="${C.goldDark}"/>
-      ${line('M105 310l6 6 11-13M105 338l6 6 11-13', C.green, 6)}${line('M133 310h26M133 338h26M107 362h50', C.line, 6)}
-    </g>
-    ${el(90, 346, 21, 19, ARM)}
-    ${arm('M284 292Q322 300 320 276')}
-    <g class="wave"><g transform="rotate(14 322 250)">
-      <rect x="309" y="176" width="28" height="118" fill="${C.blue}"/><rect x="309" y="176" width="10" height="118" fill="${C.blueDark}"/>
-      ${path('M309 294H337L323 322Z', C.cream)}${path('M317 310H329L323 322Z', C.ink)}
-      <rect x="309" y="164" width="28" height="14" fill="${C.line}"/>${path('M309 165V158Q309 146 323 146Q337 146 337 158V165Z', C.pink)}
-    </g></g>${el(320, 266, 23, 21, ARM)}`, '30 24 340 400'),
+    ${arm('M284 292Q322 300 324 276')}
+    <g class="wave"><g transform="rotate(14 326 250)">
+      <rect x="313" y="186" width="28" height="108" fill="${C.blue}"/><rect x="313" y="186" width="10" height="108" fill="${C.blueDark}"/>
+      ${path('M313 294H341L327 322Z', C.wood)}${path('M321 310H333L327 322Z', C.ink)}
+      <rect x="313" y="174" width="28" height="14" fill="${C.line}"/>${path('M313 175V168Q313 156 327 156Q341 156 341 168V175Z', C.pink)}
+    </g></g>${hand(324, 268, 23)}`, '4 20 376 412'),
 
-  // Preocupado: mano en la barbilla y signo de pregunta
+  // Triste: abraza fuerte a su peluche
   'meto-empty': svg(`
-    ${shadow()}${body()}${scarf()}
-    ${head({ eyes: openEyes([-7, -8]), mouth: 'sad', brows: 'worried', tilt: -5 })}
-    ${arm('M118 292Q84 322 112 348')}${el(118, 348, 22, 20, ARM)}
-    ${arm('M284 304Q300 344 258 310Q244 290 238 262', 40)}${el(236, 256, 22, 20, ARM)}
-    <g class="float">${line('M334 66Q336 44 354 44Q374 46 372 66Q370 80 354 86V98', C.blue, 13)}${el(354, 118, 8, 8, C.blue)}</g>`, '40 24 345 400'),
+    ${shadow()}${body()}
+    ${head({ eyes: tearyEyes(), mouth: 'sad', brows: 'worried', tilt: 6 })}
+    ${plush(160, 284, 0.98, -8)}
+    ${arm('M292 292Q318 350 232 344', 40)}${arm('M108 292Q80 354 160 362', 40)}${hand(224, 344)}${hand(168, 362)}`, '28 20 346 424'),
 
-  // Celebrando: salto, brazos arriba y confeti
+  // Celebrando: salta con el peluche en alto
   'meto-celebrate': svg(`
     ${shadow(86, 428)}
     <g class="float">
-      ${arm('M122 284Q70 262 50 204', 46)}${arm('M278 284Q330 262 350 204', 46)}
-      ${el(47, 196, 26, 25, ARM)}${el(353, 196, 26, 25, ARM)}${pads(46, 194)}${pads(354, 194)}
-      <g transform="rotate(16 150 380)">${el(146, 386, 42, 23, C.furDark)}</g><g transform="rotate(-16 250 380)">${el(254, 386, 42, 23, C.furDark)}</g>
-      ${body({ feet: false })}${scarf()}
+      ${plush(350, 74, 0.92, 12)}
+      ${arm('M122 284Q70 262 50 208', 46)}${arm('M278 284Q330 270 344 214', 46)}
+      ${hand(47, 200, 25)}${hand(346, 204, 25)}
+      <g transform="rotate(16 150 380)">${foot(146, 386)}</g><g transform="rotate(-16 250 380)">${foot(254, 386)}</g>
+      ${body({ feet: false })}
       ${head({ eyes: happyEyes(), mouth: 'open' })}
     </g>
-    ${star(40, 96, 17, C.gold)}${star(362, 104, 20, C.gold)}${star(200, 18, 15, C.gold)}
-    <rect x="72" y="28" width="20" height="11" rx="4" fill="${C.blue}" transform="rotate(32 82 34)"/>
-    <rect x="308" y="26" width="20" height="11" rx="4" fill="${C.red}" transform="rotate(-28 318 32)"/>
+    ${star(34, 96, 17, C.gold)}${star(382, 262, 16, C.gold)}${star(262, 8, 12, C.gold)}
+    <rect x="62" y="22" width="20" height="11" rx="4" fill="${C.blue}" transform="rotate(32 72 28)"/>
     <rect x="12" y="290" width="20" height="11" rx="4" fill="${C.purple}" transform="rotate(-40 22 296)"/>
-    <rect x="364" y="296" width="20" height="11" rx="4" fill="${C.green}" transform="rotate(35 374 302)"/>
-    ${el(22, 152, 7, 7, C.green)}${el(384, 156, 7, 7, C.blue)}${el(138, 18, 6, 6, C.purple)}${el(262, 20, 6, 6, C.green)}`, '0 -4 400 446'),
+    <rect x="364" y="316" width="20" height="11" rx="4" fill="${C.green}" transform="rotate(35 374 322)"/>
+    ${el(20, 152, 7, 7, C.green)}${el(126, 10, 6, 6, C.purple)}`, '0 -8 416 450'),
 
-  // Saludando: bienvenida y globos de diálogo
+  // Saludando, con el peluche en el otro brazo
   'meto-wave': svg(`
-    ${shadow()}
-    <g class="wave" style="--o:0% 100%">${arm('M282 296Q336 282 346 226', 45)}${el(348, 216, 27, 26, ARM)}${pads(349, 214)}</g>
-    ${body()}${scarf(-1)}
-    ${head({ eyes: openEyes(), mouth: 'open', brows: 'none', tilt: 3 })}
-    ${arm('M118 290Q82 320 104 350')}`, '44 24 340 400'),
+    ${shadow(122)}
+    <g class="wave" style="--o:0% 100%">${arm('M282 296Q336 282 346 226', 45)}${hand(348, 216, 26)}</g>
+    ${body()}
+    ${head({ eyes: openEyes(), mouth: 'open', tilt: 3 })}
+    ${plush(100, 268, 1.02, -8)}
+    ${arm('M80 338Q86 362 144 356', 38)}${hand(150, 354, 20)}`, '4 20 382 412'),
 
-  // Dormido: unidades que todavía están bloqueadas
+  // Dormido abrazando al peluche: unidades bloqueadas
   'meto-sleep': svg(`
-    ${shadow(128)}${body()}${scarf()}
-    ${arm('M116 296Q104 344 164 346', 42)}${arm('M284 296Q296 344 236 346', 42)}
+    ${shadow(128)}${body()}
     ${head({ eyes: sleepEyes(), mouth: 'sleep', tilt: -7 })}
-    <g class="float">${line('M318 84h24l-24 30h24', C.blue, 9)}${line('M350 38h18l-18 22h18', C.blue, 7, 'opacity=".7"')}</g>`, '40 20 345 404')
+    ${plush(238, 284, 0.98, 8)}
+    ${arm('M108 292Q82 350 172 344', 40)}${arm('M292 292Q320 354 240 362', 40)}${hand(178, 344)}${hand(232, 362)}
+    <g class="float">${line('M334 74h24l-24 30h24', C.blue, 9)}${line('M364 34h18l-18 22h18', C.blue, 7, 'opacity=".7"')}</g>`, '32 20 358 424'),
+
+  // Abrazo feliz: homenaje a Punch
+  'meto-hug': svg(`
+    ${shadow()}${body()}
+    ${head({ eyes: sleepEyes(), mouth: 'smile', tilt: 8 })}
+    ${plush(158, 284, 0.98, -8)}
+    ${arm('M292 292Q318 350 232 344', 40)}${arm('M108 292Q80 354 160 362', 40)}${hand(224, 344)}${hand(168, 362)}
+    <g class="float">${path('M346 84C336 66 310 72 314 94C317 110 336 120 346 130C356 120 375 110 378 94C382 72 356 66 346 84Z', C.red)}</g>`, '28 20 364 424')
 };
 
 const FACE = head({ eyes: openEyes().replace('class="blink"', ''), mouth: 'smile' });
 const flat = (content, box) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${content}</svg>`.replace(/\n\s*/g, '').replace(/ +\/>/g, '/>');
-poses['meto-face'] = flat(FACE, '62 34 276 224');
+poses['meto-face'] = flat(FACE, '36 18 328 244');
 
 for (const [name, content] of Object.entries(poses)) writeFileSync(`${OUT}${name}.svg`, content);
 
 // Ícono de la app (instalable): cara sobre verde, dentro de la zona segura de Android
-writeFileSync(`${PUBLIC}app-icon.svg`, flat(`<rect width="512" height="512" fill="${C.green}"/><g transform="translate(-54 24) scale(1.55)">${FACE}</g>`, '0 0 512 512'));
+writeFileSync(`${PUBLIC}app-icon.svg`, flat(`<rect width="512" height="512" fill="${C.green}"/><g transform="translate(-24 40) scale(1.4)">${FACE}</g>`, '0 0 512 512'));
 console.log(`Mascota: ${Object.keys(poses).length} ilustraciones generadas.`);

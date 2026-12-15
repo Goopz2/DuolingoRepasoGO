@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabaseClient';
-import { ensureScopedProgress, freshProgress, readLocalProgress, rowToState, stateToRow, today, writeLocalProgress } from '../lib/progressSync';
+import { ensureScopedProgress, freshProgress, hasPendingSync, readLocalProgress, rowToState, setPendingSync, stateToRow, today, writeLocalProgress } from '../lib/progressSync';
 
 function dayNumber(dateString) {
   const [y, m, d] = String(dateString || '').split('-').map(Number);
@@ -12,11 +12,23 @@ export function useProgress(storageKey, userId, courseId) {
   const [state, setState] = useState(() => readLocalProgress(localKey));
   const canSync = supabaseConfigured && !!userId && !!courseId;
   const hydratedRef = useRef(!canSync);
+  const latestRef = useRef(state);
+  latestRef.current = state;
+  const [online, setOnline] = useState(0); // al volver internet se reintenta la subida
+  useEffect(() => {
+    const retry = () => setOnline((n) => n + 1);
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, []);
+  // Estados recién leídos (caché o nube): no son cambios del estudiante y no hay que subirlos.
+  const loadedRef = useRef(new WeakSet([state]));
 
   useEffect(() => {
     let cancelled = false;
     hydratedRef.current = !canSync;
-    setState(readLocalProgress(localKey));
+    const cached = readLocalProgress(localKey);
+    loadedRef.current.add(cached);
+    setState(cached);
     if (!canSync) return undefined;
 
     (async () => {
@@ -32,13 +44,15 @@ export function useProgress(storageKey, userId, courseId) {
 
         if (error) {
           console.error('[Supabase] No se pudo cargar tu progreso, se usará el guardado en este dispositivo:', error.message);
-        } else if (data) {
+        } else if (data && !hasPendingSync(localKey)) {
           const cloud = rowToState(data);
           writeLocalProgress(localKey, cloud);
+          loadedRef.current.add(cloud);
           setState(cloud);
         } else {
           const local = readLocalProgress(localKey);
           const { error: upsertError } = await supabase.from('progress').upsert(stateToRow(userId, courseId, local));
+          if (!upsertError) setPendingSync(localKey, false);
           if (upsertError) console.error('[Supabase] No se pudo crear tu registro de progreso:', upsertError.message);
         }
       } catch (error) {
@@ -56,16 +70,20 @@ export function useProgress(storageKey, userId, courseId) {
   }, [state, localKey]);
 
   useEffect(() => {
-    if (!canSync || !hydratedRef.current) return undefined;
+    if (!canSync) return undefined;
+    if (loadedRef.current.has(state) && !hasPendingSync(localKey)) return undefined;
+    setPendingSync(localKey, true);
+    if (!hydratedRef.current) return undefined;
     const timer = setTimeout(() => {
       supabase.from('progress').upsert(stateToRow(userId, courseId, state)).then(({ error }) => {
+        if (!error && latestRef.current === state) setPendingSync(localKey, false);
         if (error) console.error('[Supabase] No se pudo guardar tu progreso en la nube:', error.message);
       }).catch((error) => {
         console.error('[Supabase] Error de red al guardar el progreso:', error?.message || error);
       });
     }, 800);
     return () => clearTimeout(timer);
-  }, [state, canSync, userId, courseId]);
+  }, [state, canSync, userId, courseId, localKey, online]);
 
   const api = useMemo(() => ({
     addXp(n) {

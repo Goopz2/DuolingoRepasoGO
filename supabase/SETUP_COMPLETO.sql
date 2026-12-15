@@ -10,7 +10,8 @@ create table if not exists public.profiles (
   email text,
   display_name text not null default 'Estudiante',
   username text not null default 'estudiante',
-  avatar_key text not null default 'orbit',
+  avatar_key text not null default 'lion',
+  avatar_bg text not null default '#74A7D6',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -18,7 +19,8 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists email text;
 alter table public.profiles add column if not exists display_name text default 'Estudiante';
 alter table public.profiles add column if not exists username text default 'estudiante';
-alter table public.profiles add column if not exists avatar_key text default 'orbit';
+alter table public.profiles add column if not exists avatar_key text default 'lion';
+alter table public.profiles add column if not exists avatar_bg text default '#74A7D6';
 alter table public.profiles add column if not exists created_at timestamptz not null default now();
 alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
@@ -55,6 +57,7 @@ declare
   v_name text;
   v_username text;
   v_avatar text;
+  v_avatar_bg text;
 begin
   v_name := coalesce(
     nullif(trim(new.raw_user_meta_data->>'display_name'), ''),
@@ -72,15 +75,17 @@ begin
     v_username := 'estudiante_' || substr(new.id::text, 1, 6);
   end if;
 
-  v_avatar := coalesce(nullif(new.raw_user_meta_data->>'avatar_key',''), 'orbit');
+  v_avatar := coalesce(nullif(new.raw_user_meta_data->>'avatar_key',''), 'lion');
+  v_avatar_bg := coalesce(nullif(new.raw_user_meta_data->>'avatar_bg',''), '#74A7D6');
 
-  insert into public.profiles(id,email,display_name,username,avatar_key,updated_at)
-  values(new.id,new.email,v_name,v_username,v_avatar,now())
+  insert into public.profiles(id,email,display_name,username,avatar_key,avatar_bg,updated_at)
+  values(new.id,new.email,v_name,v_username,v_avatar,v_avatar_bg,now())
   on conflict(id) do update set
     email = excluded.email,
     display_name = coalesce(nullif(public.profiles.display_name,''), excluded.display_name),
     username = coalesce(nullif(public.profiles.username,''), excluded.username),
     avatar_key = coalesce(nullif(public.profiles.avatar_key,''), excluded.avatar_key),
+    avatar_bg = coalesce(nullif(public.profiles.avatar_bg,''), excluded.avatar_bg),
     updated_at = now();
   return new;
 end;
@@ -92,13 +97,14 @@ after insert on auth.users
 for each row execute function public.handle_new_user();
 
 -- Backfill para usuarios que ya existían antes de ejecutar este script.
-insert into public.profiles(id,email,display_name,username,avatar_key)
+insert into public.profiles(id,email,display_name,username,avatar_key,avatar_bg)
 select
   u.id,
   u.email,
   coalesce(nullif(u.raw_user_meta_data->>'display_name',''), split_part(u.email,'@',1), 'Estudiante'),
   lower(regexp_replace(coalesce(nullif(u.raw_user_meta_data->>'username',''),split_part(u.email,'@',1),'estudiante'),'[^a-zA-Z0-9._]','','g')),
-  coalesce(nullif(u.raw_user_meta_data->>'avatar_key',''),'orbit')
+  coalesce(nullif(u.raw_user_meta_data->>'avatar_key',''),'lion'),
+  coalesce(nullif(u.raw_user_meta_data->>'avatar_bg',''),'#74A7D6')
 from auth.users u
 on conflict(id) do nothing;
 
@@ -181,3 +187,30 @@ with check ((select auth.uid()) = user_id);
 -- profiles.id -> auth.users.id
 -- progress.user_id -> auth.users.id
 -- ya están declaradas como FOREIGN KEY en este script.
+
+-- MATERIAS CREADAS DESDE PDF (se ven en todos los dispositivos del estudiante)
+create table if not exists public.custom_courses (
+  id          text        not null,
+  user_id     uuid        not null references auth.users (id) on delete cascade,
+  name        text        not null,
+  icon        text        not null default 'book',
+  color       text        not null default '#1cb0f6',
+  data        jsonb       not null,              -- CourseData (src/lib/courseSchema.js)
+  sources     jsonb       not null default '[]', -- [{ fileName, pageCount }]
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, id)
+);
+
+alter table public.custom_courses enable row level security;
+
+drop policy if exists "custom_courses_select_own" on public.custom_courses;
+create policy "custom_courses_select_own" on public.custom_courses
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "custom_courses_write_own" on public.custom_courses;
+create policy "custom_courses_write_own" on public.custom_courses
+  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+revoke all on table public.custom_courses from anon, authenticated;
+grant select, insert, update, delete on table public.custom_courses to authenticated;

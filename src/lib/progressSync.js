@@ -51,6 +51,21 @@ export function writeLocalProgress(storageKey, state) {
   }
 }
 
+// "Pendiente" = hay avance en este dispositivo que todavía no llegó a la nube
+// (sin internet, o la app se cerró antes de subirlo). Mientras exista, gana lo local.
+const pendingKey = (storageKey) => `${storageKey}::pending`;
+export function setPendingSync(storageKey, pending) {
+  try {
+    if (pending) localStorage.setItem(pendingKey(storageKey), '1');
+    else localStorage.removeItem(pendingKey(storageKey));
+  } catch {
+    // Sin localStorage no hay caché local que proteger.
+  }
+}
+export function hasPendingSync(storageKey) {
+  try { return localStorage.getItem(pendingKey(storageKey)) === '1'; } catch { return false; }
+}
+
 function hasLocalValue(storageKey) {
   try { return localStorage.getItem(storageKey) !== null; } catch { return false; }
 }
@@ -122,6 +137,7 @@ export async function hydrateAllCoursesFromCloud(userId, courseList) {
     for (const course of courseList) {
       const scopedKey = ensureScopedProgress(course.progressKey, userId);
       const row = byCourse[course.id];
+      if (hasPendingSync(scopedKey)) continue;
       if (row) {
         writeLocalProgress(scopedKey, rowToState(row));
       } else {

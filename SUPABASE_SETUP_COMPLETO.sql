@@ -187,3 +187,30 @@ with check ((select auth.uid()) = user_id);
 -- profiles.id -> auth.users.id
 -- progress.user_id -> auth.users.id
 -- ya están declaradas como FOREIGN KEY en este script.
+
+-- MATERIAS CREADAS DESDE PDF (se ven en todos los dispositivos del estudiante)
+create table if not exists public.custom_courses (
+  id          text        not null,
+  user_id     uuid        not null references auth.users (id) on delete cascade,
+  name        text        not null,
+  icon        text        not null default 'book',
+  color       text        not null default '#1cb0f6',
+  data        jsonb       not null,              -- CourseData (src/lib/courseSchema.js)
+  sources     jsonb       not null default '[]', -- [{ fileName, pageCount }]
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, id)
+);
+
+alter table public.custom_courses enable row level security;
+
+drop policy if exists "custom_courses_select_own" on public.custom_courses;
+create policy "custom_courses_select_own" on public.custom_courses
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "custom_courses_write_own" on public.custom_courses;
+create policy "custom_courses_write_own" on public.custom_courses
+  for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+revoke all on table public.custom_courses from anon, authenticated;
+grant select, insert, update, delete on table public.custom_courses to authenticated;

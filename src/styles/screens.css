@@ -379,3 +379,8 @@
 .gen-state .dots { color: var(--color-eager-green); }
 .contract { padding: 14px 16px; border-radius: var(--radius-xl); background: var(--surface-soft); color: var(--text-body); font-size: var(--text-small); line-height: 1.5; text-align: left; }
 .contract code { font-family: ui-monospace, 'Cascadia Code', monospace; color: var(--color-night-ink); font-size: 13px; }
+
+/* Ingreso con Google */
+.btn-google { --btn-fg: var(--text-strong); text-transform: none; letter-spacing: 0; gap: 12px; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--hare); font-weight: 800; font-size: var(--text-caption); text-transform: uppercase; letter-spacing: var(--tracking-nav-label); }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 2px; background: var(--line); }

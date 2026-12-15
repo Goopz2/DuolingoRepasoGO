@@ -39,7 +39,7 @@ function courseFromUrl() {
 
 export default function App() {
   const { user, loading: authLoading, authEvent } = useAuth();
-  const { courses, courseList, addCourse, removeCourse } = useCourses(user?.id);
+  const { courses, courseList, addCourse, removeCourse, syncCourses } = useCourses(user?.id);
   const [selectedCourseId, setSelectedCourseId] = useState(courseFromUrl);
   const [cloudReady, setCloudReady] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -56,7 +56,7 @@ export default function App() {
     if (!user) { setCloudReady(false); return; }
     let cancelled = false;
     setCloudReady(false);
-    hydrateAllCoursesFromCloud(user.id, courseList).finally(() => {
+    syncCourses().then((list) => hydrateAllCoursesFromCloud(user.id, list)).finally(() => {
       if (!cancelled) setCloudReady(true);
     });
     return () => { cancelled = true; };
