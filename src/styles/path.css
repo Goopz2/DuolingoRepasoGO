@@ -163,7 +163,6 @@
   width: var(--mascot);
   height: auto;
   transform: translateY(-50%);
-  pointer-events: none;
   user-select: none;
 }
 .path-mascot.is-right { right: 3%; }

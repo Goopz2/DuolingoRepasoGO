@@ -3,12 +3,21 @@ import studyImg from '../assets/illustrations/meto-study.svg';
 import examImg from '../assets/illustrations/meto-exam.svg';
 import waveImg from '../assets/illustrations/meto-wave.svg';
 import sleepImg from '../assets/illustrations/meto-sleep.svg';
+import toyHi from '../assets/illustrations/peluche-hola.svg';
+import toyJump from '../assets/illustrations/peluche-salto.svg';
+import toyBanana from '../assets/illustrations/peluche-platano.svg';
+import toyNap from '../assets/illustrations/peluche-siesta.svg';
+import PokeMascot from './PokeMascot';
 import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
 
 // Zigzag del camino: las unidades pares van a la izquierda y las impares a la derecha.
 // Cada valor se multiplica por --zig (path.css), que crece con la pantalla.
 const SHIFTS = [0, -0.65, -1, -0.65];
-const MASCOTS = [waveImg, studyImg, examImg];
+// Punch y su peluche se turnan para acompañar cada unidad.
+const MASCOTS = [waveImg, toyBanana, studyImg, toyHi, examImg];
+const SLEEPERS = [sleepImg, toyNap];
+const WINNERS = [celebrateImg, toyJump];
+const NAP_PHRASES = ['Zzz… termina la unidad anterior y me despierto', 'Zzz… cinco minutos más'];
 
 function ProgressRing({ value }) {
   const r = 44;
@@ -46,7 +55,8 @@ export default function CourseUnit({ module, index, lessons, done, mastery, sect
   const dir = index % 2 === 0 ? 1 : -1;
   const shift = (i) => SHIFTS[i % SHIFTS.length] * dir;
   // Duerme en las unidades bloqueadas y celebra en las terminadas.
-  const mascot = allDone ? celebrateImg : sectionUnlocked ? MASCOTS[index % MASCOTS.length] : sleepImg;
+  const mascot = allDone ? WINNERS[index % 2] : sectionUnlocked ? MASCOTS[index % MASCOTS.length] : SLEEPERS[index % 2];
+  const asleep = !allDone && !sectionUnlocked;
   return (
     <section className="unit" style={{ '--unit': module.color }} data-route-section>
       {index > 0 && <div className="unit-divider">{module.title}</div>}
@@ -87,7 +97,7 @@ export default function CourseUnit({ module, index, lessons, done, mastery, sect
             </button>
           </div>
         </div>
-        <img className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} src={mascot} alt="" />
+        <PokeMascot className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} src={mascot} phrases={asleep ? NAP_PHRASES : undefined} />
       </div>
     </section>
   );

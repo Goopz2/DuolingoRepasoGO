@@ -5,6 +5,7 @@ import { extractPdfText } from './extractPdfText';
 import { GENERATE_ENDPOINT, GeneratorUnavailableError, generateCourse } from './generateCourse';
 import studyImg from '../../assets/illustrations/meto-study.svg';
 import emptyImg from '../../assets/illustrations/meto-empty.svg';
+import doubtImg from '../../assets/illustrations/peluche-duda.svg';
 import celebrateImg from '../../assets/illustrations/meto-celebrate.svg';
 
 const ICONS = ['book', 'research', 'scales', 'terminal', 'brain', 'chart', 'case', 'spark'];
@@ -205,7 +206,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
           </div>}
 
           {step === 'generate' && gen.status === 'error' && <div className="gen-state">
-            <img src={emptyImg} alt="" />
+            <img src={doubtImg} alt="" />
             <h2>No pudimos crear el repaso</h2>
             <p>{gen.message}</p>
             <button className="btn btn-outline" onClick={generate}>Intentar de nuevo</button>

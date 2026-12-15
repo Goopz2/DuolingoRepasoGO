@@ -6,6 +6,7 @@ import studyImg from '../assets/illustrations/meto-study.svg';
 import examImg from '../assets/illustrations/meto-exam.svg';
 import hugImg from '../assets/illustrations/meto-hug.svg';
 import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
+import toyJumpImg from '../assets/illustrations/peluche-salto.svg';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -246,7 +247,7 @@ export default function Login() {
         <section className="landing-section">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">mantén la motivación</h2>
-            <p>Gana XP, cuida tu racha diaria y llega al examen con un simulacro completo y un diagnóstico por tema.</p>
+            <p>Gana XP, sube de nivel, cuida tu racha diaria y llega al examen con un simulacro completo y un diagnóstico por tema.</p>
           </div>
           <img src={celebrateImg} alt="" />
         </section>
@@ -260,6 +261,7 @@ export default function Login() {
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
+          <img className="site-foot-toy" src={toyJumpImg} alt="" />
           <h2 className="display">repasa con repaso go</h2>
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>

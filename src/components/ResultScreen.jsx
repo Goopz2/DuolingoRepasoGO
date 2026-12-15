@@ -1,11 +1,14 @@
 import Icon from './Icon';
 import celebrateImg from '../assets/illustrations/meto-celebrate.svg';
-import studyImg from '../assets/illustrations/meto-study.svg';
+import cheerImg from '../assets/illustrations/peluche-animo.svg';
+import toyImg from '../assets/illustrations/peluche-hola.svg';
+import { levelInfo } from '../lib/level';
 
-export default function ResultScreen({ result, data, hasMistakes, onMistakes, onClose }) {
+export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, onMistakes, onClose }) {
   const pct = Math.round((result.correct / Math.max(1, result.total || 0)) * 100);
   const mode = result.meta?.mode;
   const passed = pct >= 70;
+  const level = levelInfo(xpTotal);
   const title = mode === 'exam' ? 'Simulacro terminado' : passed ? '¡Lección completada!' : '¡Buen intento!';
   const tone = mode === 'exam' ? (passed ? 'is-good' : 'is-low') : passed ? '' : 'is-low';
   const hasCombo = result.combo != null;
@@ -19,7 +22,7 @@ export default function ResultScreen({ result, data, hasMistakes, onMistakes, on
 
   return <div className="result">
     <main className="result-main">
-      <img src={passed ? celebrateImg : studyImg} alt="" />
+      <img src={passed ? celebrateImg : cheerImg} alt="" />
       <h1 className={`result-title ${tone}`}>{title}</h1>
       <p className="result-sub">{passed ? 'Sigue así: cada repaso fortalece tu memoria.' : 'Los retos que fallaste quedaron guardados para repasarlos.'}</p>
       <div className="stat-boxes">
@@ -28,6 +31,14 @@ export default function ResultScreen({ result, data, hasMistakes, onMistakes, on
         <div className="stat-box blue">
           <span>{hasCombo ? 'Racha máx.' : 'Correctas'}</span>
           <div><Icon name={hasCombo ? 'flame' : 'check'} size={22} />{hasCombo ? result.combo : `${result.correct}/${result.total}`}</div>
+        </div>
+      </div>
+      <div className="level-row">
+        <img src={toyImg} alt="" />
+        <div>
+          <b>Nivel {level.level}</b>
+          <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>
+          <small>Te faltan {level.missing} XP para el nivel {level.level + 1}</small>
         </div>
       </div>
       {mode === 'exam' && rows.length > 0 && <section className="card diagnostic">

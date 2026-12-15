@@ -2,11 +2,14 @@ import Icon from './Icon';
 import { StatChips } from './TopBar';
 import xpIcon from '../assets/stats/xp.svg';
 import uploadArt from '../assets/illustrations/meto-study.svg';
+import toyImg from '../assets/illustrations/peluche-hola.svg';
+import { levelInfo } from '../lib/level';
 
 export const DAILY_GOAL = 40;
 
 export default function RightRail({ state, course, weak, moduleTitle, onCourseChange, onAdaptive, onCases, onFlash, onSound, onImport }) {
   const daily = Math.min(100, Math.round((state.todayXp / DAILY_GOAL) * 100));
+  const level = levelInfo(state.xp);
   return (
     <aside className="app-rail">
       <div className="rail-stats">
@@ -22,6 +25,17 @@ export default function RightRail({ state, course, weak, moduleTitle, onCourseCh
           <img src={uploadArt} alt="" />
         </div>
         <button className="btn btn-secondary btn-wide" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
+      </section>
+
+      <section className="card rail-card">
+        <div className="level-row">
+          <img src={toyImg} alt="" />
+          <div>
+            <b>Nivel {level.level}</b>
+            <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>
+            <small>Faltan {level.missing} XP para el nivel {level.level + 1}</small>
+          </div>
+        </div>
       </section>
 
       <section className="card rail-card">

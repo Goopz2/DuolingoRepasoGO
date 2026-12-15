@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import Icon from './Icon';
 import { playSound } from '../utils/audio';
 import Speech from './Speech';
+import ComboPop, { comboMoment } from './ComboPop';
 import { optionOrder } from '../utils/questions';
 
 function normalize(v){return String(v??'').trim().toLowerCase();}
@@ -145,6 +146,8 @@ export default function MethodologyStudyEngine({session,state,onProgress,onFinis
  const pct=Math.round((index/Math.max(1,steps.length))*100);
  const lastAnswer=answers[answers.length-1];
  const graded=revealed&&!isPassive&&!needsRating;
+ let combo=0;
+ for(let i=answers.length-1;i>=0&&answers[i].ok;i-=1)combo+=1;
  const footClass=graded?(lastAnswer?.ok?'is-correct':'is-wrong'):'';
  const feedbackText=step.explanation||(step.type==='number'?`Resultado: ${step.answer}`:'');
  return <div className="lesson">
@@ -162,7 +165,7 @@ export default function MethodologyStudyEngine({session,state,onProgress,onFinis
    {step.type==='match'&&<MatchStep step={step} value={value} setValue={setValue} revealed={revealed}/>}
    {step.type==='number'&&<NumberStep step={step} value={value} setValue={setValue} revealed={revealed}/>}
   </div></main>
-  <footer className={`lesson-foot ${footClass}`}><div className="lesson-foot-inner">
+  <footer className={`lesson-foot ${footClass}`}>{graded&&comboMoment(combo)&&<ComboPop key={`${index}-${combo}`} combo={combo}/>}<div className="lesson-foot-inner">
    {needsRating
     ?<div className="self-rate"><span>Compárala con tu respuesta:</span><div className="buttons">
       <button className="btn btn-outline is-muted" onClick={()=>selfRate('bad')}>No la tenía</button>

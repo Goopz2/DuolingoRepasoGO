@@ -3,6 +3,7 @@ import Icon from './Icon';
 import ChoiceQuestion from './ChoiceQuestion';
 import MultiQuestion from './MultiQuestion';
 import OrderQuestion from './OrderQuestion';
+import ComboPop, { comboMoment } from './ComboPop';
 import { playSound } from '../utils/audio';
 import { isTrueFalse, questionId, shuffle, withShuffledOptions } from '../utils/questions';
 
@@ -152,6 +153,7 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
     </main>
 
     <footer className={`lesson-foot ${footClass}`}>
+      {showResult && ok && comboMoment(combo) && <ComboPop key={`${index}-${combo}`} combo={combo} />}
       <div className="lesson-foot-inner">
         {showResult
           ? <div className="feedback" role="status">

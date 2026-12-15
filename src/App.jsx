@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useProgress } from './hooks/useProgress';
 import { useCourses } from './hooks/useCourses';
 import { allItems, itemByQuestionId, lessonItems, moduleTitle, shuffle } from './utils/questions';
@@ -18,6 +18,8 @@ import CourseRoute from './components/CourseRoute';
 import LessonIntro from './components/LessonIntro';
 import Guidebook from './components/Guidebook';
 import QuizEngine from './components/QuizEngine';
+import LevelUp from './components/LevelUp';
+import { levelInfo } from './lib/level';
 import ResultScreen from './components/ResultScreen';
 import Flashcards from './components/Flashcards';
 import MethodologyStudyEngine from './components/MethodologyStudyEngine';
@@ -26,8 +28,9 @@ import PdfImport from './features/pdf-import/PdfImport';
 import { methodologySession, recoverySession } from './data/methodologyLearning';
 import studyImg from './assets/illustrations/meto-study.svg';
 import examImg from './assets/illustrations/meto-exam.svg';
-import celebrateImg from './assets/illustrations/meto-celebrate.svg';
 import emptyImg from './assets/illustrations/meto-empty.svg';
+import bananaImg from './assets/illustrations/peluche-platano.svg';
+import toyJumpImg from './assets/illustrations/peluche-salto.svg';
 
 function courseFromUrl() {
   try {
@@ -122,6 +125,18 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   const [layer, setLayer] = useState(null);
   const [result, setResult] = useState(null);
   const modules = data.modules;
+  // Nivel con el que empezó la sesión: si sube al terminar, se celebra.
+  const startLevel = useRef(null);
+  const inSession = layer?.type === 'quiz' || layer?.type === 'study';
+  if (inSession && startLevel.current == null) startLevel.current = levelInfo(state.xp).level;
+
+  function closeResult() {
+    const before = startLevel.current;
+    const { level } = levelInfo(state.xp);
+    startLevel.current = null;
+    setResult(null);
+    setLayer(before != null && level > before ? { type: 'levelup', level } : null);
+  }
   const weak = useMemo(() => modules.map((m) => ({ id: m.id, p: progress.mastery(m.id) })).sort((a, b) => a.p - b.p).slice(0, 3), [state.mastery, modules]);
 
   useEffect(() => {
@@ -336,7 +351,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>{state.mistakes.length ? 'Convierte errores en aciertos' : 'Sin errores pendientes'}</h1>
               <p>{state.mistakes.length ? 'Cada respuesta incorrecta se queda aquí hasta que la resuelvas bien.' : 'Sigue practicando. Cuando falles algo, aparecerá aquí para repetirlo.'}</p>
             </div>
-            <img src={state.mistakes.length ? emptyImg : celebrateImg} alt="" />
+            <img src={state.mistakes.length ? emptyImg : toyJumpImg} alt="" />
           </header>
           {mistakesByTopic.length > 0 && <section className="card">
             <h3 className="subheading" style={{ marginBottom: 14 }}>Temas que más te cuestan</h3>
@@ -396,10 +411,11 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
       {layer.type === 'study' && <MethodologyStudyEngine session={layer.session} state={state} onProgress={handleStudyProgress} onFinish={finishStudy} onClose={closeLayer} />}
       {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={closeLayer} />}
-      {layer.type === 'result' && result && <ResultScreen result={result} data={data} streak={state.streak} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={() => { closeLayer(); setResult(null); }} />}
+      {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={state.xp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
+      {layer.type === 'levelup' && <LevelUp level={layer.level} courseName={course.shortName} lessonsDone={state.lessonDone.length} sound={state.sound} onClose={closeLayer} />}
       {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={progress.addXp} onClose={closeLayer} />}
       {layer.type === 'emptyErrors' && <div className="empty-state">
-        <img src={emptyImg} alt="" />
+        <img src={bananaImg} alt="" />
         <h2>No tienes errores pendientes</h2>
         <p>Cuando una pregunta te cueste, se guardará aquí automáticamente.</p>
         <button className="btn" onClick={() => { closeLayer(); adaptive(); }}>Practicar ahora</button>
