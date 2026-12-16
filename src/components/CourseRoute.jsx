@@ -35,6 +35,18 @@ export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFo
     };
   }, [modules]);
 
+  // Al volver a la materia, el camino se abre en la unidad que toca.
+  useEffect(() => {
+    const next = modules.findIndex((m) => lessonDefs[m.id].some((l) => !lessonDone.includes(l.id)));
+    if (next < 1) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const section = document.querySelectorAll('[data-route-section]')[next];
+      const banner = bannerRef.current;
+      if (section && banner && window.scrollY < 40) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - banner.offsetHeight - 70 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [modules]);
+
   const active = modules[Math.min(activeIndex, modules.length - 1)] || modules[0];
 
   return (
@@ -60,6 +72,7 @@ export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFo
             key={module.id}
             module={module}
             index={index}
+            seed={modules[0].title}
             lessons={lessonDefs[module.id]}
             done={lessonDone}
             mastery={masteryFor(module.id)}

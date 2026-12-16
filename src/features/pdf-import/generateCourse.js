@@ -11,7 +11,9 @@ import { supabase, supabaseConfigured } from '../../lib/supabaseClient';
 
 export const GENERATE_ENDPOINT = '/api/generate-course';
 const MAX_CHARS = 120_000; // texto máximo enviado en el paso del índice
-const CONCURRENCY = 3;
+const CONCURRENCY = 2; // el plan gratuito de Gemini admite pocas solicitudes por minuto
+const WAITS = [1500, 6000];
+const QUOTA_WAITS = [15_000, 35_000]; // cupo por minuto agotado: esperar a que se renueve
 
 export class GeneratorUnavailableError extends Error {
   constructor(message = 'El generador de repasos todavía no está conectado.') {
@@ -21,9 +23,10 @@ export class GeneratorUnavailableError extends Error {
 }
 
 class RequestError extends Error {
-  constructor(message, retryable) {
+  constructor(message, retryable, status = 0) {
     super(message);
     this.retryable = retryable;
+    this.status = status;
   }
 }
 
@@ -68,18 +71,21 @@ async function post(body, signal) {
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const retryable = data?.retryable ?? (response.status >= 500 || response.status === 429);
-    throw new RequestError(data?.error || `El generador respondió con un error (${response.status}).`, retryable);
+    throw new RequestError(data?.error || `El generador respondió con un error (${response.status}).`, retryable, response.status);
   }
   return data?.data;
 }
 
 async function withRetry(fn, signal) {
-  try {
-    return await fn();
-  } catch (error) {
-    if (!(error instanceof RequestError) || !error.retryable || signal?.aborted) throw error;
-    await new Promise((r) => setTimeout(r, 1500));
-    return fn();
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      const wait = (error.status === 429 ? QUOTA_WAITS : WAITS)[attempt];
+      if (!(error instanceof RequestError) || !error.retryable || !wait || signal?.aborted) throw error;
+      await new Promise((r) => setTimeout(r, wait));
+      signal?.throwIfAborted();
+    }
   }
 }
 

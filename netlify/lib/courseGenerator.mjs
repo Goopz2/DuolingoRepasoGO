@@ -1,4 +1,4 @@
-// Generador de repasos con Claude.
+// Generador de repasos con IA: Gemini (plan gratuito de Google) o Claude.
 //
 // Netlify corta cada función a los 60 s, así que la materia se genera en partes:
 //   1. step "outline": todas las diapositivas → módulos (título, ideas clave, páginas).
@@ -6,6 +6,8 @@
 // El navegador pide el índice y luego cada módulo en paralelo (ver
 // src/features/pdf-import/generateCourse.js), y arma la materia final.
 import Anthropic from '@anthropic-ai/sdk';
+import { GenerationError } from './errors.mjs';
+import { askGemini } from './gemini.mjs';
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
 const CALL_BUDGET_MS = 50_000; // margen antes del corte de 60 s de Netlify
@@ -64,14 +66,20 @@ function slidesText(slides) {
   return slides.map((s) => `--- Diapositiva ${s.page} ---\n${s.text}`).join('\n');
 }
 
-export class GenerationError extends Error {
-  constructor(message, status = 502) {
-    super(message);
-    this.status = status;
-  }
+// Qué IA usar según las claves del servidor. Con las dos, manda Gemini salvo que AI_PROVIDER diga otra cosa.
+export function provider() {
+  const { GEMINI_API_KEY, ANTHROPIC_API_KEY, AI_PROVIDER } = process.env;
+  if (AI_PROVIDER === 'claude' && ANTHROPIC_API_KEY) return 'claude';
+  if (GEMINI_API_KEY) return 'gemini';
+  return ANTHROPIC_API_KEY ? 'claude' : null;
 }
 
-async function callClaude(client, { system, input, schema, maxTokens }) {
+const ask = (prompt) => (provider() === 'gemini' ? askGemini(prompt, CALL_BUDGET_MS) : askClaude(prompt));
+
+let client;
+async function askClaude({ system, input, schema, maxTokens }) {
+  // Un solo reintento aquí: el navegador también reintenta, y cada llamada debe caber en 60 s.
+  client ??= new Anthropic({ maxRetries: 1 });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CALL_BUDGET_MS);
   try {
@@ -97,7 +105,7 @@ async function callClaude(client, { system, input, schema, maxTokens }) {
   } catch (error) {
     if (controller.signal.aborted) throw new GenerationError('La IA tardó demasiado en responder.', 504);
     if (error instanceof Anthropic.RateLimitError) throw new GenerationError('Demasiadas solicitudes a la IA; espera un momento.', 429);
-    if (error instanceof Anthropic.AuthenticationError) throw new GenerationError('La API key de Anthropic no es válida.', 500);
+    if (error instanceof Anthropic.AuthenticationError) throw new GenerationError('La API key de Anthropic no es válida.', 500, false);
     if (error instanceof Anthropic.APIError) throw new GenerationError(`Error de la IA (${error.status ?? 'red'}).`, 502);
     throw error;
   } finally {
@@ -105,13 +113,13 @@ async function callClaude(client, { system, input, schema, maxTokens }) {
   }
 }
 
-export function generateOutline(client, { title, sources }) {
+export function generateOutline({ title, sources }) {
   const input = `Materia: ${title}\n\n${sources.map((s) => `# Archivo: ${s.fileName}\n${slidesText(s.slides)}`).join('\n\n')}`;
-  return callClaude(client, { system: OUTLINE_SYSTEM, input, schema: OUTLINE_SCHEMA, maxTokens: 12000 });
+  return ask({ system: OUTLINE_SYSTEM, input, schema: OUTLINE_SCHEMA, maxTokens: 16000 });
 }
 
-export function generateModule(client, { title, module, slides }) {
+export function generateModule({ title, module, slides }) {
   const notes = (module.notes || []).map((n) => `- ${n.concept}: ${n.explanation}`).join('\n');
   const input = `Materia: ${title}\nMódulo: ${module.title}\n${module.desc || ''}\n\nIdeas clave del módulo:\n${notes}\n\nDiapositivas del módulo:\n${slidesText(slides)}`;
-  return callClaude(client, { system: MODULE_SYSTEM, input, schema: MODULE_SCHEMA, maxTokens: 12000 });
+  return ask({ system: MODULE_SYSTEM, input, schema: MODULE_SCHEMA, maxTokens: 16000 });
 }

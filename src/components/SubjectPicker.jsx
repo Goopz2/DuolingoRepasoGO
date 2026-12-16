@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Icon from './Icon';
 import Brand from './Brand';
 import Avatar from './Avatar';
@@ -6,6 +7,7 @@ import { ensureScopedProgress } from '../lib/progressSync';
 import { countLessons } from '../lib/courseSchema';
 import { useAuth } from '../contexts/AuthContext';
 import Mascot from './Mascot';
+import { deal } from '../mascot/cast';
 
 function readProgress(course, userId) {
   const totalLessons = countLessons(course.data);
@@ -20,6 +22,7 @@ function readProgress(course, userId) {
 
 export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
   const { profile } = useAuth();
+  const [hello] = useState(() => ({ clip: deal('hello'), outfit: deal('outfit') }));
 
   function choose(course) {
     playSound('tap', true);
@@ -41,7 +44,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
             <h1>¿Qué quieres repasar hoy?</h1>
             <p>Elige una materia y sigue donde te quedaste.</p>
           </div>
-          <Mascot clip="wave" />
+          <Mascot clip={hello.clip} outfit={hello.outfit} />
         </section>
 
         <div className="course-grid">
@@ -77,7 +80,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
             <p>Repaso GO lee el PDF de tu clase y lo convierte en lecciones cortas, casos, tarjetas y un simulacro, como en Duolingo.</p>
             <button className="btn btn-secondary" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
           </div>
-          <Mascot className="art" clip="study" />
+          <Mascot className="art" clip="laptop" />
         </section>
       </main>
     </div>

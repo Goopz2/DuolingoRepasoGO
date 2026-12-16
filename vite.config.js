@@ -9,7 +9,7 @@ function netlifyFunctionsInDev() {
     apply: 'serve',
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), '');
-      for (const key of ['ANTHROPIC_API_KEY', 'AI_MODEL', 'AI_EFFORT']) {
+      for (const key of ['GEMINI_API_KEY', 'GEMINI_MODEL', 'ANTHROPIC_API_KEY', 'AI_PROVIDER', 'AI_MODEL', 'AI_EFFORT']) {
         if (env[key] && !process.env[key]) process.env[key] = env[key];
       }
       // El modo demo (?demo) no tiene sesión de Supabase; en local se permite generar sin ella.

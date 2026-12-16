@@ -3,19 +3,9 @@
 // Los canales están descritos en rig.js. El piso está en y = 0 y hacia arriba es negativo.
 import { PROP } from './rig.js';
 
-const P_BOX = [-190, -440, 380, 460];
-const T_BOX = [-94, -210, 188, 224];
-
-// Peluche en el brazo izquierdo y peluche abrazado de frente
-const SIDE = { c: 1, jx: -84, jy: -24, jr: -7, limp: 0.45, z: 2 };
-const SIDE_ARM = { zl: 4, gl: 1, glx: -30, gly: -62, lh: 150, lo: 0.25 };
-const HUG = { c: 1, jx: -14, jy: -10, jr: -5, limp: 0.5, z: 2 };
-const HUG_ARMS = { zl: 3, zr: 3, gl: 1, gr: 1, glx: 4, gly: -80, grx: 18, gry: -62, lo: 0.2, ro: 0.2 };
-const SIT = { y: -40, flx: 84, frx: 84, fly: -15, fry: -15, flr: 14, frr: 14, zleg: 1 };
-const T_SIT = { y: -22, flx: 36, frx: 36, fly: -10, fry: -10, flr: 12, frr: 12, zleg: 1 };
-
-// Cierra o abre los ojos en dos cuadros alrededor de un instante
-const solo = (keys) => keys.map(([t, toy, scene]) => [t, null, toy, scene]);
+import { P_BOX, T_BOX, SIDE, SIDE_ARM, HUG, HUG_ARMS, SIT, T_SIT, solo } from './stances.js';
+import { PUNCH_CLIPS } from './clips-punch.js';
+import { TOY_CLIPS } from './clips-toy.js';
 
 export const CLIPS = {
   // Saluda con el brazo entero y luego comparte la risa con su peluche
@@ -124,34 +114,33 @@ export const CLIPS = {
     ]
   },
 
-  // Lee, pasa la página con la mano y comenta con el peluche
+  // Lee con el libro sujeto por los bordes; pasa la página por detrás de la tapa y comenta con el peluche
   study: {
     box: [-178, -402, 412, 422], dur: 6.4, still: 0.8,
-    base: [{ ...SIT, zl: 2, zr: 2, lo: 0.2, ro: 0.2 }, { ...T_SIT, jx: 170, jy: 0, jr: 0, z: 2 }, { prop: PROP.book }],
+    base: [{ ...SIT, zl: 5, zr: 5, lo: 0.1, ro: 0.1, lh: 40, rh: 40 }, { ...T_SIT, jx: 176, jy: 0, jr: 0, z: 2 }, { prop: PROP.book, py: 14 }],
     keys: [
-      [0, { lx: 46, ly: 66, rx: 46, ry: 66, ty: 0.7, ey: 0.8, ex: -0.8, tx: -0.2, ha: -2, lean: 0, mo: 0, br: 0 }, { lean: -7, ha: -8, tx: -0.8, ty: 0.3, ex: -0.5, ey: 0.4, mo: 0, rx: 12, ry: 50, lx: 12, ly: 50, hy: 0 }, { pg: 0 }],
-      [0.9, { ex: 0.6, tx: 0.1, ha: 1 }], [1.05, { ex: -0.8, tx: -0.2 }], [1.9, { ex: 0.7, tx: 0.2, ha: 2 }, { ha: -5 }],
-      // pasa la página
-      [2.2, { rx: 42, ry: 30, ro: 0.8, rh: 10, ex: 0.7 }, {}, { pg: 0 }],
-      [2.4, { rx: 34, ry: 22, ro: 0.4 }, {}, { pg: 0.08 }],
-      [2.85, { rx: -46, ry: 6, tx: -0.2, ex: -0.2, lean: -3, rh: 30 }, { ha: -12 }, { pg: 0.6 }],
-      [3.1, { rx: -74, ry: 36, ex: -0.8 }, {}, { pg: [1, 'out'] }],
-      [3.55, { rx: 14, ry: 34, lean: 0, rh: 0 }, { ha: -8 }],
-      [3.9, { rx: 46, ry: 66, ro: 0.2, ex: -0.6, ty: 0.7, ey: 0.8, br: 0, mo: 0, ha: -1, tx: -0.1 }, { hy: 0, mo: 0 }, { pg: 1 }],
-      [3.91, {}, {}, { pg: 0 }],
-      // ¡ajá!
-      [4.35, { ex: 0.2, eo: 1 }],
-      [4.6, { ty: -0.2, ey: 0, ex: 0, tx: 0, br: 1.1, mo: 0.5, ha: -4, hy: -6, eo: 1.08 }, { hy: -5, ha: 2, ty: -0.1, ey: 0 }],
-      [5.05, { tx: 0.75, ex: 0.7, ha: 9, hy: 0, br: 0.6, mo: 0.4, eo: 1, lean: 3 }, { lx: 40, ly: -34, rx: 40, ry: -34, mo: 0.8, ha: -10, hy: 0 }],
+      [0, { lx: 66, ly: 80, rx: 66, ry: 80, ty: 0.7, ey: 0.8, ex: -0.8, tx: -0.2, ha: -2, lean: 0, mo: 0, br: 0 }, { lean: -7, ha: -8, tx: -0.8, ty: 0.3, ex: -0.5, ey: 0.4, mo: 0, rx: 12, ry: 50, lx: 12, ly: 50, hy: 0 }, { pg: 0, gripR: 1, pr: 0, py: 14 }],
+      [0.9, { ex: 0.6, tx: 0.1, ha: 1 }, {}, { pr: 1 }], [1.05, { ex: -0.8, tx: -0.2 }], [1.9, { ex: 0.7, tx: 0.2, ha: 2, rx: 66, ry: 80 }, { ha: -5 }, { gripR: 1 }],
+      [2, {}, {}, { gripR: 0 }],
+      [2.25, { rx: 62, ry: 8, rh: 10, ro: 0.5, ex: 0.7 }, {}, { pg: 0 }], [2.42, { rx: 44, ry: -6, ro: 0.2 }, {}, { pg: 0.06 }],
+      [2.85, { rx: -44, ry: -14, tx: -0.2, ex: -0.2, lean: -3, rh: -20 }, { ha: -12 }, { pg: 0.55 }],
+      [3.1, { rx: -88, ry: 6, ex: -0.8, rh: -30 }, {}, { pg: [1, 'out'] }],
+      [3.5, { rx: 40, ry: 10, lean: 0, rh: 10 }, { ha: -8 }],
+      [3.8, { rx: 66, ry: 80, rh: 40, ro: 0.1, ex: -0.6, ty: 0.7, ey: 0.8, br: 0, mo: 0, ha: -1, tx: -0.1 }, { hy: 0, mo: 0 }, { pg: 1, gripR: 0 }],
+      [3.81, {}, {}, { pg: 0, gripR: 1 }],
+      // ¡ajá! Baja el libro y lo comenta
+      [4.35, { ex: 0.2, eo: 1 }, {}, { py: 14 }],
+      [4.6, { ty: -0.2, ey: 0, ex: 0, tx: 0, br: 1.1, mo: 0.5, ha: -4, hy: -6, eo: 1.08, ly: 86, ry: 86 }, { hy: -5, ha: 2, ty: -0.1, ey: 0 }, { py: 20, pr: 0 }],
+      [5.05, { tx: 0.75, ex: 0.7, ha: 9, hy: 0, br: 0.6, mo: 0.4, eo: 1, lean: 3, ly: 84, ry: 84 }, { lx: 40, ly: -34, rx: 40, ry: -34, mo: 0.8, ha: -10, hy: 0 }, { pr: 4, py: 18 }],
       [5.25, {}, { lx: 34, ly: -46, rx: 34, ry: -46, hy: -6 }], [5.45, {}, { lx: 42, ly: -34, rx: 42, ry: -34, hy: 0 }],
-      [5.7, { tx: 0.6, mo: 0.3, ha: 7 }, { lx: 34, ly: -44, rx: 34, ry: -44, mo: 0.7 }]
+      [5.7, { tx: 0.6, mo: 0.3, ha: 7 }, { lx: 34, ly: -44, rx: 34, ry: -44, mo: 0.7 }, { pr: 3 }]
     ]
   },
 
   // Examen: marca las respuestas, se queda pensando y acierta la última
   exam: {
     box: [-206, -440, 392, 460], dur: 7, still: 1.7,
-    base: [{ zl: 2, zr: 2, lx: 32, ly: 88, lo: 0.15, ro: 0.1, ms: 0.6 }, { jx: -152, jy: 0, jr: 0, z: 2 }, { prop: PROP.sheet }],
+    base: [{ zl: 5, zr: 2, lx: 42, ly: 84, lh: 50, lo: 0.1, ro: 0.1, ms: 0.6 }, { jx: -152, jy: 0, jr: 0, z: 2 }, { prop: PROP.sheet }],
     keys: [
       [0, { rx: 0, ry: 52, ty: 0.7, ey: 0.9, ex: -0.5, tx: -0.2, ha: -3, ba: -0.6, br: -0.1, mo: 0, lean: 0, y: -90, rh: 0, ms: 0.5, mw: 0.8 }, { y: -50, ha: 6, tx: 0.7, ty: 0, ex: 0.5, lean: 4, mo: 0, jy: 0, lx: 10, ly: 52, rx: 10, ry: 52, fly: -11, fry: -11 }, { ck: 0 }],
       [0.3, { rx: -22, ry: 62 }, {}, { ck: 0 }], [0.45, { rx: -18, ry: 74 }], [0.68, { rx: -2, ry: 52 }, {}, { ck: [1, 'lin'] }],
@@ -196,6 +185,7 @@ export const CLIPS = {
 
   // Racha: se pone los lentes y señala
   cool: {
+    wear: { p: { face: null } },
     box: P_BOX, dur: 2.5, loop: false, still: 1.3,
     base: [{ ...SIDE_ARM, zr: 2, ms: 0.9 }, { ...SIDE, limp: 0.3 }, { prop: PROP.shades }],
     keys: [
@@ -325,7 +315,7 @@ export const CLIPS = {
   },
   // Vuela: un brazo al frente, piernas que patalean, capa al viento
   toyFly: {
-    cast: 'toy', box: [-92, -196, 236, 212], dur: 2.8, still: 0.5,
+    cast: 'toy', box: [-92, -200, 236, 216], dur: 2.8, still: 0.5,
     base: [null, { zr: 2, lx: 26, ly: 46, mo: 0.8, br: 1 }, { prop: PROP.cape, shade: 0 }],
     keys: solo([
       [0, { jy: 0, jx: 0, jr: 50, flx: 14, fly: -12, frx: 8, fry: -24, ha: -30, rx: 38, ry: -52, lean: 0, tx: 0.3, ty: -0.2 }],
@@ -368,6 +358,7 @@ export const CLIPS = {
     ])
   },
   toyNap: {
+    wear: { t: { hat: null } },
     cast: 'toy', box: [-94, -244, 206, 258], dur: 5.2, still: 1, extra: 'zToy', life: 1.6,
     base: [null, { ...T_SIT, ea: -1, eo: 0, mw: 0.45, ms: 0.4, lx: 2, ly: 46, rx: 2, ry: 46 }, { prop: PROP.cap }],
     keys: solo([
@@ -377,6 +368,7 @@ export const CLIPS = {
     ])
   },
   toyNapPoke: {
+    wear: { t: { hat: null } },
     cast: 'toy', box: [-94, -244, 206, 258], dur: 2.4, loop: false, still: 1,
     base: [null, { ...T_SIT, ea: -1, mw: 0.5, ms: 0.2, lx: 2, ly: 46, rx: 2, ry: 46 }, { prop: PROP.cap }],
     keys: solo([
@@ -412,5 +404,8 @@ export const CLIPS = {
       [0.88, { y: -32, st: 0.92, lx: 48, ly: 4, rx: 48, ry: 4, ty: 0.2, fly: -11, fry: -11 }],
       [1.1, { y: -53, st: 1, lx: 30, ly: 34, rx: 30, ry: 34, mo: 0.5, ty: 0 }], [1.36, { y: -50, mo: 0.2, lx: 12, ly: 50, rx: 12, ry: 50 }]
     ])
-  }
+  },
+
+  ...PUNCH_CLIPS,
+  ...TOY_CLIPS
 };

@@ -36,29 +36,31 @@ PdfImport.jsx  ──►  extractPdfText.js  ──►  generateCourse.js  ─�
 | Pantalla de importación (`PdfImport.jsx`) | **Funciona.** Nombre, ícono, color, arrastrar PDF, vista previa de diapositivas. |
 | Esquema y validación (`src/lib/courseSchema.js`) | **Funciona.** Lo usa también `npm run validate:data`. |
 | Registro de materias creadas (`src/lib/customCourses.js`, `src/hooks/useCourses.js`) | **Funciona** en `localStorage` por usuario. |
-| Generador con IA (`netlify/functions/generate-course.mjs` + `netlify/lib/courseGenerator.mjs`) | **Conectado a Claude** (`claude-opus-5-5`). Se activa al configurar `ANTHROPIC_API_KEY`. |
+| Generador con IA (`netlify/functions/generate-course.mjs` + `netlify/lib/courseGenerator.mjs`) | **Conectado a Gemini** (gratis, `netlify/lib/gemini.mjs`) y a Claude. Se activa al configurar `GEMINI_API_KEY` o `ANTHROPIC_API_KEY`. |
 | Control de acceso (`netlify/lib/auth.mjs`) | Solo usuarios con sesión de Supabase pueden generar (cada llamada consume créditos). |
 | Sincronizar materias creadas en Supabase | Hecho. La tabla se crea con `SUPABASE_SETUP_COMPLETO.sql`. |
 
 ### Activar el generador
 
-1. Crea una API key en https://console.anthropic.com → **API Keys** (y carga saldo en **Billing**).
-2. **Netlify:** Site settings → Environment variables → agrega `ANTHROPIC_API_KEY` y vuelve a desplegar.
-3. **Local:** agrega `ANTHROPIC_API_KEY=...` a tu `.env` y corre `npm run dev`; Vite sirve `/api/generate-course` con la misma función.
+1. Crea una clave gratis en https://aistudio.google.com/apikey (Google exige ser mayor de 18 años).
+2. **Vercel:** Settings → Environment Variables → agrega `GEMINI_API_KEY` y vuelve a desplegar. (En Netlify: Site settings → Environment variables.)
+3. **Local:** agrega `GEMINI_API_KEY=...` a tu `.env` y corre `npm run dev`; Vite sirve `/api/generate-course` con la misma función.
 
 La key vive solo en el servidor: nunca le pongas el prefijo `VITE_` (eso la publicaría en el navegador).
 
-Opcionales: `AI_MODEL` (por defecto `claude-opus-5-5`) y `AI_EFFORT` (`low` por defecto; `medium` da retos algo mejores pero tarda más).
+Se usa `gemini-4-hydrogen` y, si se agota su cupo gratis, `gemini-3.5-flash-lite`. En el plan gratuito Google puede usar el texto enviado para mejorar sus productos.
+
+Para usar Claude (de pago): `ANTHROPIC_API_KEY` y, si también hay clave de Gemini, `AI_PROVIDER=claude`. Opcionales: `AI_MODEL` (por defecto `claude-opus-5-5`) y `AI_EFFORT` (`low` por defecto; `medium` da retos algo mejores pero tarda más).
 
 ### Cómo se genera (y por qué en partes)
 
 Netlify corta cada función a los **60 segundos**, así que el navegador divide el trabajo:
 
-1. `step: "outline"` → Claude lee todas las diapositivas y propone de 3 a 8 módulos con sus ideas clave y sus páginas.
-2. `step: "module"` → por cada módulo (3 en paralelo), Claude escribe 6 preguntas, 2 casos, 1 "marca todas", 1 ordenar (si hay un proceso) y tarjetas, usando solo las diapositivas de ese módulo.
+1. `step: "outline"` → la IA lee todas las diapositivas y propone de 3 a 8 módulos con sus ideas clave y sus páginas.
+2. `step: "module"` → por cada módulo (2 en paralelo), la IA escribe 6 preguntas, 2 casos, 1 "marca todas", 1 ordenar (si hay un proceso) y tarjetas, usando solo las diapositivas de ese módulo.
 3. El navegador mezcla las opciones (para que la correcta no quede siempre en la A), descarta retos repetidos, valida todo con `courseSchema.js` y guarda la materia.
 
-Cada llamada a Claude usa salida JSON con esquema (`output_config.format`), así que la respuesta siempre se puede leer. Si un módulo falla dos veces se omite y la app lo avisa; el resto de la materia se guarda igual. Si Claude rechaza una solicitud, la API la reintenta sola con otro modelo (`fallbacks: "default"`).
+Cada llamada usa salida JSON con esquema, así que la respuesta siempre se puede leer. Si un módulo falla tres veces se omite y la app lo avisa; el resto de la materia se guarda igual. Si Claude rechaza una solicitud, su API la reintenta sola con otro modelo (`fallbacks: "default"`).
 
 ### Contrato del endpoint
 
@@ -68,7 +70,7 @@ POST /api/generate-course          Authorization: Bearer <token de sesión de Su
 { "step": "module",  "title": "Redes", "module": { "title", "desc", "notes" }, "slides": [{ "page", "text" }] }
 
 → 200 { "data": ... }
-→ 401 sin sesión · 501 sin ANTHROPIC_API_KEY · 504 la IA tardó más de 50 s (el navegador reintenta)
+→ 401 sin sesión · 501 sin clave de IA · 429 cupo gratis agotado · 504 la IA tardó más de 50 s (el navegador reintenta)
 ```
 
 ## 3. Modo demo (solo desarrollo)

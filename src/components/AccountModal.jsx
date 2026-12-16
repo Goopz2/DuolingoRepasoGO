@@ -6,13 +6,15 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase, supabaseConfigured } from '../lib/supabaseClient';
 import { ensureScopedProgress, readLocalProgress } from '../lib/progressSync';
 import { countLessons } from '../lib/courseSchema';
+import { levelInfo } from '../lib/level';
+import { liveStreak } from '../lib/streak';
 import streakIcon from '../assets/stats/streak.svg';
 import xpIcon from '../assets/stats/xp.svg';
 
 function localRows(userId, courseList) {
   return courseList.map((c) => {
     const s = readLocalProgress(ensureScopedProgress(c.progressKey, userId));
-    return { course_id: c.id, xp: s.xp, streak: s.streak, lesson_done: s.lessonDone };
+    return { course_id: c.id, xp: s.xp, streak: liveStreak(s.streak, s.lastDate), lesson_done: s.lessonDone };
   });
 }
 
@@ -30,8 +32,8 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
   useEffect(() => {
     if (!supabaseConfigured || !user?.id) return undefined;
     let live = true;
-    supabase.from('progress').select('course_id,xp,streak,lesson_done').eq('user_id', user.id).then(({ data }) => {
-      if (live && data) setRows((local) => local.map((r) => data.find((d) => d.course_id === r.course_id) || r));
+    supabase.from('progress').select('course_id,xp,streak,last_date,lesson_done').eq('user_id', user.id).then(({ data }) => {
+      if (live && data) setRows((local) => local.map((r) => { const d = data.find((x) => x.course_id === r.course_id); return d ? { ...d, streak: liveStreak(d.streak, d.last_date) } : r; }));
     });
     return () => { live = false; };
   }, [user?.id]);
@@ -48,7 +50,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
     bestStreak: rows.reduce((a, r) => Math.max(a, r.streak || 0), 0),
     completed: rows.reduce((a, r) => a + (Array.isArray(r.lesson_done) ? r.lesson_done.length : 0), 0)
   }), [rows]);
-  const level = Math.max(1, Math.floor(stats.totalXp / 250) + 1);
+  const level = levelInfo(stats.totalXp);
 
   async function save() {
     setBusy(true);
@@ -109,7 +111,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
       <section className="stats-grid">
         <div><img src={streakIcon} alt="" /><b>{stats.bestStreak}</b><span>Mejor racha</span></div>
         <div><img src={xpIcon} alt="" /><b>{stats.totalXp.toLocaleString()}</b><span>XP total</span></div>
-        <div><Icon name="trophy" size={28} /><b>Nivel {level}</b><span>{stats.totalXp % 250}/250 XP</span></div>
+        <div><Icon name="trophy" size={28} /><b>Nivel {level.level}</b><span>Entre todas tus materias</span></div>
         <div><Icon name="check" size={28} /><b>{stats.completed}</b><span>Lecciones</span></div>
       </section>
 

@@ -68,7 +68,7 @@ function MatchStep({step,value,setValue,revealed}){
     <h1 className="challenge-title">{step.title}</h1>
     <div>{step.pairs.map(([left,right],i)=><div className="match-row" key={left}>
       <b>{left}</b>
-      <select className="select" disabled={revealed} value={values[i]??''} onChange={e=>setValue({...values,[i]:Number(e.target.value)})}><option value="">Elige…</option>{order.map(j=><option value={j} key={rights[j]}>{rights[j]}</option>)}</select>
+      <select className="select" disabled={revealed} value={values[i]??''} onChange={e=>setValue({...values,[i]:e.target.value===''?undefined:Number(e.target.value)})}><option value="">Elige…</option>{order.map(j=><option value={j} key={rights[j]}>{rights[j]}</option>)}</select>
       {revealed&&<span className={values[i]===i?'match-ok':'match-bad'}>{values[i]===i?'Correcto':`→ ${right}`}</span>}
     </div>)}</div>
   </section>;
@@ -98,7 +98,7 @@ export default function MethodologyStudyEngine({session,state,onProgress,onFinis
    if(step.type==='select')return Number.isInteger(value);
    if(step.type==='short')return normalize(value).length>=8;
    if(step.type==='extract')return Object.keys(value||{}).length===step.fields.length&&Object.values(value||{}).every(v=>normalize(v).length>=4);
-   if(step.type==='match')return Object.keys(value||{}).length===step.pairs.length;
+   if(step.type==='match')return step.pairs.every((_,i)=>Number.isInteger(value?.[i]));
    if(step.type==='number')return String(value??'').trim()!=='';
    return true;
  },[step,value,isPassive]);

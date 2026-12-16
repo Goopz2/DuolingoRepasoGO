@@ -27,6 +27,9 @@ import Icon from './components/Icon';
 import PdfImport from './features/pdf-import/PdfImport';
 import { methodologySession, recoverySession } from './data/methodologyLearning';
 import Mascot from './components/Mascot';
+import { Look, deal } from './mascot/cast';
+import QuitDialog from './components/QuitDialog';
+import { useBackClose } from './hooks/useBackClose';
 
 function courseFromUrl() {
   try {
@@ -42,6 +45,7 @@ export default function App() {
   const [selectedCourseId, setSelectedCourseId] = useState(courseFromUrl);
   const [cloudReady, setCloudReady] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  useBackClose(importOpen, () => setImportOpen(false));
 
   useEffect(() => {
     const onPop = () => setSelectedCourseId(courseFromUrl());
@@ -120,10 +124,15 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   const [tab, setTab] = useState('route');
   const [layer, setLayer] = useState(null);
   const [result, setResult] = useState(null);
+  const [quitting, setQuitting] = useState(false);
+  // Punch y su peluche estrenan ropa en cada lección
+  const [look, setLook] = useState(() => deal('outfit'));
+  const atHome = !layer;
+  useEffect(() => { if (atHome) setLook(deal('outfit')); }, [atHome]);
   const modules = data.modules;
   // Nivel con el que empezó la sesión: si sube al terminar, se celebra.
   const startLevel = useRef(null);
-  const inSession = layer?.type === 'quiz' || layer?.type === 'study';
+  const inSession = layer?.type === 'quiz' || layer?.type === 'study' || layer?.type === 'flash';
   if (inSession && startLevel.current == null) startLevel.current = levelInfo(state.xp).level;
 
   function closeResult() {
@@ -289,7 +298,15 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     await signOut();
   }
 
-  const closeLayer = () => setLayer(null);
+  const closeLayer = () => { startLevel.current = null; setQuitting(false); setLayer(null); };
+  // Cerrar a mitad de una lección pide confirmación; con «atrás» ocurre lo mismo.
+  const quit = () => {
+    if (layer?.type === 'quiz' || layer?.type === 'study') { setQuitting((open) => !open); return false; }
+    if (layer?.type === 'result' || layer?.type === 'flash') { closeResult(); return true; }
+    closeLayer();
+    return true;
+  };
+  useBackClose(!!layer, quit);
   const examCount = Math.min(30, allItems(data).length);
 
   const mistakesByTopic = Object.entries(state.mistakes.reduce((acc, id) => {
@@ -329,7 +346,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Centro de práctica</h1>
               <p>Repasa lo que más te cuesta o entra directo a los casos.</p>
             </div>
-            <Mascot clip="study" />
+            <Mascot clip="lift" outfit="sport" />
           </header>
           <div className="hub-list">
             {course.id === 'methodology' && <HubCard tone="var(--orange)" icon="target" title="Modo recuperación" text="15–20 min: paradigmas, población/muestra, cálculo muestral, H0/H1, preguntas y objetivos." onClick={recoveryMode} />}
@@ -347,7 +364,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>{state.mistakes.length ? 'Convierte errores en aciertos' : 'Sin errores pendientes'}</h1>
               <p>{state.mistakes.length ? 'Cada respuesta incorrecta se queda aquí hasta que la resuelvas bien.' : 'Sigue practicando. Cuando falles algo, aparecerá aquí para repetirlo.'}</p>
             </div>
-            <Mascot clip={state.mistakes.length ? 'sad' : 'toyDance'} />
+            <Mascot clip={state.mistakes.length ? 'search' : 'toyDance'} />
           </header>
           {mistakesByTopic.length > 0 && <section className="card">
             <h3 className="subheading" style={{ marginBottom: 14 }}>Temas que más te cuestan</h3>
@@ -370,7 +387,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Examen completo sin pistas</h1>
               <p>{examCount} retos de los {modules.length} módulos. Las correcciones aparecen al final.</p>
             </div>
-            <Mascot clip="exam" />
+            <Mascot clip="exam" outfit="scholar" />
           </header>
           <div className="exam-facts">
             <div><strong>{examCount}</strong><span>retos</span></div>
@@ -402,14 +419,14 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
 
     <BottomNav active={tab} onChange={changeTab} badges={{ errors: state.mistakes.length }} onAccount={() => setLayer({ type: 'account' })} />
 
-    {layer && <div className="layer">
+    {layer && <Look.Provider value={look}><div className="layer">
       {layer.type === 'intro' && <LessonIntro module={layer.module} lesson={layer.lesson} onStart={() => launch(layer.module, layer.lesson)} onClose={closeLayer} />}
       {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
-      {layer.type === 'study' && <MethodologyStudyEngine session={layer.session} state={state} onProgress={handleStudyProgress} onFinish={finishStudy} onClose={closeLayer} />}
-      {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={closeLayer} />}
+      {layer.type === 'study' && <MethodologyStudyEngine session={layer.session} state={state} onProgress={handleStudyProgress} onFinish={finishStudy} onClose={quit} />}
+      {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={quit} />}
       {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={state.xp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
       {layer.type === 'levelup' && <LevelUp level={layer.level} courseName={course.shortName} lessonsDone={state.lessonDone.length} sound={state.sound} onClose={closeLayer} />}
-      {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={progress.addXp} onClose={closeLayer} />}
+      {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={progress.addXp} onClose={closeResult} />}
       {layer.type === 'emptyErrors' && <div className="empty-state">
         <Mascot clip="toyBanana" />
         <h2>No tienes errores pendientes</h2>
@@ -425,7 +442,8 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
         onClose={closeLayer}
         onSignOut={handleSignOut}
       />}
-    </div>}
+      {quitting && <QuitDialog onStay={() => setQuitting(false)} onQuit={closeLayer} />}
+    </div></Look.Provider>}
   </div>;
 }
 

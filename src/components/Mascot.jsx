@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef } from 'react';
+import { useContext, useEffect, useId, useRef } from 'react';
 import { Player } from '../mascot/engine';
 import { paint, markup } from '../mascot/draw';
 import { CLIPS } from '../mascot/clips';
+import { dress } from '../mascot/wear';
+import { Look } from '../mascot/cast';
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,20 +25,24 @@ function start(step) {
 
 // Dibuja la plantilla una vez y después solo toca los atributos que cambian.
 class Stage {
-  constructor(svg, clip, uid) {
+  constructor(svg, clip, uid, outfit) {
     this.svg = svg;
+    this.outfit = outfit;
     this.uid = uid;
     this.player = new Player(clip);
     this.build(clip);
   }
 
   build(clip) {
-    const { cast = 'both', extra = '', still: at } = CLIPS[clip];
+    const { cast = 'both', extra = '', still: at, wear: needs } = CLIPS[clip];
+    const wear = dress(this.outfit, needs);
+    this.wear = wear;
+    this.worn = JSON.stringify(wear);
     this.cast = cast;
     this.extra = extra;
     if (still()) this.player.seek(this.player.clock + (at || 0));
-    const view = paint(this.player.skeleton, cast);
-    this.svg.innerHTML = markup(view, this.uid, extra);
+    const view = paint(this.player.skeleton, cast, wear);
+    this.svg.innerHTML = markup(view, this.uid, extra, wear);
     this.nodes = new Map();
     this.svg.querySelectorAll('[data-k]').forEach((n) => {
       const list = this.nodes.get(n.dataset.k) || [];
@@ -47,14 +53,15 @@ class Stage {
     this.order = `${view.order}|${view.toyOrder}`;
   }
 
-  play(clip) {
-    const { cast = 'both', extra = '' } = CLIPS[clip];
+  play(clip, outfit) {
+    const { cast = 'both', extra = '', wear } = CLIPS[clip];
+    this.outfit = outfit;
     this.player.set(clip);
-    if (still() || cast !== this.cast || extra !== this.extra) this.build(clip);
+    if (still() || cast !== this.cast || extra !== this.extra || JSON.stringify(dress(outfit, wear)) !== this.worn) this.build(clip);
   }
 
   step(dt) {
-    const { out, order, toyOrder } = paint(this.player.tick(dt), this.cast);
+    const { out, order, toyOrder } = paint(this.player.tick(dt), this.cast, this.wear);
     for (const key in out) {
       const nodes = this.nodes.get(key);
       if (!nodes) continue;
@@ -73,17 +80,21 @@ class Stage {
 }
 
 // Punch y su peluche articulados. `clip` es el nombre de una actuación de mascot/clips.js;
-// al cambiarlo, el personaje pasa de una pose a la otra sin cortes.
-export default function Mascot({ clip, className = '', box, title }) {
+// al cambiarlo, el personaje pasa de una pose a la otra sin cortes. `outfit` es un conjunto de mascot/wear.js;
+// si no se indica, lleva el de la lección en curso.
+export default function Mascot({ clip, outfit, className = '', box, title }) {
+  const look = useContext(Look);
+  const worn = outfit === undefined ? look : outfit;
   const svg = useRef(null);
   const stage = useRef(null);
-  const playing = useRef(clip);
+  const playing = useRef(null);
   const uid = `m${useId().replace(/\W/g, '')}`;
   const view = box || CLIPS[clip].box;
 
   useEffect(() => {
-    const s = new Stage(svg.current, playing.current, uid);
+    const s = new Stage(svg.current, clip, uid, worn);
     stage.current = s;
+    playing.current = `${clip}|${worn}`;
     if (still()) return () => { stage.current = null; };
     let stop = null;
     const watch = new IntersectionObserver(([e]) => {
@@ -92,13 +103,15 @@ export default function Mascot({ clip, className = '', box, title }) {
     }, { rootMargin: '80px' });
     watch.observe(svg.current);
     return () => { watch.disconnect(); stop?.(); stage.current = null; };
+    // La actuación inicial se toma al montar; los cambios los aplica el efecto de abajo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid]);
 
   useEffect(() => {
-    if (playing.current === clip) return;
-    playing.current = clip;
-    stage.current?.play(clip);
-  }, [clip]);
+    if (playing.current === `${clip}|${worn}`) return;
+    playing.current = `${clip}|${worn}`;
+    stage.current?.play(clip, worn);
+  }, [clip, worn]);
 
   return <svg ref={svg} className={`mascot ${className}`} viewBox={view.join(' ')} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} />;
 }

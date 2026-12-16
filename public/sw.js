@@ -1,4 +1,4 @@
-const CACHE='repaso-go-v18-0';
+const CACHE='repaso-go-v19-0';
 const CORE=['/','/manifest.webmanifest','/app-icon.svg','/sounds/tap.wav','/sounds/correct.mp3','/sounds/wrong.mp3','/sounds/complete.mp3'];
 
 self.addEventListener('install',(event)=>{
@@ -14,7 +14,7 @@ self.addEventListener('fetch',(event)=>{
   const request=event.request;
   if(request.method!=='GET') return;
   const url=new URL(request.url);
-  if(url.origin!==self.location.origin) return;
+  if(url.origin!==self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if(request.mode==='navigate'){
     event.respondWith(
@@ -28,7 +28,7 @@ self.addEventListener('fetch',(event)=>{
 
   event.respondWith(
     caches.match(request).then((cached)=>cached || fetch(request).then((response)=>{
-      if(response.ok) caches.open(CACHE).then((cache)=>cache.put(request,response.clone())).catch(()=>{});
+      if(response.ok && response.status===200){ const copy=response.clone(); caches.open(CACHE).then((cache)=>cache.put(request,copy)).catch(()=>{}); }
       return response;
     }))
   );

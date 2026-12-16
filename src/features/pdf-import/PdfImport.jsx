@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { MODULE_COLORS } from '../../lib/courseSchema';
 import { extractPdfText } from './extractPdfText';
-import { GENERATE_ENDPOINT, GeneratorUnavailableError, generateCourse } from './generateCourse';
+import { GeneratorUnavailableError, generateCourse } from './generateCourse';
 import Mascot from '../../components/Mascot';
 
 const ICONS = ['book', 'research', 'scales', 'terminal', 'brain', 'chart', 'case', 'spark'];
@@ -172,6 +172,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
             <span className="challenge-kicker">Nueva materia · paso 3 de 3</span>
             <h1>Todo listo para {name.trim()}</h1>
             <p className="lead">Encontramos {slideCount} diapositivas en {ready.length} {ready.length === 1 ? 'archivo' : 'archivos'}. Con ellas armaremos módulos, lecciones, casos, tarjetas y un simulacro.</p>
+            <p className="alert info">El texto se envía a una IA de Google para crear las lecciones. No subas documentos con datos personales o confidenciales.</p>
             <div className="slide-preview">
               {ready.flatMap((f) => f.result.slides.slice(0, 6).map((s) => (
                 <div key={`${f.key}-${s.page}`}><small>{f.result.fileName} · diapositiva {s.page}</small><p>{s.text}</p></div>
@@ -180,7 +181,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
           </>}
 
           {step === 'generate' && gen.status === 'working' && <div className="gen-state">
-            <Mascot clip="study" />
+            <Mascot clip="laptop" outfit="scholar" />
             <h2>Creando tus lecciones</h2>
             <p>{gen.progress?.phase === 'modules'
               ? `Escribiendo retos: ${gen.progress.done} de ${gen.progress.total} módulos listos.`
@@ -197,8 +198,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
             <h2>Tus diapositivas están listas</h2>
             <p>Ya leímos {slideCount} diapositivas, pero el generador con IA todavía no está activado en este servidor.</p>
             <div className="contract">
-              Para activarlo agrega <code>ANTHROPIC_API_KEY</code> en las variables de entorno (Netlify o <code>.env</code> en local) y vuelve a desplegar.
-              Endpoint: <code>POST {GENERATE_ENDPOINT}</code>.
+              Para activarlo gratis, crea una clave de Gemini en Google AI Studio, agrégala como <code>GEMINI_API_KEY</code> en las variables de entorno de Vercel (o en <code>.env</code> en local) y vuelve a desplegar.
             </div>
           </div>}
 

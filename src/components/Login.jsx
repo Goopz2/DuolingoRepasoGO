@@ -230,7 +230,7 @@ export default function Login() {
               <div><span className="step-num">3</span><span><b>Repasa como un juego</b><span>XP, rachas y errores que vuelven hasta dominarlos.</span></span></div>
             </div>
           </div>
-          <Mascot clip="study" />
+          <Mascot clip="study" outfit="scholar" />
         </section>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
@@ -244,7 +244,7 @@ export default function Login() {
             <h2 className="display">mantén la motivación</h2>
             <p>Gana XP, sube de nivel, cuida tu racha diaria y llega al examen con un simulacro completo y un diagnóstico por tema.</p>
           </div>
-          <Mascot clip="celebrate" />
+          <Mascot clip="celebrate" outfit="grad" />
         </section>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
@@ -256,7 +256,7 @@ export default function Login() {
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
-          <Mascot className="site-foot-toy" clip="toyDance" />
+          <Mascot className="site-foot-toy" clip="toySkate" outfit="street" />
           <h2 className="display">repasa con repaso go</h2>
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>

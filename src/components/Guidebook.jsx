@@ -12,7 +12,7 @@ export default function Guidebook({ module, onClose, onPractice }) {
         <small>{module.unit || 'Unidad'}</small>
         <h1>{module.title}</h1>
         {module.desc && <p>{module.desc}</p>}
-        <Mascot clip="study" />
+        <Mascot clip="toyRead" outfit="scholar" />
       </section>
       <h2 className="section-label">Lo que debes dominar</h2>
       <div className="concepts">

@@ -20,8 +20,11 @@ export const TOY_POSE = {
   ...COMMON, y: -50, lx: 10, ly: 54, rx: 10, ry: 54, flx: 17, fly: -11, frx: 17, fry: -11,
   c: 0, limp: 0, z: 2, k: 1 // c: lo lleva Punch; limp: extremidades de trapo; k: tamaño
 };
-export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1 };
-export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7 };
+export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1,
+  py: 0, pr: 0, pa: 0, pb: 0, // objeto: altura, giro y ángulo de lo que va en cada mano
+  gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0 // dedos que sujetan, ojo ampliado, malabares, planta
+};
+export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7, laptop: 8, guitar: 9, dumbbell: 10, lens: 11, mug: 12, juggle: 13, balloon: 14, skate: 15, can: 16, tbook: 17 };
 
 export const PUNCH = { len: 118, sw: 50, st: 0.8, u: 68, l: 66, aw: [42, 32], head: 0.86, hip: 34, hu: 44, hl: 43, lw: [52, 38], pref: [0.75, 0.65] };
 export const TOY = { len: 60, sw: 25, st: 0.86, u: 33, l: 31, aw: [24, 21], hip: 15, hu: 22, hl: 22, lw: [28, 24], pref: [0.75, 0.65] };
