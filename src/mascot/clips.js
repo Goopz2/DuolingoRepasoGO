@@ -117,21 +117,21 @@ export const CLIPS = {
   // Lee con el libro sujeto por los bordes; pasa la página por detrás de la tapa y comenta con el peluche
   study: {
     box: [-178, -402, 412, 422], dur: 6.4, still: 0.8,
-    base: [{ ...SIT, zl: 5, zr: 5, lo: 0.1, ro: 0.1, lh: 40, rh: 40 }, { ...T_SIT, jx: 176, jy: 0, jr: 0, z: 2 }, { prop: PROP.book, py: 14 }],
+    base: [{ ...SIT, zl: 5, zr: 5, lo: 0.1, ro: 0.1, lh: 40, rh: 40 }, { ...T_SIT, jx: 176, jy: 0, jr: 0, z: 2 }, { prop: PROP.book, py: 6 }],
     keys: [
-      [0, { lx: 66, ly: 80, rx: 66, ry: 80, ty: 0.7, ey: 0.8, ex: -0.8, tx: -0.2, ha: -2, lean: 0, mo: 0, br: 0 }, { lean: -7, ha: -8, tx: -0.8, ty: 0.3, ex: -0.5, ey: 0.4, mo: 0, rx: 12, ry: 50, lx: 12, ly: 50, hy: 0 }, { pg: 0, gripR: 1, pr: 0, py: 14 }],
+      [0, { lx: 66, ly: 80, rx: 66, ry: 80, ty: 0.7, ey: 0.8, ex: -0.8, tx: -0.2, ha: -2, lean: 0, mo: 0, br: 0 }, { lean: -7, ha: -8, tx: -0.8, ty: 0.3, ex: -0.5, ey: 0.4, mo: 0, rx: 12, ry: 50, lx: 12, ly: 50, hy: 0 }, { pg: 0, gripR: 1, pr: 0, py: 6 }],
       [0.9, { ex: 0.6, tx: 0.1, ha: 1 }, {}, { pr: 1 }], [1.05, { ex: -0.8, tx: -0.2 }], [1.9, { ex: 0.7, tx: 0.2, ha: 2, rx: 66, ry: 80 }, { ha: -5 }, { gripR: 1 }],
       [2, {}, {}, { gripR: 0 }],
       [2.25, { rx: 62, ry: 8, rh: 10, ro: 0.5, ex: 0.7 }, {}, { pg: 0 }], [2.42, { rx: 44, ry: -6, ro: 0.2 }, {}, { pg: 0.06 }],
       [2.85, { rx: -44, ry: -14, tx: -0.2, ex: -0.2, lean: -3, rh: -20 }, { ha: -12 }, { pg: 0.55 }],
       [3.1, { rx: -88, ry: 6, ex: -0.8, rh: -30 }, {}, { pg: [1, 'out'] }],
-      [3.5, { rx: 40, ry: 10, lean: 0, rh: 10 }, { ha: -8 }],
-      [3.8, { rx: 66, ry: 80, rh: 40, ro: 0.1, ex: -0.6, ty: 0.7, ey: 0.8, br: 0, mo: 0, ha: -1, tx: -0.1 }, { hy: 0, mo: 0 }, { pg: 1, gripR: 0 }],
+      [3.5, { rx: 40, ry: 10, lean: 0, rh: 10 }, { ha: -8 }, { gripR: 0 }],
+      [3.8, { rx: 66, ry: 80, rh: 40, ro: 0.1, ex: -0.6, ty: 0.7, ey: 0.8, br: 0, mo: 0, ha: -1, tx: -0.1 }, { hy: 0, mo: 0 }, { pg: 1, gripR: 0.9 }],
       [3.81, {}, {}, { pg: 0, gripR: 1 }],
       // ¡ajá! Baja el libro y lo comenta
-      [4.35, { ex: 0.2, eo: 1 }, {}, { py: 14 }],
-      [4.6, { ty: -0.2, ey: 0, ex: 0, tx: 0, br: 1.1, mo: 0.5, ha: -4, hy: -6, eo: 1.08, ly: 86, ry: 86 }, { hy: -5, ha: 2, ty: -0.1, ey: 0 }, { py: 20, pr: 0 }],
-      [5.05, { tx: 0.75, ex: 0.7, ha: 9, hy: 0, br: 0.6, mo: 0.4, eo: 1, lean: 3, ly: 84, ry: 84 }, { lx: 40, ly: -34, rx: 40, ry: -34, mo: 0.8, ha: -10, hy: 0 }, { pr: 4, py: 18 }],
+      [4.35, { ex: 0.2, eo: 1 }, {}, { py: 6 }],
+      [4.6, { ty: -0.2, ey: 0, ex: 0, tx: 0, br: 1.1, mo: 0.5, ha: -4, hy: -6, eo: 1.08, ly: 86, ry: 86 }, { hy: -5, ha: 2, ty: -0.1, ey: 0 }, { py: 12, pr: 0 }],
+      [5.05, { tx: 0.75, ex: 0.7, ha: 9, hy: 0, br: 0.6, mo: 0.4, eo: 1, lean: 3, ly: 84, ry: 84 }, { lx: 40, ly: -34, rx: 40, ry: -34, mo: 0.8, ha: -10, hy: 0 }, { pr: 4, py: 10 }],
       [5.25, {}, { lx: 34, ly: -46, rx: 34, ry: -46, hy: -6 }], [5.45, {}, { lx: 42, ly: -34, rx: 42, ry: -34, hy: 0 }],
       [5.7, { tx: 0.6, mo: 0.3, ha: 7 }, { lx: 34, ly: -44, rx: 34, ry: -44, mo: 0.7 }, { pr: 3 }]
     ]

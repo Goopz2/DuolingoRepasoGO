@@ -26,6 +26,9 @@ export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy:
 };
 export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7, laptop: 8, guitar: 9, dumbbell: 10, lens: 11, mug: 12, juggle: 13, balloon: 14, skate: 15, can: 16, tbook: 17 };
 
+// Punto de agarre de cada objeto: [centro x, centro y, giro, distancia al borde, altura]
+export const GRIPS = { book: [0, -78, 0, 98, -5], sheet: [-14, -92, -4, 78, 6], tbook: [0, -38, 0, 52, -1] };
+
 export const PUNCH = { len: 118, sw: 50, st: 0.8, u: 68, l: 66, aw: [42, 32], head: 0.86, hip: 34, hu: 44, hl: 43, lw: [52, 38], pref: [0.75, 0.65] };
 export const TOY = { len: 60, sw: 25, st: 0.86, u: 33, l: 31, aw: [24, 21], hip: 15, hu: 22, hl: 22, lw: [28, 24], pref: [0.75, 0.65] };
 
@@ -83,7 +86,8 @@ function legs(S, q) {
     legR: joint([q.x + r[0], q.y + r[1]], [q.frx, q.fry], S.hu, S.hl, -1)
   };
 }
-const armJoint = (S, from, to, side) => joint(from, to, S.u, S.l, [side * S.pref[0], S.pref[1]]);
+// held: con las manos en el libro, los codos salen hacia afuera y el brazo se ve completo
+const armJoint = (S, from, to, side, held = 0) => joint(from, to, S.u, S.l, [side * S.pref[0], mix(S.pref[1], -0.5, held)]);
 const shoulder = (S, c, side) => { const o = turn(side * S.sw, 0, c.a); return [c.p[0] + o[0], c.p[1] + o[1]]; };
 
 export function solve(pose, sim, clock) {
@@ -114,10 +118,17 @@ export function solve(pose, sim, clock) {
   const tHand = (from, side, x, y, s) => { const o = turn(side * x, y, tc.a); return rag(from, [from[0] + o[0], from[1] + o[1]], s, 58); };
   const tSL = shoulder(TOY, tc, -1);
   const tSR = shoulder(TOY, tc, 1);
+  // Al sujetar un libro o una lámina, la mano va al borde aunque el objeto se mueva o se incline
+  const hold = (name, side, x) => {
+    const [cx, cy, a, edge, y] = GRIPS[name];
+    const o = turn(side * edge, y, a + (name === 'sheet' ? 0 : scene.pr));
+    return [x + cx + o[0], cy + scene.py + o[1]];
+  };
+  const reading = scene.prop === PROP.tbook;
   const toy = {
     q: t, root: tRoot, sp: tSp, chest: tc, ...legs(TOY, t),
-    armL: armJoint(TOY, tSL, tHand(tSL, -1, t.lx, t.ly, sim.tArmL), -1),
-    armR: armJoint(TOY, tSR, tHand(tSR, 1, t.rx, t.ry, sim.tArmR), 1)
+    armL: armJoint(TOY, tSL, reading ? hold('tbook', -1, t.x * 0.5) : tHand(tSL, -1, t.lx, t.ly, sim.tArmL), -1),
+    armR: armJoint(TOY, tSR, reading ? hold('tbook', 1, t.x * 0.5) : tHand(tSR, 1, t.rx, t.ry, sim.tArmR), 1)
   };
   if (t.limp > 0) {
     for (const [k, s, side] of [['legL', sim.tLegL, 1], ['legR', sim.tLegR, -1]]) {
@@ -141,13 +152,19 @@ export function solve(pose, sim, clock) {
     const w = toWorld(tRoot, gx * t.k, gy * t.k);
     return mix2(free, toLocal(pRoot, w[0], w[1]), g);
   };
-  const handL = reach(pSL, -1, p.lx, p.ly, p.gl, p.glx, p.gly);
+  let handL = reach(pSL, -1, p.lx, p.ly, p.gl, p.glx, p.gly);
   let handR = reach(pSR, 1, p.rx, p.ry, p.gr, p.grx, p.gry);
+  if (scene.prop === PROP.book) {
+    handL = mix2(handL, hold('book', -1, p.x * 0.5), scene.gripL);
+    handR = mix2(handR, hold('book', 1, p.x * 0.5), scene.gripR);
+  }
+  if (scene.prop === PROP.sheet) handL = hold('sheet', -1, p.x * 0.6);
   if (p.gg > 0) handR = mix2(handR, toWorld({ x: head[0], y: head[1], a: pHeadA }, (112 + p.sx) * PUNCH.head, (-104 + p.sy) * PUNCH.head), p.gg);
 
+  const book = scene.prop === PROP.book ? 1 : 0;
   const punch = {
     q: p, root: pRoot, sp: pSp, chest: pc, ...legs(PUNCH, p),
-    armL: armJoint(PUNCH, pSL, handL, -1), armR: armJoint(PUNCH, pSR, handR, 1),
+    armL: armJoint(PUNCH, pSL, handL, -1, book * scene.gripL), armR: armJoint(PUNCH, pSR, handR, 1, book * scene.gripR),
     head, headAng: pHeadA, headW: toWorld(pRoot, head[0], head[1]), headAngW: pHeadA + pRoot.a
   };
   return { punch, toy, scene, sim, clock };

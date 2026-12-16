@@ -2,7 +2,7 @@
 import { PUNCH, TOY, PROP, clamp, mix, mix2, turn, toWorld } from './rig.js';
 import { C, n1, pt, el, path, pen, line, star } from './svg.js';
 import { hatArt, faceArt, neckArt, chestArt, coversTuft } from './wear.js';
-import { ART, fingertips, toyTips } from './props.js';
+import { ART, gripHand, toyGrip } from './props.js';
 
 const DEG = 180 / Math.PI;
 const place = (p, a = 0, k = 1) => `translate(${pt(p)})${a ? ` rotate(${n1(a)})` : ''}${k !== 1 ? ` scale(${Math.round(k * 1000) / 1000})` : ''}`;
@@ -224,12 +224,14 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
     out['p.tear'] = { ...show(scene.tear > 0.5), transform: `translate(-26 ${n1(cry * cry * 46)})`, opacity: n1(cry < 0.15 ? cry / 0.15 : cry > 0.8 ? (1 - cry) / 0.2 : 1) };
     out['p.face'] = { transform: `translate(${n1(pq.tx * 17)} ${n1(pq.ty * 10)})` };
     out['p.pencil'] = show(is('sheet'));
-    const prop = (name, x, y, a = 0) => { out[`s.${name}`] = { ...show(is(name)), transform: place(toWorld(punch.root, pq.x * 0.5 + x, y + scene.py), scene.pr + a) }; };
-    prop('book', 0, -78);
+    const prop = (name, x, y, a = 0, k = 1) => { out[`s.${name}`] = { ...show(is(name)), transform: place(toWorld(punch.root, pq.x * 0.5 + x, y + scene.py), scene.pr + a, k) }; };
+    prop('book', 0, -78, 0, 0.88);
     prop('laptop', 0, -82);
     prop('guitar', 4, -104, 24);
     out['s.gripL'] = show(scene.gripL > 0.5);
     out['s.gripR'] = show(scene.gripR > 0.5);
+    // La mano que sujeta se dibuja con el objeto (gripHand): se oculta la suelta para no verla dos veces
+    for (const s of ['L', 'R']) if ((is('book') && scene[`grip${s}`] > 0.5) || (is('sheet') && s === 'L')) Object.assign(out[`p.hand${s}`], show(false)); else Object.assign(out[`p.hand${s}`], show(true));
     // Lo que lleva en las manos queda derecho aunque gire la muñeca
     out['p.itemR'] = { transform: place(punch.armR.end, scene.pa) };
     out['p.itemL'] = { transform: place(punch.armL.end, scene.pb) };
@@ -282,6 +284,7 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
     const top = [hand[0] + 14 + sway, hand[1] - 58];
     out['t.string'] = { ...show(is('balloon')), d: `M${pt(hand)}Q${pt([hand[0] - sway * 0.6, hand[1] - 28])} ${pt(top)}` };
     out['t.balloon'] = { ...show(is('balloon')), transform: place([top[0], top[1] - 50], sway * 0.9) };
+    for (const s of ['L', 'R']) Object.assign(out[`t.hand${s}`], show(!is('tbook')));
     out['t.tbook'] = { ...show(is('tbook')), transform: place([tq.x * 0.5, -38 + scene.py], scene.pr) };
     out['s.skate'] = { ...show(is('skate')), transform: place([toy.root.x, scene.py], scene.pr) };
     for (const i of [0, 1]) out[`s.wheel${i}`] = { transform: place([i ? 40 : -40, 14], (clock * 620) % 360) };
@@ -439,12 +442,12 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
       ${path('M0 30C-28 10 -70 10 -98 20V-62C-70 -72 -28 -72 0 -52C28 -72 70 -72 98 -62V20C70 10 28 10 0 30Z', C.white)}${line('M0 -50V28', C.line, 4)}
       ${N('path', 's.page', `fill="#F3F6F9" stroke="${C.line}" stroke-width="3" stroke-linejoin="round"`)}
       ${path('M0 42C-30 20 -74 20 -106 32V-44C-74 -56 -30 -54 0 -32C30 -54 74 -56 106 -44V32C74 20 30 20 0 42Z', C.green)}
-      ${line('M0 -32V42', C.greenDark, 5)}${star(53, -10, 19, C.gold)}${line('M-84 -20Q-58 -25 -34 -18M-84 0Q-60 -4 -44 0', C.white, 8, 'opacity=".55"')}${G('s.gripL', fingertips(-109, 1, [-18, -4, 10, 24]))}${G('s.gripR', fingertips(109, -1, [-18, -4, 10, 24]))}`),
+      ${line('M0 -32V42', C.greenDark, 5)}${star(53, -10, 19, C.gold)}${line('M-84 -20Q-58 -25 -34 -18M-84 0Q-60 -4 -44 0', C.white, 8, 'opacity=".55"')}${G('s.gripL', gripHand(-106, 1, [-25, -12, 1, 14]))}${G('s.gripR', gripHand(106, -1, [-25, -12, 1, 14]))}`),
     's.laptop': () => G('s.laptop', ART.laptop),
     's.guitar': () => G('s.guitar', ART.guitar),
-    't.tbook': () => G('t.tbook', ART.toyBook + toyTips(-48, 1, [-6, 4]) + toyTips(48, -1, [-6, 4])),
+    't.tbook': () => G('t.tbook', ART.toyBook + toyGrip(-46, 1, [-8, 0, 8]) + toyGrip(46, -1, [-8, 0, 8])),
     's.sheet': () => G('s.sheet', `<g transform="translate(-14 -92) rotate(-4)"><rect x="-66" y="-66" width="132" height="142" rx="10" fill="#C9D3DC"/><rect x="-66" y="-70" width="132" height="142" rx="10" fill="#fff" stroke="${C.line}" stroke-width="3"/><rect x="-24" y="-80" width="48" height="18" rx="6" fill="${C.blue}"/>
-      ${[0, 1, 2].map((i) => { const y = -44 + i * 37; return `<rect x="-52" y="${y}" width="26" height="26" rx="7" fill="#F1F5F8" stroke="${C.line}" stroke-width="3"/>${line(`M-12 ${y + 8}H48M-12 ${y + 20}H26`, C.line, 6)}${N('path', `s.tick${i}`, `d="M-47 ${y + 12}l8 9 17 -20" stroke-dasharray="44" ${pen(C.green, 8)}`)}`; }).join('')}${fingertips(-72, 1, [-8, 6, 20])}</g>`),
+      ${[0, 1, 2].map((i) => { const y = -44 + i * 37; return `<rect x="-52" y="${y}" width="26" height="26" rx="7" fill="#F1F5F8" stroke="${C.line}" stroke-width="3"/>${line(`M-12 ${y + 8}H48M-12 ${y + 20}H26`, C.line, 6)}${N('path', `s.tick${i}`, `d="M-47 ${y + 12}l8 9 17 -20" stroke-dasharray="44" ${pen(C.green, 8)}`)}`; }).join('')}${gripHand(-68, 1, [-13, 0, 13, 26])}</g>`),
     't.root': () => G('t.root', toyOrder.map((k) => parts[k]()).join('')),
     't.gCape': () => `<g data-k="t.gCape">${N('path', 't.cape', `fill="${C.red}"`)}${N('path', 't.collar', `fill="${C.redDark}"`)}</g>`,
     't.gArmL': () => toyArm('L'),

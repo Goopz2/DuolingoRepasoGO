@@ -18,7 +18,7 @@ export const PUNCH_CLIPS = {
       [0, { ha: -2, ty: 0.6, ey: 0.8, ex: -0.6, tx: -0.15, lean: 0, br: -0.2, ba: -0.5, mo: 0, hy: 0, eo: 1 }, { lean: -8, ha: -8, tx: -0.8, ty: 0.2, ex: -0.6, ey: 0.3, mo: 0, lx: 12, ly: 50, rx: 12, ry: 50, hy: 0 }, { pr: 0 }],
       [0.8, { ex: 0.6, ha: 2 }], [1.6, { ex: -0.6, ha: -1 }],
       // se acerca a leer y entrecierra los ojos
-      [1.95, { hy: 12, ty: 0.9, ha: 5, eo: 0.6, ex: 0.4, lx: 60, ly: 84, rx: 60, ry: 84 }, { ha: -2 }], [2.3, { hy: 12, ex: -0.4, eo: 0.6, lx: 60, ly: 84, rx: 60, ry: 84 }],
+      [1.95, { hy: 12, ty: 0.9, ha: 5, eo: 0.6, ex: 0.4, lx: 14, ly: 86, rx: 14, ry: 86 }, { ha: -2 }], [2.3, { hy: 12, ex: -0.4, eo: 0.6, lx: 14, ly: 86, rx: 14, ry: 86 }],
       [2.5, { hy: 0, eo: 1, ha: 0, ba: -0.8 }], [3.5, { ha: 2, ba: -0.8, mo: 0 }],
       [3.62, { ry: 60, rx: 14 }], [3.72, { ry: 96, rx: 14, ha: 3 }, {}, { pr: 1.5 }], [3.85, {}, { mo: 0 }, { pr: 0 }],
       // ¡funciona!

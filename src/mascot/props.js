@@ -1,10 +1,19 @@
 // Objetos que usan Punch y su peluche. Arte fijo; draw.js los ubica y los mueve cuadro a cuadro.
 import { C, el, path, line, star } from './svg.js';
 
-const grip = (x, dir, ys, w, dark, light) => ys.map((y) => line(`M${x} ${y}h${dir * w * 1.9}`, dark, w * 1.35) + line(`M${x} ${y}h${dir * w * 1.9}`, light, w)).join('');
-// Puntas de los dedos que asoman por el borde de lo que sujeta por detrás
-export const fingertips = (x, dir, ys) => grip(x, dir, ys, 11, C.skinDark, C.skin);
-export const toyTips = (x, dir, ys) => ys.map((y) => line(`M${x} ${y}h${dir * 9}`, '#EBCB9F', 11) + line(`M${x} ${y}h${dir * 9}`, C.cream, 8.5)).join('');
+// Mano cerrada sobre el borde de un objeto: palma por fuera y dedos por delante, en una sola pieza.
+// Mientras sujeta, la mano suelta del brazo no se dibuja (draw.js) y el brazo llega justo aquí (rig.js).
+const grip = (x, dir, ys, w, reach, dark, light) => {
+  const top = ys[0] - w * 0.35;
+  const low = ys.at(-1) + w * 0.35;
+  const palm = `M${x - dir * w * 0.5} ${top}V${low}`;
+  const finger = (y) => `M${x} ${y}h${dir * reach}`;
+  const edge = w * 0.36;
+  return line(palm, dark, w * 1.9 + edge) + ys.map((y) => line(finger(y), dark, w + edge)).join('') + line(palm, light, w * 1.9) + ys.map((y) => line(finger(y), light, w)).join('')
+    + ys.slice(1).map((y, i) => line(`M${x + dir * w * 0.2} ${(y + ys[i]) / 2}h${dir * reach * 0.9}`, dark, edge * 0.8)).join('');
+};
+export const gripHand = (x, dir, ys) => grip(x, dir, ys, 12, 20, C.skinDark, C.skin);
+export const toyGrip = (x, dir, ys) => grip(x, dir, ys, 7.5, 9, '#EBCB9F', C.cream);
 
 const banana = `${path('M-34 -8C-30 16 -8 30 18 24C30 21 38 12 38 4C24 12 -4 8 -20 -16C-26 -22 -36 -18 -34 -8Z', C.gold)}${path('M-34 -8C-36 -18 -26 -22 -20 -16L-24 -4ZM30 15L38 4L42 7L35 18Z', C.ink)}${line('M-20 4Q-4 18 18 16', C.goldDark, 4, 'opacity=".7"')}`;
 
