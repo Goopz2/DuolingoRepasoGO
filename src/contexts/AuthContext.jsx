@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabaseClient';
-import { demoMode, demoUser } from '../lib/demo';
+import { demoMode, demoUser, leaveDemo } from '../lib/demo';
 
 const AuthContext = createContext(null);
 
@@ -218,9 +218,7 @@ export function AuthProvider({ children }) {
 
     async signOut() {
       if (demoMode) {
-        sessionStorage.removeItem('repaso-go-demo');
-        setSession(null);
-        setProfile(null);
+        leaveDemo();
         return;
       }
       const { error } = await supabase.auth.signOut();

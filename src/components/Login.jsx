@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import Icon from './Icon';
 import Brand from './Brand';
 import Mascot from './Mascot';
+import panelShot from '../assets/panel.webp';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -217,6 +218,7 @@ export default function Login() {
             <div className="actions">
               <button type="button" className="btn" onClick={() => go('signup')}>Empieza ahora</button>
               <button type="button" className="btn btn-outline" onClick={() => go('signin')}>Ya tengo una cuenta</button>
+              <a className="btn btn-ghost" href="/?demo=alumno">Probar sin cuenta</a>
             </div>
           </div>
         </section>
@@ -232,6 +234,20 @@ export default function Login() {
           </div>
           <Mascot clip="study" outfit="scholar" />
         </section>
+        <div className="landing-teacher">
+          <section className="landing-section">
+            <div style={{ display: 'grid', gap: 20 }}>
+              <h2 className="display">¿eres profe? mira qué no se entendió</h2>
+              <ul>
+                <li>Crea un salón y comparte un código.</li>
+                <li>Revisa y corrige cada pregunta antes de abrirlo.</li>
+                <li>Ve los aciertos por tema, las preguntas más falladas y quién necesita apoyo.</li>
+              </ul>
+              <a className="btn" href="/?demo=profesor">Ver un ejemplo</a>
+            </div>
+            <img className="landing-shot" src={panelShot} width="1240" height="860" alt="Panel del profesor con el tema por reforzar, los aciertos por tema y las preguntas más falladas" loading="lazy" />
+          </section>
+        </div>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">respaldado por la práctica</h2>
@@ -336,7 +352,7 @@ export default function Login() {
 
       {error && <p className="alert error">{error}</p>}
       {notice && <p className="alert success">{notice}</p>}
-      <p className="auth-note"><Icon name="lock" size={14} /> Tu progreso es privado y se guarda en tu cuenta.</p>
+      <p className="auth-note"><Icon name="lock" size={14} /> Tu progreso es privado. Solo se comparte el de los salones a los que te unas.</p>
     </section>
   </main>;
 }

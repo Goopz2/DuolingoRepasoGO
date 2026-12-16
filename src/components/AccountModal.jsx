@@ -18,7 +18,7 @@ function localRows(userId, courseList) {
   });
 }
 
-export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onClose, onSignOut }) {
+export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onLeaveClass, onClose, onSignOut }) {
   const { user, profile, updateProfile, sendPasswordReset } = useAuth();
   const [rows, setRows] = useState(() => localRows(user.id, courseList));
   const [editing, setEditing] = useState(false);
@@ -82,6 +82,9 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
   function removeCourse(course) {
     if (window.confirm(`¿Eliminar "${course.name}" y su progreso en este dispositivo?`)) onRemoveCourse(course.id);
   }
+  function leave(course) {
+    if (window.confirm(`¿Salir de «${course.name}»? Tu profesor dejará de ver tus respuestas y se borrarán del salón.`)) onLeaveClass(course);
+  }
 
   return <div className="layer-page">
     <header className="layer-head">
@@ -130,6 +133,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
               <small>
                 {done} de {total} lecciones · {(row?.xp || 0).toLocaleString()} XP
                 {c.custom && <> · <button className="auth-link" style={{ fontSize: 12, padding: 0 }} onClick={() => removeCourse(c)}>Eliminar</button></>}
+                {c.classId && <> · <button className="auth-link" style={{ fontSize: 12, padding: 0 }} onClick={() => leave(c)}>Salir del salón</button></>}
               </small>
             </div>
           </div>;

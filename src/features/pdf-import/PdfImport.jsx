@@ -10,7 +10,7 @@ const STEPS = ['name', 'files', 'review', 'generate'];
 
 let fileSeq = 0;
 
-export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
+export default function PdfImport({ onClose, onCreate, onOpenCourse, doneLabel = 'Empezar a repasar' }) {
   const [step, setStep] = useState('name');
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('book');
@@ -88,7 +88,7 @@ export default function PdfImport({ onClose, onCreate, onOpenCourse }) {
   } else if (step === 'review') {
     footer = <button className="btn" onClick={generate}>Crear mi repaso</button>;
   } else if (gen.status === 'done') {
-    footer = <button className="btn" onClick={() => onOpenCourse(gen.course.id)}>Empezar a repasar</button>;
+    footer = <button className="btn" onClick={() => onOpenCourse(gen.course.id)}>{doneLabel}</button>;
   } else if (gen.status === 'unavailable' || gen.status === 'error') {
     footer = <button className="btn btn-outline" onClick={back}>Volver</button>;
   }

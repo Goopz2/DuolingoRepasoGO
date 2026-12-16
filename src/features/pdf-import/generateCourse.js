@@ -8,6 +8,7 @@
 import { normalizeCourseData, slugify, validateCourseData } from '../../lib/courseSchema';
 import { shuffle } from '../../utils/questions';
 import { supabase, supabaseConfigured } from '../../lib/supabaseClient';
+import { demoMode } from '../../lib/demo';
 
 export const GENERATE_ENDPOINT = '/api/generate-course';
 const MAX_CHARS = 120_000; // texto máximo enviado en el paso del índice
@@ -55,6 +56,7 @@ async function authHeader() {
 }
 
 async function post(body, signal) {
+  if (demoMode && import.meta.env.PROD) throw new RequestError('La demo lee tu PDF, pero no crea las lecciones. Crea una cuenta gratis para generarlas.', false);
   let response;
   try {
     response = await fetch(GENERATE_ENDPOINT, {

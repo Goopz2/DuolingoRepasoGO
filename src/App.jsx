@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useProgress } from './hooks/useProgress';
 import { useCourses } from './hooks/useCourses';
 import { allItems, itemByQuestionId, lessonItems, moduleTitle, shuffle } from './utils/questions';
@@ -30,6 +30,12 @@ import Mascot from './components/Mascot';
 import { Look, deal } from './mascot/cast';
 import QuitDialog from './components/QuitDialog';
 import { useBackClose } from './hooks/useBackClose';
+import DemoBar from './components/DemoBar';
+import JoinClass from './features/classes/JoinClass';
+import { classError, classesApi, clearPendingJoin, flushAnswers, logAnswer, pendingJoin } from './lib/classes';
+import { demoMode } from './lib/demo';
+
+const TeacherPanel = lazy(() => import('./features/classes/TeacherPanel'));
 
 function courseFromUrl() {
   try {
@@ -39,16 +45,31 @@ function courseFromUrl() {
   }
 }
 
+// ?panel=        lista de salones del profesor
+// ?panel=<id>    un salón
+function panelFromUrl() {
+  try {
+    return new URLSearchParams(window.location.search).get('panel');
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
-  const { user, loading: authLoading, authEvent } = useAuth();
-  const { courses, courseList, addCourse, removeCourse, syncCourses } = useCourses(user?.id);
+  const { user, profile, loading: authLoading, authEvent } = useAuth();
+  const { courses, courseList, addCourse, removeCourse, syncCourses, refreshClasses } = useCourses(user?.id);
+  const [panel, setPanel] = useState(panelFromUrl);
+  const [importedId, setImportedId] = useState(null);
+  const [joining, setJoining] = useState(() => Boolean(pendingJoin()));
+  const closeJoin = () => { clearPendingJoin(); setJoining(false); };
+  useBackClose(Boolean(user) && joining, closeJoin);
   const [selectedCourseId, setSelectedCourseId] = useState(courseFromUrl);
   const [cloudReady, setCloudReady] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   useBackClose(importOpen, () => setImportOpen(false));
 
   useEffect(() => {
-    const onPop = () => setSelectedCourseId(courseFromUrl());
+    const onPop = () => { setSelectedCourseId(courseFromUrl()); setPanel(panelFromUrl()); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -65,20 +86,43 @@ export default function App() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  function selectCourse(id) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('course', id);
-    window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    setSelectedCourseId(id);
-    window.scrollTo({ top: 0 });
-  }
+  // Respuestas de salones que quedaron sin enviar por falta de conexión.
+  useEffect(() => {
+    if (!user) return undefined;
+    const send = () => flushAnswers(user.id);
+    send();
+    window.addEventListener('online', send);
+    return () => window.removeEventListener('online', send);
+  }, [user?.id]);
 
-  function openSubjectPicker() {
+  function go({ course = null, panel: nextPanel = null }) {
     const url = new URL(window.location.href);
     url.searchParams.delete('course');
+    url.searchParams.delete('panel');
+    if (course) url.searchParams.set('course', course);
+    if (nextPanel !== null) url.searchParams.set('panel', nextPanel);
     window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    setSelectedCourseId(null);
+    setSelectedCourseId(course);
+    setPanel(nextPanel);
     window.scrollTo({ top: 0 });
+  }
+  const selectCourse = (id) => go({ course: id });
+  const openSubjectPicker = () => go({});
+
+  async function joined(classId) {
+    await refreshClasses();
+    closeJoin();
+    selectCourse(`class-${classId}`);
+  }
+
+  async function leaveClass(course) {
+    try {
+      await classesApi.leave(course.classId, user.id);
+      await refreshClasses();
+      openSubjectPicker();
+    } catch (error) {
+      window.alert(classError(error));
+    }
   }
 
   if (authLoading) return <SplashScreen />;
@@ -92,18 +136,48 @@ export default function App() {
     <PdfImport
       onClose={() => setImportOpen(false)}
       onCreate={addCourse}
-      onOpenCourse={(id) => { setImportOpen(false); selectCourse(id); }}
+      doneLabel={panel !== null ? 'Usar en mi salón' : undefined}
+      onOpenCourse={(id) => {
+        if (panel !== null) setImportedId(id);
+        setImportOpen(false);
+        if (panel === null) selectCourse(id);
+      }}
     />
   </div>;
+  const extras = <>
+    {importLayer}
+    {joining && <JoinClass initialCode={pendingJoin()} initialName={demoMode ? 'Estudiante demo' : profile?.display_name} onClose={closeJoin} onJoined={joined} />}
+  </>;
+
+  if (panel !== null) {
+    return <>
+      {demoMode && <DemoBar role="profesor" />}
+      <Suspense fallback={<p className="teacher-wait">Abriendo el panel…</p>}>
+        <TeacherPanel
+          user={user}
+          teacherName={profile?.display_name}
+          classId={panel}
+          courses={courseList.filter((c) => !c.classId)}
+          importedId={importedId}
+          onOpenClass={(id) => go({ panel: id })}
+          onImport={() => setImportOpen(true)}
+          onExit={openSubjectPicker}
+        />
+      </Suspense>
+      {extras}
+    </>;
+  }
 
   if (!course) {
     return <>
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} userId={user.id} />
-      {importLayer}
+      {demoMode && <DemoBar role="alumno" />}
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} userId={user.id} />
+      {extras}
     </>;
   }
 
   return <>
+    {demoMode && <DemoBar role="alumno" />}
     <LearningApp
       key={course.id}
       course={course}
@@ -111,13 +185,14 @@ export default function App() {
       onCourseChange={openSubjectPicker}
       onImport={() => setImportOpen(true)}
       onRemoveCourse={(id) => { removeCourse(id); if (id === course.id) openSubjectPicker(); }}
+      onLeaveClass={leaveClass}
       user={user}
     />
-    {importLayer}
+    {extras}
   </>;
 }
 
-function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCourse, user }) {
+function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCourse, onLeaveClass, user }) {
   const data = course.data;
   const { signOut } = useAuth();
   const [state, progress] = useProgress(course.progressKey, user.id, course.id);
@@ -189,6 +264,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
 
   function handleProgress(item, id, ok) {
     progress.updateMastery(item.m, ok);
+    if (course.classId) logAnswer(user.id, course.classId, { m: item.m, q: id, ok });
     const legacyId = allItems(data).indexOf(item);
     if (ok) {
       progress.clearMistake(id, legacyId);
@@ -439,6 +515,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
         sound={state.sound}
         onToggleSound={() => progress.setSound(!state.sound)}
         onRemoveCourse={onRemoveCourse}
+        onLeaveClass={onLeaveClass}
         onClose={closeLayer}
         onSignOut={handleSignOut}
       />}

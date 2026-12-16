@@ -1,188 +1,80 @@
-> **V15:** interfaz rediseñada según `DESIGN.md` (estilo Duolingo) y base lista para crear materias desde PDF. Lee `V15_REDISENO_Y_PDF.md`.
-
-# IMPORTANTE — V10.1 lista para tu backend actual
-
-Para tu proyecto existente **NO hace falta ejecutar una migración SQL**. Los datos nuevos de perfil se guardan en Supabase Auth metadata. La carpeta `supabase/` queda solo para instalaciones nuevas desde cero.
-
-La forma más fácil de ejecutar es hacer doble clic en `INICIAR_REPASO_GO.bat`.
-
----
-
 # Repaso GO
 
-Aplicación **mobile-first** de estudio gamificado construida con React + Vite. La pantalla inicial pide iniciar sesión con Google y luego permite elegir la materia que quieres repasar. Cada usuario tiene su propia cuenta y, dentro de ella, cada curso conserva por separado su XP, racha, dominio, errores e historial de simulacros — todo guardado en la nube con Supabase.
+Convierte las diapositivas de una clase en práctica corta para los alumnos y le muestra al profesor qué temas necesita reforzar.
 
-## Materias incluidas
+**Pruébalo sin cuenta:** [como profesor](https://repaso-go.vercel.app/?demo=profesor) · [como alumno](https://repaso-go.vercel.app/?demo=alumno) (código del salón de ejemplo: `PUNCH7`)
 
-- **Metodología de la Investigación**: conserva la ruta, preguntas, casos, tarjetas y simulacros del proyecto original.
-- **Ética**: curso creado a partir de las diapositivas entregadas para esta materia, con ruta propia, microlecciones, casos de análisis y simulacros.
+![Panel del profesor: tema por reforzar, aciertos por tema y preguntas más falladas](docs/capturas/panel.webp)
 
-## Sistema de estudio
+## El problema
 
-Cada materia incluye:
+Las diapositivas se suben al aula virtual y casi nadie vuelve a abrirlas hasta la noche antes del examen. El profesor descubre qué no se entendió cuando corrige, y ahí ya es tarde.
 
-1. **Ruta de aprendizaje** por unidades.
-2. **Conceptos** para fijar teoría.
-3. **Práctica** con selección, multiselección y ordenamiento.
-4. **Casos** para aplicar conceptos en situaciones concretas.
-5. **Repaso adaptativo** de los módulos con menor dominio.
-6. **Errores guardados** hasta resolverlos correctamente.
-7. **Tarjetas** de memoria.
-8. **Simulacro de 30 retos** con diagnóstico final.
+## La solución
 
-La materia se puede cambiar desde el selector principal, desde el botón de materia de la barra superior en celular o desde el selector del menú lateral en escritorio.
+1. El profesor sube sus PDF. Una IA propone módulos, preguntas, casos y tarjetas.
+2. Revisa y corrige cada pregunta. El salón hecho con IA empieza cerrado hasta que el profesor lo abre.
+3. Comparte un código de 6 caracteres. Los alumnos practican en lecciones cortas desde el celular.
+4. El panel muestra los aciertos por tema, las preguntas más falladas y quién necesita apoyo.
 
-## Cuentas y progreso en la nube
+También sirve para estudiar por cuenta propia: cada persona puede crear sus materias desde PDF y usar las cuatro que ya vienen incluidas.
 
-La app usa **Supabase** (plan gratuito, de sobra para ti y tus amigos) para dos cosas:
+![Pantallas del alumno: unirse con código, ruta de estudio y lección](docs/capturas/alumno.webp)
 
-- **Autenticación**: inicio de sesión con Google. Nadie entra sin cuenta.
-- **Base de datos**: una tabla `progress` con una fila por usuario y por materia (XP, racha, lecciones hechas, dominio, errores, sonido, historial de simulacros). Cada usuario **solo puede leer y escribir su propia fila** gracias a Row Level Security — tu progreso y el de tus amigos nunca se mezclan.
+## Decisiones que vale la pena mirar
 
-El `localStorage` del navegador se sigue usando como caché rápido **separado por usuario y materia** (para que la app cargue al instante y funcione un momento sin internet), pero la fuente de verdad ahora es Supabase, así que tu racha y tu XP te esperan aunque cambies de computador o celular.
+| Decisión | Por qué |
+| --- | --- |
+| Un salón es una materia aparte para el alumno | El profesor ve solo lo que pasa dentro de su salón. Nunca ve el correo ni el progreso en otras materias. |
+| Los permisos están en la base de datos | Las reglas de PostgreSQL (RLS) deciden quién lee cada fila. Aunque alguien modifique la app en su navegador, no puede leer datos ajenos. |
+| Las respuestas se guardan como eventos con identificador propio | Si falla la conexión quedan en cola y se reenvían sin duplicarse. |
+| Cada pregunta conserva su identificador al editarse | Corregir una errata no borra las estadísticas del grupo. |
+| El PDF se lee en el dispositivo | Solo viaja el texto a la IA. El archivo no se guarda en el servidor. |
+| La clave de la IA vive en una función del servidor | Nunca llega al navegador. La función exige sesión y limita el tamaño del material. |
 
----
+## Tecnología
 
-## Configuración de Supabase (una sola vez)
+- **Interfaz:** React 18 y Vite 6, CSS propio con variables, con un estilo inspirado en Duolingo ([referencia de diseño](DESIGN.md)). Las animaciones de la mascota son SVG y CSS, sin librerías.
+- **Datos y cuentas:** Supabase (PostgreSQL, inicio de sesión con correo o Google).
+- **IA:** función en Vercel que usa Gemini o Claude y valida el resultado antes de guardarlo.
+- **App instalable:** service worker con soporte sin conexión.
 
-### 1. Crear el proyecto
-
-1. Entra a [supabase.com](https://supabase.com), crea una cuenta y un **New project** (plan Free).
-2. Cuando el proyecto termine de aprovisionarse, ve a **Project Settings → Data API** y copia:
-   - **Project URL** → será tu `VITE_SUPABASE_URL`
-   - **anon / public key** → será tu `VITE_SUPABASE_ANON_KEY`
-
-### 2. Crear las tablas
-
-1. En el panel de Supabase, abre **SQL Editor → New query**.
-2. Pega **todo** el contenido de [`supabase/schema.sql`](./supabase/schema.sql) (incluido en este proyecto) y dale **Run**.
-3. Esto crea `profiles` (perfil de cada usuario) y `progress` (XP/racha/lecciones por usuario y materia), con seguridad a nivel de fila ya activada.
-
-### 3. Crear credenciales de Google (OAuth)
-
-1. Ve a [Google Cloud Console](https://console.cloud.google.com/) y crea un proyecto (o usa uno existente).
-2. Ve a **APIs & Services → OAuth consent screen** (también llamado "Google Auth Platform"):
-   - Tipo de usuario: **External**.
-   - Nombre de la app, correo de soporte, etc. (puedes poner datos básicos, no hace falta logo).
-   - En **Audience**, dentro de **Test users**, agrega los correos de Gmail tuyos y de tus amigos que van a usar la app.
-   - **No hace falta publicar la app ni pasar la verificación de Google.** Mientras el proyecto solo pida los datos básicos de perfil (que es justo lo que Supabase pide para el login), el modo "Testing" funciona indefinidamente para hasta 100 usuarios — no expira a los 7 días como sí pasa cuando se piden permisos adicionales (Gmail, Drive, etc.).
-3. Ve a **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
-   - Tipo de aplicación: **Web application**.
-   - En **Authorized JavaScript origins** agrega la URL donde vivirá tu app, por ejemplo `http://localhost:5173` (desarrollo) y tu dominio de producción cuando lo tengas (Netlify/Vercel/Hostinger).
-   - En **Authorized redirect URIs** agrega la **Callback URL** que te da Supabase (paso siguiente) — tiene el formato `https://TU-PROYECTO.supabase.co/auth/v1/callback`.
-   - Guarda y copia el **Client ID** y **Client Secret**.
-
-### 4. Conectar Google dentro de Supabase
-
-1. En Supabase: **Authentication → Providers → Google**.
-2. Actívalo y pega el **Client ID** y **Client Secret** del paso anterior.
-3. Copia la **Callback URL** que se muestra ahí (es la que agregaste en Google Cloud) y guarda.
-4. Ve a **Authentication → URL Configuration**:
-   - **Site URL**: la URL principal de tu app (en desarrollo, `http://localhost:5173`; en producción, tu dominio final).
-   - **Redirect URLs**: agrega `http://localhost:5173/*` y, cuando despliegues, `https://tu-dominio.com/*`.
-
-### 5. Variables de entorno del proyecto
-
-1. Copia `.env.example` a un archivo nuevo llamado `.env` (mismo folder).
-2. Completa con los valores del paso 1:
-
-```bash
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=TU-ANON-KEY
+```text
+src/
+  components/            pantallas del alumno
+  features/classes/      salones: panel, editor de preguntas, unirse con código
+  features/pdf-import/   leer PDF, pedir las lecciones, revisar
+  lib/                   datos, sincronización, informes y demo
+  mascot/                personajes y animaciones
+netlify/ y api/          función que habla con la IA
+supabase/                tablas, permisos y funciones SQL
 ```
 
-El archivo `.env` ya está en `.gitignore`, así que no se sube a ningún repositorio por accidente.
+## Ejecutarlo
 
----
-
-## Ejecutar en desarrollo
-
-Requiere Node.js 18+.
+Necesitas Node.js 20 o superior.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre `http://localhost:5173`, inicia sesión con una de las cuentas de Google que agregaste como *test user* y listo: tu progreso ya se guarda en Supabase.
+Abre `http://localhost:5173/?demo=profesor` para probar sin configurar nada.
 
-## Producción
+Para usar tu propia base de datos:
 
-```bash
-npm run build
-```
+1. Crea un proyecto en Supabase y copia `.env.example` a `.env` con sus datos.
+2. En **SQL Editor** ejecuta `supabase/1_base.sql` y luego `supabase/2_salones.sql`.
+3. Para crear lecciones desde PDF, agrega `GEMINI_API_KEY` o `ANTHROPIC_API_KEY` en las variables de entorno del servidor. Nunca uses el prefijo `VITE_` en esas claves.
 
-El resultado se genera en `dist/`.
+`npm run check` valida el contenido de las materias y compila la app.
 
-### Netlify
+## Estado
 
-- Build command: `npm run build`
-- Publish directory: `dist`
-- Agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en **Site settings → Environment variables**.
+Versión 20. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
 
-### Vercel
+## Autoría
 
-- Framework: Vite
-- Build command: `npm run build`
-- Output directory: `dist`
-- Agrega `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en **Project Settings → Environment Variables**.
+Proyecto de [Goopz2](https://github.com/Goopz2): idea, contenido de las materias, dirección del producto y pruebas. El código se desarrolló con ayuda de Claude Code.
 
-### Hostinger u otro hosting estático
-
-Como las variables `VITE_...` se incrustan en el código al momento del build (no se leen en tiempo real), crea el archivo `.env` localmente con tus valores reales, corre `npm run build`, y sube el contenido de `dist/` a la carpeta pública del dominio.
-
-> Importante: sea cual sea el hosting final, no olvides volver al paso 3 y agregar esa URL de producción tanto en **Authorized JavaScript origins** (Google Cloud) como en **Site URL / Redirect URLs** (Supabase). Si no, el login funcionará en `localhost` pero fallará en producción.
-
----
-
-## Próximos pasos (ya con la base lista)
-
-Con login y base de datos en pie, quedan preparados para más adelante:
-
-- **Ranking entre amigos**: ya existe el XP por usuario en `progress`; solo falta una vista de solo-lectura (nombre + XP) y una pantalla que la muestre.
-- **IA para exámenes simulacro / plan de estudio**: se puede sumar un endpoint o función que reciba diapositivas y genere preguntas nuevas para `courseData.js` / `ethicsData.js`, o que lea el `progress` del usuario para armar un plan personalizado.
-
----
-
-## V10 · Cuentas, correo/contraseña y avatares
-
-Esta versión amplía el acceso que antes era solo Google.
-
-### Nuevas funciones
-- Iniciar sesión con **Google**.
-- Iniciar sesión con **correo + contraseña**.
-- Crear una cuenta con nombre, usuario, correo y contraseña.
-- Elegir uno de **8 avatares vectoriales** propios de Repaso GO.
-- Recuperar / cambiar contraseña por correo.
-- Perfil con XP total, racha, nivel y progreso por materia.
-- Editar nombre, usuario y avatar.
-- Los perfiles y el progreso siguen protegidos por Row Level Security.
-
-### Migración necesaria en Supabase
-Si ya tenías funcionando la V9, NO borres las tablas. Abre:
-
-`supabase/migration_v10_auth_profile.sql`
-
-Copia todo su contenido en **Supabase → SQL Editor → New query → Run**.
-
-La migración agrega `username`, `avatar_key` y `updated_at` a `profiles`, conserva las cuentas existentes y actualiza el trigger de nuevos usuarios.
-
-### Authentication
-En **Supabase → Authentication → Providers**:
-- Email debe estar activado para permitir correo/contraseña.
-- Google puede seguir activo como antes.
-
-En **Authentication → URL Configuration** añade tu dominio de producción y, para desarrollo, `http://localhost:5173` a Redirect URLs.
-
-### Comprobación local
-```bash
-npm install
-npm run check
-npm run dev
-```
-
-Si `npm run check` termina sin errores, el proyecto está listo para desplegar.
-
-## V13 · Avatares personalizados
-
-Si tu Supabase ya estaba configurado con V11/V12, ejecuta una sola vez `SUPABASE_MIGRACION_AVATAR_FONDO.sql`. Consulta `V13_AVATARES_Y_STATS.md`.
+© 2026. Todos los derechos reservados. El código se publica para consulta; para usarlo o venderlo se necesita permiso.

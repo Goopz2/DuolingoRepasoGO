@@ -20,7 +20,7 @@ function readProgress(course, userId) {
   }
 }
 
-export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
+export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, userId }) {
   const { profile } = useAuth();
   const [hello] = useState(() => ({ clip: deal('hello'), outfit: deal('outfit') }));
 
@@ -34,7 +34,10 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
       <header className="site-head">
         <div className="site-head-inner">
           <Brand />
-          <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} size={40} label="Tu perfil" />
+          <div className="head-actions">
+            <button className="btn btn-outline btn-sm" onClick={onTeach}>Soy profesor</button>
+            <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} size={40} label="Tu perfil" />
+          </div>
         </div>
       </header>
 
@@ -43,6 +46,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
           <div className="copy">
             <h1>¿Qué quieres repasar hoy?</h1>
             <p>Elige una materia y sigue donde te quedaste.</p>
+            <button className="btn btn-white btn-sm" onClick={onJoin}>Tengo un código</button>
           </div>
           <Mascot clip={hello.clip} outfit={hello.outfit} />
         </section>
@@ -54,7 +58,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, userId }) {
               <button key={course.id} className="course-card" style={{ '--course': course.color }} onClick={() => choose(course)}>
                 <span className="course-flag"><Icon name={course.icon} size={30} /></span>
                 <span className="body">
-                  <span className="name">{course.name}{course.custom && <span className="tag">PDF</span>}</span>
+                  <span className="name">{course.name}{course.custom && <span className="tag">PDF</span>}{course.classId && <span className="tag">Salón</span>}</span>
                   <span className="desc">{course.description}</span>
                   <span className="meta">
                     <span className={`progress sm ${p.pct ? '' : 'is-empty'}`}><i style={{ width: `${p.pct}%` }} /></span>
