@@ -1,4 +1,6 @@
 // Avatares exclusivos y banners animados, dibujados en SVG. El movimiento está en styles/shop.css.
+import { PREMIUM } from './scenes';
+
 const eyes = (y, dx = 11, r = 5, c = '#2b2b2b') => [50 - dx, 50 + dx].map((x) => <g key={x} className="av-blink"><ellipse cx={x} cy={y} rx={r} ry={r * 1.2} fill={c} /><circle cx={x + 1.6} cy={y - 2} r={r * 0.34} fill="#fff" /></g>);
 const smile = (y, w = 8, c = '#2b2b2b') => <path d={`M${50 - w} ${y}Q50 ${y + w * 0.9} ${50 + w} ${y}`} fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" />;
 const cheeks = (y, c = '#ff8f8f', dx = 20) => [50 - dx, 50 + dx].map((x) => <ellipse key={x} cx={x} cy={y} rx="5" ry="3.4" fill={c} opacity=".7" />);
@@ -106,4 +108,5 @@ const SCENES = {
     <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">{list(16, (i, x, y) => <circle key={i} className="tw" style={{ animationDelay: `${-i * 0.5}s` }} cx={x * 4} cy={y * 0.9} r="1.600" fill="#fff" />)}<path d="M0 130l50-44 34 30 46-56 60 66 40-30 52 40 48-52 70 50v40H0Z" fill="#0b1d3a" /><path d="M130 60l-18 22 12 6 8-6 8 8 10-6ZM330 84l-16 17 11 4 7-5 9 4Z" fill="#e8f4ff" /></svg>
   </>
 };
+Object.assign(SCENES, PREMIUM);
 export const Banner = ({ id }) => (SCENES[id] ? <span className={`banner banner-${id}`} aria-hidden="true">{SCENES[id]}</span> : null);

@@ -3,9 +3,11 @@ import { StatChips } from './TopBar';
 import Quests from '../features/shop/Quests';
 import Mascot from './Mascot';
 import { levelInfo } from '../lib/level';
+import { useWallet } from '../contexts/WalletContext';
 
 export default function RightRail({ state, course, weak, moduleTitle, onCourseChange, onAdaptive, onCases, onFlash, onSound, onImport, onShop }) {
-  const level = levelInfo(state.xp);
+  const wallet = useWallet();
+  const level = levelInfo(wallet.totalXp);
   return (
     <aside className="app-rail">
       <div className="rail-stats">
@@ -21,6 +23,7 @@ export default function RightRail({ state, course, weak, moduleTitle, onCourseCh
             <b>Nivel {level.level}</b>
             <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>
             <small>Faltan {level.missing} XP para el nivel {level.level + 1}</small>
+            <button className="rail-link" onClick={onShop}>{wallet.levelsReady ? `Reclamar ${wallet.levelsReady} ${wallet.levelsReady === 1 ? 'premio' : 'premios'}` : 'Ver recompensas'}</button>
           </div>
         </div>
       </section>

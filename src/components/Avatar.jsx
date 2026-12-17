@@ -1,5 +1,6 @@
 import { useAuth } from '../contexts/AuthContext';
 import { useWallet } from '../contexts/WalletContext';
+import { Frame } from '../features/shop/frames';
 import { ExclusiveArt, isExclusive } from '../features/shop/art';
 import { AVATARS as EXCLUSIVE } from '../features/shop/catalog';
 import lion from '../assets/profile/avatars/lion.svg';
@@ -52,10 +53,7 @@ function cleanHex(value){return /^#[0-9a-f]{6}$/i.test(value||'')?value.toUpperC
 
 export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className='',label,frame}){
   // Marco comprado en la tienda: rodea al avatar sin cambiar el tamaño total.
-  if(frame) return <span className={`framed frame-${frame}`} style={{width:size,height:size}}>
-    {frame==='stars'&&<svg className="orbit" viewBox="-50 -50 100 100" aria-hidden="true">{[0,120,240].map(r=><path key={r} transform={`rotate(${r}) translate(0 -43)`} d="M0-7L1.900-1.900 7 0 1.900 1.900 0 7-1.900 1.900-7 0-1.900-1.900Z" fill="#ffc800"/>)}</svg>}
-    <Avatar avatarKey={avatarKey} avatarBg={avatarBg} size={Math.round(size*.82)} className={className} label={label}/>
-  </span>;
+  if(frame) return <Frame id={frame} size={size}><Avatar avatarKey={avatarKey} avatarBg={avatarBg} size={Math.round(size*.72)} className={className} label={label}/></Frame>;
   const item=AVATARS.find(a=>a.key===normalizeAvatarKey(avatarKey))||AVATARS[0];
   return <span
     className={`avatar ${className}`}

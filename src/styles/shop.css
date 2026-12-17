@@ -61,21 +61,6 @@
 .av-fire { transform-origin: 50px 78px; animation: av-fire 2.2s ease-in-out infinite; }
 @keyframes av-fire { 0%, 40%, 100% { transform: scale(0); } 55% { transform: scale(1.25, 1.5); } 65% { transform: scale(1.1, 1.2); } 78% { transform: scale(.2); } }
 
-/* ---------- Marcos ---------- */
-.framed { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; isolation: isolate; }
-.framed > .avatar { box-shadow: 0 0 0 max(1.5px, .02em) #fff; }
-.framed::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; }
-.frame-gold::before { background: conic-gradient(#e5a400, #fff0b0, #ffc800, #d99a00, #fff0b0, #ffc800, #e5a400); animation: spin 5s linear infinite; }
-.frame-rainbow::before { background: conic-gradient(#ff4b4b, #ff9600, #ffc800, #58cc02, #1cb0f6, #ce82ff, #ff4b4b); animation: spin 3.5s linear infinite; }
-.frame-neon::before { inset: 3%; border: max(2px, .12em) solid #37f0ff; background: #0c2b4a; box-shadow: 0 0 10px #37f0ff, inset 0 0 6px #37f0ff; animation: neon 2.4s ease-in-out infinite; }
-.frame-fire::before { background: conic-gradient(#ff4b4b, #ffc800, #ff9600, #ff4b4b, #ffc800, #ff4b4b, #ff9600, #ffc800, #ff4b4b); filter: blur(1px); animation: spin 1.8s linear infinite; }
-.frame-fire::after { content: ''; position: absolute; inset: -5%; z-index: -2; border-radius: 48% 52% 50% 50%; background: #ff9600; opacity: .5; filter: blur(5px); animation: flicker .7s ease-in-out infinite alternate; }
-.frame-stars::before { inset: 4%; background: #2b3a67; }
-.framed .orbit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: spin 7s linear infinite; z-index: 1; pointer-events: none; }
-@keyframes spin { to { transform: rotate(1turn); } }
-@keyframes neon { 50% { border-color: #ff6bf2; box-shadow: 0 0 14px #ff6bf2, inset 0 0 8px #ff6bf2; } }
-@keyframes flicker { from { transform: scale(.97) rotate(-4deg); } to { transform: scale(1.06) rotate(5deg); } }
-
 /* ---------- Banners animados ---------- */
 .banner { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .banner > svg { position: absolute; inset: 0; width: 100%; height: 100%; }

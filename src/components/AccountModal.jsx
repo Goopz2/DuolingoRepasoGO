@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
 import { MyAvatar, avatarLabel, normalizeAvatarKey } from './Avatar';
 import { Banner } from '../features/shop/art';
+import { Badge } from '../features/shop/LevelPath';
+import { BADGES } from '../features/shop/catalog';
 import { useWallet } from '../contexts/WalletContext';
 import { AvatarPicker } from './Login';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,7 +13,6 @@ import { countLessons } from '../lib/courseSchema';
 import { levelInfo } from '../lib/level';
 import { liveStreak } from '../lib/streak';
 import streakIcon from '../assets/stats/streak.svg';
-import xpIcon from '../assets/stats/xp.svg';
 
 function localRows(userId, courseList) {
   return courseList.map((c) => {
@@ -49,11 +50,10 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
   }, [profile]);
 
   const stats = useMemo(() => ({
-    totalXp: rows.reduce((a, r) => a + (r.xp || 0), 0),
     bestStreak: rows.reduce((a, r) => Math.max(a, r.streak || 0), 0),
     completed: rows.reduce((a, r) => a + (Array.isArray(r.lesson_done) ? r.lesson_done.length : 0), 0)
   }), [rows]);
-  const level = levelInfo(stats.totalXp);
+  const level = levelInfo(wallet.totalXp);
 
   async function save() {
     setBusy(true);
@@ -117,9 +117,14 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
       <h2 className="section-label">Estadísticas</h2>
       <section className="stats-grid">
         <div><img src={streakIcon} alt="" /><b>{stats.bestStreak}</b><span>Mejor racha</span></div>
-        <div><img src={xpIcon} alt="" /><b>{stats.totalXp.toLocaleString()}</b><span>XP total</span></div>
+        <div><Icon name="bolt" size={28} /><b>{wallet.totalXp.toLocaleString('es')}</b><span>XP total</span></div>
         <div><Icon name="trophy" size={28} /><b>Nivel {level.level}</b><span>Entre todas tus materias</span></div>
         <div><Icon name="check" size={28} /><b>{stats.completed}</b><span>Lecciones</span></div>
+      </section>
+
+      <h2 className="section-label">Insignias</h2>
+      <section className="badge-row">
+        {BADGES.map((b) => <div key={b.id}><Badge id={b.id} size={72} off={!wallet.levels.includes(b.level)} /><span>{b.name}<small>Nivel {b.level}</small></span></div>)}
       </section>
 
       <h2 className="section-label">Tus materias</h2>

@@ -32,7 +32,7 @@ También sirve para estudiar por cuenta propia: cada persona puede crear sus mat
 
 Las palabras nuevas salen subrayadas en azul: al tocarlas o pasar el mouse se ve su significado. Los retos vuelven a aparecer a los 1, 3, 7, 16 y 35 días para que no se olviden.
 
-La experiencia sirve para comprar avatares, marcos, banners animados y ropa en la tienda. Hay siete juegos, entre ellos ajedrez contra Punch y un taller de código.
+La experiencia sube de nivel y da insignias, marcos y banners exclusivos. Las gemas se ganan estudiando y se gastan en la tienda: 21 atuendos, marcos, banners animados y avatares. Hay siete juegos, entre ellos ajedrez contra Punch y un taller de código.
 
 ## Decisiones que vale la pena mirar
 
@@ -90,7 +90,7 @@ Para usar tu propia base de datos:
 
 ## Estado
 
-Versión 21. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
+Versión 22. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
 
 ## Autoría
 

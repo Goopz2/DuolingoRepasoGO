@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import Mascot from '../../components/Mascot';
+import Gem from '../../components/Gem';
 import Rich, { Code, Words } from '../../components/Rich';
 import Board from '../../components/challenges/Board';
 import MatchQuestion from '../../components/challenges/MatchQuestion';
@@ -196,6 +197,7 @@ export default function Game({ id, course, sound, onFinish, onClose }) {
       <h1 className="result-title">{end.title || (end.record ? '¡Nuevo récord!' : '¡Bien jugado!')}</h1>
       <div className="stat-boxes">
         <div className="stat-box"><span>XP</span><div><Icon name="bolt" size={22} />{end.xp}</div></div>
+        {end.gems > 0 && <div className="stat-box gems"><span>Gemas</span><div><Gem size={26} />{end.gems}</div></div>}
         <div className="stat-box green"><span>{info.unit}</span><div><Icon name="check" size={22} />{end.score}</div></div>
         <div className="stat-box blue"><span>Récord</span><div><Icon name="trophy" size={22} />{end.best}</div></div>
       </div>

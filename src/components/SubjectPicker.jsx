@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon';
 import Brand from './Brand';
+import Gem from './Gem';
 import { MyAvatar } from './Avatar';
 import { playSound } from '../utils/audio';
 import { ensureScopedProgress } from '../lib/progressSync';
@@ -78,7 +79,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
         <div className="site-head-inner">
           <Brand />
           <div className="head-actions">
-            <span className="stat-chip is-xp" title="XP para gastar en la tienda"><Icon name="bolt" size={22} />{wallet.balance.toLocaleString('es')}</span>
+            <span className="stat-chip is-xp" title="Gemas para gastar en la tienda"><Gem size={26} />{wallet.gems.toLocaleString('es')}</span>
             <button className="btn btn-outline btn-sm" onClick={onTeach}>Soy profesor</button>
             <MyAvatar size={44} label="Tu perfil" />
           </div>

@@ -1,7 +1,7 @@
 // Dibujo de la mascota. paint(): esqueleto → atributos SVG por cuadro. markup(): plantilla SVG inicial.
 import { PUNCH, TOY, PROP, clamp, mix, mix2, turn, toWorld } from './rig.js';
 import { C, n1, pt, el, path, pen, line, star } from './svg.js';
-import { hatArt, faceArt, neckArt, chestArt, coversTuft } from './wear.js';
+import { hatArt, headArt, faceArt, neckArt, chestArt, coversTuft } from './wear.js';
 import { ART, gripHand, toyGrip } from './props.js';
 
 const DEG = 180 / Math.PI;
@@ -395,48 +395,54 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
     const art = neckArt[w[0]](w[1], w[2]);
     return G(`${id}.neck`, `${art.tail ? G(`${id}.tail`, art.tail) : ''}${art.body}${art.knot}`);
   };
-  const hat = (id) => (worn[id].hat ? hatArt(id, worn[id].hat) : '');
-  const tuft = (id, art) => (coversTuft(worn[id].hat) ? '' : art);
+  const hat = (id) => headArt(id, worn[id].head, 'hat') + (worn[id].hat ? hatArt(id, worn[id].hat) : '');
+  const tuft = (id, art) => (worn[id].head || coversTuft(worn[id].hat) ? '' : art);
+  // Trajes de cuerpo entero: cada parte toma el color del traje, o el del personaje si no lo cubre
+  const tint = (id, part, plain) => worn[id].suit?.[part] || plain;
+  const ears = (id, art) => (worn[id].suit?.noEars ? '' : art);
+  const torsoFill = (id, plain) => tint(id, 'leg', plain);
   const arm = (s) => {
     const d = s === 'L' ? 1 : -1;
-    return G(`p.gFore${s}`, `${N('path', `p.fore${s}`, `fill="${C.limb}"`)}${G(`p.item${s}`, G(`p.dumb${s}`, ART.dumbbell) + (s === 'R' ? held : ''))}${G(`p.hand${s}`, `${s === 'R' ? G('p.pencil', pencil) : ''}${N('path', `p.fb${s}`, pen(C.skinDark, 16))}${el(0, 5, 20, 18, C.skinDark)}${N('path', `p.ft${s}`, pen(C.skin, 11.5))}${el(0, 5, 17.5, 15.5, C.skin)}${line(`M${-7 * d} 3Q0 9 ${7 * d} 5`, C.skinDark, 3.2, 'opacity=".7"')}`)}`);
+    return G(`p.gFore${s}`, `${N('path', `p.fore${s}`, `fill="${tint('p', 'arm', C.limb)}"`)}${G(`p.item${s}`, G(`p.dumb${s}`, ART.dumbbell) + (s === 'R' ? held : ''))}${G(`p.hand${s}`, `${s === 'R' ? G('p.pencil', pencil) : ''}${N('path', `p.fb${s}`, pen(tint('p', 'hand', C.skinDark), 16))}${el(0, 5, 20, 18, tint('p', 'hand', C.skinDark))}${N('path', `p.ft${s}`, pen(tint('p', 'hand', C.skin), 11.5))}${el(0, 5, 17.5, 15.5, tint('p', 'hand', C.skin))}${line(`M${-7 * d} 3Q0 9 ${7 * d} 5`, worn.p.suit?.hand ? '#fff' : C.skinDark, 3.2, `opacity="${worn.p.suit?.hand ? '.35' : '.7'}"`)}`)}`);
   };
   const leg = (s) => {
     const d = s === 'L' ? -1 : 1;
+    const boot = worn.p.suit?.foot;
+    if (boot) return `${N('path', `p.leg${s}`, `fill="${tint('p', 'leg', C.limb)}"`)}${G(`p.foot${s}`, `${el(0, -14, 25, 15, boot)}${el(d * 9, 0, 39, 18, boot)}${line(`M${d * 9 - 34} 11Q${d * 9} 21 ${d * 9 + 34} 11`, '#000', 6, 'opacity=".22"')}${line(`M${d * 22 - 12} -9Q${d * 22} -13 ${d * 22 + 10} -7`, '#fff', 5, 'opacity=".35"')}`)}`;
     const toes = (rx, ry, y, c) => [-1, 0, 1].map((i) => el(d * 16 + i * 17, y, rx, ry, c)).join('');
-    return `${N('path', `p.leg${s}`, `fill="${C.limb}"`)}${G(`p.foot${s}`, `${toes(12, 10, 8, C.skinDark)}${el(d * 9, 0, 37, 17, C.skinDark)}${toes(9.5, 7.5, 6.5, C.skin)}${el(d * 9, -1, 34, 14, C.skin)}`)}`;
+    return `${N('path', `p.leg${s}`, `fill="${tint('p', 'leg', C.limb)}"`)}${G(`p.foot${s}`, `${toes(12, 10, 8, C.skinDark)}${el(d * 9, 0, 37, 17, C.skinDark)}${toes(9.5, 7.5, 6.5, C.skin)}${el(d * 9, -1, 34, 14, C.skin)}`)}`;
   };
-  const toyArm = (s) => `<g data-k="t.gArm${s}">${N('path', `t.arm${s}`, `fill="${C.plushLimb}"`)}${sleeve('t', s)}${s === 'R' ? toyHeld : ''}${G(`t.hand${s}`, `${s === 'R' ? G('t.banana', banana) : ''}${el(0, 4, 13.5, 12.5, C.cream)}${line('M-4 10v4M3 10v4', C.plushDark, 2.4, 'opacity=".45"')}`)}</g>`;
+  const toyArm = (s) => `<g data-k="t.gArm${s}">${N('path', `t.arm${s}`, `fill="${tint('t', 'arm', C.plushLimb)}"`)}${sleeve('t', s)}${s === 'R' ? toyHeld : ''}${G(`t.hand${s}`, `${s === 'R' ? G('t.banana', banana) : ''}${el(0, 4, 13.5, 12.5, tint('t', 'hand', C.cream))}${line('M-4 10v4M3 10v4', C.plushDark, 2.4, 'opacity=".45"')}`)}</g>`;
   const toyHeld = `${N('path', 't.string', pen('#9AA7B4', 2.4))}${G('t.balloon', `<g transform="scale(.9)">${ART.balloon}</g>`)}${G('t.item', G('t.can', [0, 1, 2].map((i) => N('path', `t.drop${i}`, `d="M0 -8C5 -1 6 2 6 5A6 6 0 0 1 -6 5C-6 2 -5 -1 0 -8Z" fill="${C.tear}"`)).join('') + ART.can))}`;
   const toyLeg = (s) => {
     const d = s === 'L' ? -1 : 1;
-    return `${N('path', `t.leg${s}`, `fill="${C.plushLimb}"`)}${G(`t.foot${s}`, el(d * 4, 0, 19, 12, C.cream) + line(`M${d * 4 - 5} 4v4M${d * 4 + 3} 4v4`, C.plushDark, 2.4, 'opacity=".45"'))}`;
+    return `${N('path', `t.leg${s}`, `fill="${tint('t', 'leg', C.plushLimb)}"`)}${G(`t.foot${s}`, el(d * 4, 0, 19, 12, tint('t', 'foot', C.cream)) + line(`M${d * 4 - 5} 4v4M${d * 4 + 3} 4v4`, C.plushDark, 2.4, 'opacity=".45"'))}`;
   };
   const banana = `<g transform="translate(0 6) rotate(96)">
     ${G('t.flesh0', path('M-11 0C-14 -24 -10 -44 0 -54C10 -44 14 -24 11 0Z', '#FFEFB5'))}${G('t.flesh1', path('M-11 0L-12 -22Q-7 -15 -2 -23Q3 -15 7 -24L12 -20L11 0Z', '#FFEFB5'))}${G('t.flesh2', path('M-11 0L-11 -6Q-6 0 -1 -7Q4 0 11 -5V0Z', '#FFEFB5'))}
     ${path('M-11 -8C-22 -8 -32 2 -32 12C-24 10 -16 10 -10 14L-7 30C-5 38 5 38 7 30L10 14C16 10 24 10 32 12C32 2 22 -8 11 -8C6 -2 -6 -2 -11 -8Z', C.gold)}${path('M-5 32C-4 40 4 40 5 32Z', C.ink)}</g>`;
 
   const parts = {
-    'p.gArmL': () => G('p.gArmL', N('path', 'p.armL', `fill="${C.limb}"`) + sleeve('p', 'L')),
-    'p.gArmR': () => G('p.gArmR', N('path', 'p.armR', `fill="${C.limb}"`) + sleeve('p', 'R')),
+    'p.gArmL': () => G('p.gArmL', N('path', 'p.armL', `fill="${tint('p', 'arm', C.limb)}"`) + sleeve('p', 'L')),
+    'p.gArmR': () => G('p.gArmR', N('path', 'p.armR', `fill="${tint('p', 'arm', C.limb)}"`) + sleeve('p', 'R')),
     'p.gCape': () => G('p.gCape', worn.p.cape ? N('path', 'p.cape', `fill="${worn.p.cape[0]}"`) : ''),
     'p.gForeL': () => arm('L'),
     'p.gForeR': () => arm('R'),
     'p.gLegs': () => G('p.gLegs', leg('L') + leg('R')),
-    'p.gTorso': () => G('p.gTorso', N('path', 'p.torso', `fill="url(#${uid}fur)"`) + N('path', 'p.belly', `fill="${C.furLight}"`) + shirt('p') + neck('p')),
-    'p.gHead': () => G('p.gHead', G('p.head', `<g transform="translate(-200 -240)">
+    'p.gTorso': () => G('p.gTorso', N('path', 'p.torso', `fill="${torsoFill('p', `url(#${uid}fur)`)}"`) + N('path', 'p.belly', `fill="${torsoFill('p', C.furLight)}"`) + shirt('p') + neck('p')),
+    'p.gHead': () => G('p.gHead', G('p.head', `<g transform="translate(-200 -240)">${headArt('p', worn.p.head, 'back')}${ears('p', `
       ${G('p.earL', el(72, 152, 32, 36, C.furDark) + el(75, 152, 23, 27, C.skin) + el(80, 156, 14, 18, C.skinDark, 'opacity=".5"'))}
-      ${G('p.earR', el(328, 152, 32, 36, C.furDark) + el(325, 152, 23, 27, C.skin) + el(320, 156, 14, 18, C.skinDark, 'opacity=".5"'))}
+      ${G('p.earR', el(328, 152, 32, 36, C.furDark) + el(325, 152, 23, 27, C.skin) + el(320, 156, 14, 18, C.skinDark, 'opacity=".5"'))}`)}
       ${tuft('p', G('p.tuft', path('M172 66C176 46 166 34 150 29C168 22 186 28 194 40C196 24 208 14 226 12C216 24 218 34 222 42C232 34 242 34 250 38C238 44 232 54 230 66Z', C.fur)))}
-      ${path('M200 46C286 46 326 98 326 158C326 224 278 254 200 254C122 254 74 224 74 158C74 98 114 46 200 46Z', C.fur)}
-      ${path('M74 158C74 224 122 254 200 254C278 254 326 224 326 158C318 208 272 236 200 236C128 236 82 208 74 158Z', C.furDark, 'opacity=".45"')}
+      ${path('M200 46C286 46 326 98 326 158C326 224 278 254 200 254C122 254 74 224 74 158C74 98 114 46 200 46Z', tint('p', 'head', C.fur))}
+      ${path('M74 158C74 224 122 254 200 254C278 254 326 224 326 158C318 208 272 236 200 236C128 236 82 208 74 158Z', tint('p', 'headDark', C.furDark), 'opacity=".45"')}
       ${G('p.mask', `${path('M150 88C178 88 190 106 200 106C210 106 222 88 250 88C286 88 308 114 308 148C308 176 294 196 270 204C262 232 234 246 200 246C166 246 138 232 130 204C106 196 92 176 92 148C92 114 114 88 150 88Z', C.skin)}${el(112, 198, 16, 10, C.pink, 'opacity=".6"')}${el(288, 198, 16, 10, C.pink, 'opacity=".6"')}`)}
       ${eyes('p', C.white)}
-      ${G('p.browL', line('M-22 4Q0 -9 22 2', C.furDark, 11))}${G('p.browR', line('M22 4Q0 -9 -22 2', C.furDark, 11))}${hat('p')}
+      ${G('p.browL', line('M-22 4Q0 -9 22 2', tint('p', 'brow', C.furDark), 11))}${G('p.browR', line('M22 4Q0 -9 -22 2', tint('p', 'brow', C.furDark), 11))}${hat('p')}
       ${G('p.nose', el(200, 212, 60, 33, C.muzzle))}${G('p.nostrils', line('M190 194Q193 190 196 194M204 194Q207 190 210 194', C.ink, 6))}
       ${mouthArt('p')}
       ${G('p.tear', path('M286 178C296 192 298 198 298 204A11 11 0 0 1 276 204C276 198 279 190 286 178Z', C.tear))}
-      ${worn.p.face ? G('p.face', faceArt[worn.p.face]) : ''}${G('p.shades', path('M84 116H316V130H84Z', C.ink) + path('M94 118H192Q196 180 146 184Q96 182 94 118ZM208 118H306Q304 182 254 184Q204 180 208 118Z', C.ink, `stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"`) + path('M112 130H136L118 164Q109 148 112 130ZM226 130H250L232 164Q223 148 226 130Z', C.white, 'opacity=".32"'))}
+      ${headArt('p', worn.p.head, 'front')}${worn.p.face ? G('p.face', faceArt[worn.p.face]) : ''}${G('p.shades', path('M84 116H316V130H84Z', C.ink) + path('M94 118H192Q196 180 146 184Q96 182 94 118ZM208 118H306Q304 182 254 184Q204 180 208 118Z', C.ink, `stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"`) + path('M112 130H136L118 164Q109 148 112 130ZM226 130H250L232 164Q223 148 226 130Z', C.white, 'opacity=".32"'))}
     </g>`)),
     's.book': () => G('s.book', `${path('M0 42C-30 20 -74 20 -106 32V-50C-74 -62 -30 -62 0 -40C30 -62 74 -62 106 -50V32C74 20 30 20 0 42Z', C.greenDark)}
       ${path('M0 30C-28 10 -70 10 -98 20V-62C-70 -72 -28 -72 0 -52C28 -72 70 -72 98 -62V20C70 10 28 10 0 30Z', C.white)}${line('M0 -50V28', C.line, 4)}
@@ -453,16 +459,16 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
     't.gArmL': () => toyArm('L'),
     't.gArmR': () => toyArm('R'),
     't.gLegs': () => `<g data-k="t.gLegs">${toyLeg('L')}${toyLeg('R')}</g>`,
-    't.gTorso': () => `<g data-k="t.gTorso">${N('path', 't.torso', `fill="${C.plush}"`)}${N('path', 't.belly', `fill="${C.cream}"`)}${shirt('t')}${neck('t')}</g>`,
+    't.gTorso': () => `<g data-k="t.gTorso">${N('path', 't.torso', `fill="${torsoFill('t', C.plush)}"`)}${N('path', 't.belly', `fill="${torsoFill('t', C.cream)}"`)}${shirt('t')}${neck('t')}</g>`,
     't.heart': () => G('t.heart', path('M0 -20C-12 -46 -46 -38 -42 -8C-39 16 -14 26 0 42C14 26 39 16 42 -8C46 -38 12 -46 0 -20Z', C.red) + line('M-28 -14Q-27 -24 -19 -26', C.white, 6, 'opacity=".75"')),
-    't.gHead': () => `<g data-k="t.gHead">${G('t.head', `<g transform="translate(0 -36)">
-      ${G('t.ears', [-1, 1].map((d) => el(d * 49, -2, 13, 14, C.plushDark) + el(d * 48, -2, 7, 8, C.cream)).join(''))}
+    't.gHead': () => `<g data-k="t.gHead">${G('t.head', `<g transform="translate(0 -36)">${headArt('t', worn.t.head, 'back')}
+      ${ears('t', G('t.ears', [-1, 1].map((d) => el(d * 49, -2, 13, 14, C.plushDark) + el(d * 48, -2, 7, 8, C.cream)).join('')))}
       ${tuft('t', G('t.tuft', path('M-14 -38C-12 -56 -6 -64 4 -66C2 -60 4 -56 8 -54C12 -60 18 -60 22 -58C16 -52 14 -46 14 -38Z', C.plushDark)))}
-      ${el(0, 0, 50, 45, C.plush)}${path('M-50 2C-48 34 -24 45 0 45C24 45 48 34 50 2C44 26 24 35 0 35C-24 35 -44 26 -50 2Z', C.plushDark, 'opacity=".5"')}
+      ${el(0, 0, 50, 45, tint('t', 'head', C.plush))}${path('M-50 2C-48 34 -24 45 0 45C24 45 48 34 50 2C44 26 24 35 0 35C-24 35 -44 26 -50 2Z', tint('t', 'headDark', C.plushDark), 'opacity=".5"')}
       ${G('t.mask', el(-36, 14, 7, 5, C.pink, 'opacity=".8"') + el(36, 14, 7, 5, C.pink, 'opacity=".8"'))}
       ${G('t.sockets', el(-18, -9, 18, 18, C.cream) + el(18, -9, 18, 18, C.cream))}${G('t.nose', el(0, 18, 31, 21, C.cream))}
       ${eyes('t', C.cream)}${G('t.nostrils', line('M-5 9v1M5 9v1', C.ink, 5))}${mouthArt('t')}
-      ${hat('t')}${G('t.cap', `${path('M-44 -20C-40 -58 0 -72 30 -52C40 -44 44 -32 43 -20Z', C.blue)}${G('t.capTip', path('M4 -64C34 -70 70 -58 84 -26C62 -42 46 -40 34 -34Z', C.blue) + path('M30 -52C54 -56 74 -44 84 -26C66 -38 50 -40 38 -36Z', C.blueDark) + el(85, -22, 11, 11, C.sky))}${line('M-43 -20Q0 -36 43 -20', C.sky, 14)}`)}
+      ${hat('t')}${headArt('t', worn.t.head, 'front')}${G('t.cap', `${path('M-44 -20C-40 -58 0 -72 30 -52C40 -44 44 -32 43 -20Z', C.blue)}${G('t.capTip', path('M4 -64C34 -70 70 -58 84 -26C62 -42 46 -40 34 -34Z', C.blue) + path('M30 -52C54 -56 74 -44 84 -26C66 -38 50 -40 38 -36Z', C.blueDark) + el(85, -22, 11, 11, C.sky))}${line('M-43 -20Q0 -36 43 -20', C.sky, 14)}`)}
     </g>`)}</g>`
   };
   const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;

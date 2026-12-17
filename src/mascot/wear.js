@@ -1,8 +1,10 @@
 // Vestuario de Punch y su peluche. Cada conjunto viste a los dos a juego.
 // hat, face y neck son dibujos que van pegados a la cabeza o al cuello; shirt y cape siguen la curva del cuerpo.
 import { C, el, path, line, star } from './svg.js';
+import { CHEST_ART, COSTUMES, HEAD_ART } from './costumes.js';
 
 export const OUTFITS = {
+  ...COSTUMES,
   scholar: { p: { face: 'round', shirt: ['tee', '#1CB0F6', '#1899D6'] }, t: { neck: ['bow', '#1CB0F6', '#1577AA'] } },
   winter: { p: { hat: ['beanie', '#CE82FF', '#A560E8'], neck: ['scarf', '#CE82FF', '#A560E8'] }, t: { hat: ['beanie', '#1CB0F6', '#1899D6'], neck: ['scarf', '#1CB0F6', '#1899D6'] } },
   santa: { p: { hat: ['santa', '#FF4B4B', '#D93636'], neck: ['scarf', '#58CC02', '#46A302'] }, t: { hat: ['santa', '#58CC02', '#46A302'], neck: ['bow', '#FF4B4B', '#B92B2B'] } },
@@ -14,18 +16,26 @@ export const OUTFITS = {
   street: { p: { hat: ['cap', '#58CC02', '#46A302'], shirt: ['tee', '#4B5563', '#374151'] }, t: { hat: ['cap', '#FF4B4B', '#D93636'] } },
   grad: { p: { hat: ['grad', '#2B3A67', '#FFC800'], shirt: ['gown', '#2B3A67', '#FFC800'] }, t: { hat: ['grad', '#2B3A67', '#FFC800'] } },
   // Exclusivos de la tienda
-  king: { p: { hat: ['crown', '#FFC800', '#E5A400'], cape: ['#CE2B37', '#A01F2A'] }, t: { hat: ['crown', '#FFC800', '#E5A400'], neck: ['bow', '#CE2B37', '#A01F2A'] } },
-  wizard: { p: { hat: ['wizard', '#5B3FD6', '#FFC800'], cape: ['#5B3FD6', '#3F2AA3'] }, t: { hat: ['wizard', '#1CB0F6', '#FFC800'] } },
-  pirate: { p: { hat: ['pirate', '#2E3440', '#FFC800'], shirt: ['stripes', '#FFFFFF', '#E0353F'] }, t: { hat: ['pirate', '#A01F2A', '#FFC800'] } },
-  viking: { p: { hat: ['viking', '#B8C0CC', '#8A5A34'], neck: ['scarf', '#8A5A34', '#6B4526'] }, t: { hat: ['viking', '#B8C0CC', '#8A5A34'] } }
+  king: { p: { shirt: ['royal', '#6D3BC4', '#6D3BC4'], suit: { arm: '#6D3BC4', leg: '#F4F1FA', foot: '#5A2E12' }, hat: ['crown', '#FFC800', '#E5A400'], cape: ['#CE2B37', '#A01F2A'] }, t: { shirt: ['royal', '#6D3BC4', '#6D3BC4'], suit: { arm: '#6D3BC4', leg: '#F4F1FA', foot: '#5A2E12' }, hat: ['crown', '#FFC800', '#E5A400'] } },
+  wizard: { p: { shirt: ['robe', '#5B3FD6', '#5B3FD6'], suit: { arm: '#5B3FD6', leg: '#3F2AA3', foot: '#2B1C78' }, hat: ['wizard', '#5B3FD6', '#FFC800'], cape: ['#5B3FD6', '#3F2AA3'] }, t: { shirt: ['robe', '#1C86D6', '#1C86D6'], suit: { arm: '#1C86D6', leg: '#14599A', foot: '#0E3F70' }, hat: ['wizard', '#1CB0F6', '#FFC800'] } },
+  pirate: { p: { shirt: ['corsair', '#FFFFFF', '#FFFFFF'], suit: { arm: '#A01F2A', leg: '#2E3440', foot: '#1E222B' }, hat: ['pirate', '#2E3440', '#FFC800'] }, t: { shirt: ['corsair', '#FFFFFF', '#FFFFFF'], suit: { arm: '#A01F2A', leg: '#2E3440', foot: '#1E222B' }, hat: ['pirate', '#A01F2A', '#FFC800'] } },
+  viking: { p: { shirt: ['fur', '#8A5A34', '#8A5A34'], suit: { leg: '#6B4526', foot: '#3F2817' }, hat: ['viking', '#B8C0CC', '#8A5A34'] }, t: { shirt: ['fur', '#8A5A34', '#8A5A34'], suit: { leg: '#6B4526', foot: '#3F2817' }, hat: ['viking', '#B8C0CC', '#8A5A34'] } }
 };
 
 // Une el conjunto con lo que exige la actuación (p. ej. audífonos para bailar).
 export function dress(outfit, needs) {
   const base = OUTFITS[outfit] || {};
   if (!needs) return base;
-  return { p: { ...base.p, ...needs.p }, t: { ...base.t, ...needs.t } };
+  // Un traje con cabeza propia no se combina con otro sombrero
+  const extra = (id) => (base[id]?.head && needs[id]?.hat ? { ...needs[id], hat: undefined } : needs[id]);
+  return { p: { ...base.p, ...extra('p') }, t: { ...base.t, ...extra('t') } };
 }
+
+// Parte de un traje que va en la cabeza: back, hat o front. El peluche usa el dibujo de Punch, reducido.
+export const headArt = (id, name, slot) => {
+  const art = HEAD_ART[name]?.[slot];
+  return !art ? '' : id === 'p' ? art : `<g transform="scale(.4 .43) translate(-200 -150)">${art}</g>`;
+};
 
 // Con estos puestos el mechón queda escondido.
 export const coversTuft = (hat) => !!hat && !['band', 'mask', 'party', 'phones'].includes(hat[0]);
@@ -79,6 +89,7 @@ export const neckArt = {
 
 // Adorno del pecho, centrado en la barriga
 export const chestArt = {
+  ...CHEST_ART,
   tee: () => '',
   number: (a, b) => `<text x="0" y="24" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="62" fill="#fff" stroke="${b}" stroke-width="3">1</text>`,
   star: () => star(0, 2, 30, C.gold),

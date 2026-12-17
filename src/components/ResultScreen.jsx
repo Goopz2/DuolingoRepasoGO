@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon';
 import Mascot from './Mascot';
+import Gem from './Gem';
 import { deal } from '../mascot/cast';
 import { levelInfo } from '../lib/level';
 
@@ -27,7 +28,8 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
       <h1 className={`result-title ${tone}`}>{title}</h1>
       <p className="result-sub">{passed ? 'Sigue así: cada repaso fortalece tu memoria.' : hasMistakes ? 'Los retos que fallaste quedaron guardados para repasarlos.' : 'Repite la lección: la segunda vez se te quedará mejor.'}</p>
       <div className="stat-boxes">
-        <div className="stat-box"><span>XP total</span><div><Icon name="bolt" size={22} />{result.xp ?? 0}</div></div>
+        <div className="stat-box"><span>XP</span><div><Icon name="bolt" size={22} />{result.xp ?? 0}</div></div>
+        {result.gems > 0 && <div className="stat-box gems"><span>Gemas</span><div><Gem size={26} />{result.gems}</div></div>}
         <div className="stat-box green"><span>Precisión</span><div><Icon name="target" size={22} />{pct}%</div></div>
         <div className="stat-box blue">
           <span>{hasCombo ? 'Racha máx.' : 'Correctas'}</span>

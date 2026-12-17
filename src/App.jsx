@@ -19,7 +19,6 @@ import LessonIntro from './components/LessonIntro';
 import Guidebook from './components/Guidebook';
 import QuizEngine from './components/QuizEngine';
 import LevelUp from './components/LevelUp';
-import { levelInfo } from './lib/level';
 import ResultScreen from './components/ResultScreen';
 import Flashcards from './components/Flashcards';
 import WordBook from './components/WordBook';
@@ -28,6 +27,7 @@ import { WalletProvider, useWallet } from './contexts/WalletContext';
 import { dueIds } from './lib/srs';
 import { missedDays } from './lib/streak';
 import { bestKey } from './features/games/list';
+import { GEMS, REWARDS } from './features/shop/catalog';
 import Icon from './components/Icon';
 import PdfImport from './features/pdf-import/PdfImport';
 import Mascot from './components/Mascot';
@@ -227,11 +227,11 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   // Nivel con el que empezó la sesión: si sube al terminar, se celebra.
   const startLevel = useRef(null);
   const inSession = ['quiz', 'flash', 'game'].includes(layer?.type);
-  if (inSession && startLevel.current == null) startLevel.current = levelInfo(state.xp).level;
+  if (inSession && startLevel.current == null) startLevel.current = wallet.level;
 
   function closeResult() {
     const before = startLevel.current;
-    const { level } = levelInfo(state.xp);
+    const { level } = wallet;
     startLevel.current = null;
     setResult(null);
     setLayer(before != null && level > before ? { type: 'levelup', level } : null);
@@ -307,7 +307,11 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     }
     gain(xp, meta.mode === 'lesson' && ratio >= 0.7 ? { lessons: 1 } : undefined);
     playSound('complete', state.sound);
-    setResult({ ...r, total, correct, xp: sessionXp.current, meta });
+    const passed = ratio >= 0.7;
+    const gems = meta.mode === 'lesson' ? (passed ? (state.lessonDone.includes(meta.lessonId) ? GEMS.repeat : GEMS.lesson) + (correct === total ? GEMS.perfect : 0) : 0)
+      : meta.mode === 'exam' ? (passed ? GEMS.exam : 0) : meta.mode === 'review' ? GEMS.review : 0;
+    wallet.addGems(gems);
+    setResult({ ...r, total, correct, xp: sessionXp.current, gems, meta });
     setLayer({ type: 'result' });
   }
 
@@ -350,7 +354,8 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     wallet.saveBest(key, score);
     const base = Math.min(xp, wallet.gameXpLeft);
     const got = gain(base, { games: 1, gameXp: base });
-    return { xp: got, record: score > old, best: Math.max(old, score) };
+    wallet.addGems(wallet.gameGems);
+    return { xp: got, gems: wallet.gameGems, record: score > old, best: Math.max(old, score) };
   };
   const finishRef = useRef();
   finishRef.current = finishGame;
@@ -406,7 +411,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   const voice = data.hints === 'always' ? 'en-US' : undefined;
   const words = useMemo(() => ({ glossary, rich: data.rich, seen: state.seen._w, learn: progress.learnWord, voice }), [glossary, data.rich, state.seen._w, voice]); // eslint-disable-line react-hooks/exhaustive-deps
   const navTab = ['errors', 'exam'].includes(tab) ? 'practice' : tab;
-  const badges = { practice: due.length, shop: wallet.questsReady };
+  const badges = { practice: due.length, shop: wallet.questsReady + wallet.levelsReady };
   const backToPractice = <button className="btn btn-ghost btn-sm back-link" onClick={() => changeTab('practice')}>Volver a Practicar</button>;
 
   const mistakesByTopic = Object.entries(state.mistakes.reduce((acc, id) => {
@@ -531,8 +536,8 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       {layer.type === 'intro' && <LessonIntro module={layer.module} lesson={layer.lesson} onStart={() => launch(layer.module, layer.lesson)} onClose={closeLayer} />}
       {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
       {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={quit} />}
-      {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={state.xp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
-      {layer.type === 'levelup' && <LevelUp level={layer.level} courseName={course.shortName} lessonsDone={state.lessonDone.length} sound={state.sound} onClose={closeLayer} />}
+      {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={wallet.totalXp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
+      {layer.type === 'levelup' && <LevelUp level={layer.level} onClaim={() => wallet.claimLevels(REWARDS.filter((x) => x.level <= layer.level))} sound={state.sound} onClose={closeLayer} />}
       {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={(n) => gain(n)} onClose={closeResult} />}
       {layer.type === 'words' && <WordBook glossary={glossary} seen={state.seen._w} voice={voice} onClose={closeLayer} onFlash={() => setLayer({ type: 'flash' })} />}
       {layer.type === 'game' && <Suspense fallback={<p className="teacher-wait">Preparando el juego…</p>}><Game id={layer.id} course={course} sound={state.sound} onFinish={onGameEnd} onClose={quit} /></Suspense>}

@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon';
+import Gem from '../../components/Gem';
 import { QUESTS } from './catalog';
 import { useWallet } from '../../contexts/WalletContext';
 import { playSound } from '../../utils/audio';
@@ -16,7 +17,7 @@ export default function Quests({ sound }) {
         <div>
           <b>{q.text}</b>
           {n >= q.goal
-            ? <button type="button" className="btn btn-gold btn-sm" disabled={claimed} onClick={() => { playSound('complete', sound); wallet.claim(q); }}>{claimed ? 'Cobrada' : `Cobrar ${q.prize} XP`}</button>
+            ? <button type="button" className="btn btn-gold btn-sm" disabled={claimed} onClick={() => { playSound('complete', sound); wallet.claim(q); }}>{claimed ? 'Cobrada' : <>Cobrar {q.prize} <Gem size={20} /></>}</button>
             : <div className="quest-meta">
               <div className={`progress ${n ? '' : 'is-empty'}`}><i style={{ width: `${(n / q.goal) * 100}%` }} /></div>
               <span>{n} / {q.goal}</span>

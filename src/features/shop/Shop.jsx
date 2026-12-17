@@ -1,21 +1,27 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
 import Avatar from '../../components/Avatar';
+import Gem from '../../components/Gem';
 import Mascot from '../../components/Mascot';
+import LevelPath from './LevelPath';
 import Quests from './Quests';
 import { Banner } from './art';
-import { AVATARS, BANNERS, FRAMES, MAX_FREEZE, OUTFITS, POWERUPS } from './catalog';
+import { AVATARS, BANNERS, FRAMES, MAX_FREEZE, OUTFITS, POWERUPS, WAYS } from './catalog';
 import { useAuth } from '../../contexts/AuthContext';
 import { useWallet } from '../../contexts/WalletContext';
 import { useBackClose } from '../../hooks/useBackClose';
 import { playSound } from '../../utils/audio';
 
 const minutesLeft = (until) => Math.max(1, Math.ceil((until - Date.now()) / 60000));
+const TABS = [['outfit', 'Atuendos'], ['frame', 'Marcos'], ['banner', 'Banners'], ['avatar', 'Avatares'], ['power', 'Ayudas']];
+const CLIPS = ['wave', 'celebrate', 'groove', 'clap'];
 
 export default function Shop({ sound }) {
   const { profile, updateProfile } = useAuth();
   const wallet = useWallet();
+  const [tab, setTab] = useState('outfit');
   const [item, setItem] = useState(null); // lo que se está por comprar
+  const [pose, setPose] = useState(1);
   const [note, setNote] = useState('');
   useBackClose(Boolean(item), () => setItem(null));
 
@@ -44,66 +50,75 @@ export default function Shop({ sound }) {
 
   const me = { avatarKey: profile?.avatar_key, avatarBg: profile?.avatar_bg };
   const view = (x, big) => (x.kind === 'avatar' ? <Avatar avatarKey={x.id} avatarBg={x.bg} size={big ? 150 : 92} />
-    : x.kind === 'frame' ? <Avatar {...me} frame={x.id} size={big ? 150 : 92} />
+    : x.kind === 'frame' ? <Avatar {...me} frame={x.id} size={big ? 170 : 104} />
     : x.kind === 'banner' ? <span className="banner-view"><Banner id={x.id} /></span>
-    : x.kind === 'outfit' ? <Mascot clip={big ? 'celebrate' : 'wave'} outfit={x.id} />
+    : x.kind === 'outfit' ? <Mascot clip={big ? CLIPS[pose % CLIPS.length] : 'wave'} outfit={x.id} />
     : <span className="hub-icon" style={{ '--tone': x.tone }}><Icon name={x.icon} size={big ? 44 : 34} /></span>);
 
   const card = (x) => {
     const own = wallet.has(x.id);
     const on = own && worn(x);
-    return <button type="button" key={x.id} className={`shop-item is-${x.kind} ${on ? 'is-on' : ''}`} onClick={() => tap(x)} aria-label={`${x.name}: ${on ? 'en uso, tocar para quitar' : own ? 'tuyo, tocar para usar' : `${x.price} XP`}`}>
+    const state = on ? 'en uso, tocar para quitar' : own ? 'tuyo, tocar para usar' : x.level ? `se gana en el nivel ${x.level}` : `${x.price} gemas`;
+    return <button type="button" key={x.id} className={`shop-item is-${x.kind} ${on ? 'is-on' : ''}`} onClick={() => tap(x)} aria-label={`${x.name}: ${state}`}>
       {view(x)}
       <b>{x.name}</b>
       {on ? <span className="price is-own"><Icon name="check" size={16} /> En uso</span>
         : own ? <span className="price is-own">Usar</span>
-          : <span className={`price ${wallet.balance < x.price ? 'is-far' : ''}`}><Icon name="bolt" size={16} />{x.price}</span>}
+          : x.level ? <span className="price is-level"><Icon name="lock" size={15} /> Nivel {x.level}</span>
+            : <span className={`price ${wallet.gems < x.price ? 'is-far' : ''}`}><Gem size={18} />{x.price}</span>}
     </button>;
   };
 
   return <section className="hub shop">
-    <header className={`hub-hero shop-hero ${wallet.equip.banner ? 'has-banner' : ''}`} style={{ '--tone': 'var(--purple)' }}>
+    <header className={`hub-hero shop-hero ${wallet.equip.banner ? 'has-banner' : ''}`} style={{ '--tone': 'var(--color-spark-blue)' }}>
       <Banner id={wallet.equip.banner} />
       <div>
         <span className="eyebrow">Tienda</span>
-        <h1 className="balance"><Icon name="bolt" size={34} />{wallet.balance.toLocaleString('es')} <small>XP</small></h1>
-        <p>Tu experiencia es tu dinero. Comprar no te baja de nivel.</p>
+        <h1 className="balance"><Gem size={44} />{wallet.gems.toLocaleString('es')} <small>gemas</small></h1>
+        <p>Las gemas se gastan aquí. Tu XP nunca se gasta: sirve para subir de nivel.</p>
       </div>
       <Avatar {...me} frame={wallet.equip.frame} size={108} />
     </header>
     {note && <p className="alert error" role="alert">{note}</p>}
 
+    <LevelPath sound={sound} />
+
+    <details className="card ways">
+      <summary><Gem size={28} /> ¿Cómo consigo gemas? <Icon name="chevronRight" size={20} /></summary>
+      <ul>{WAYS.map(([icon, text, n]) => <li key={text}><Icon name={icon} size={24} /><span>{text}</span><b>+{n} <Gem size={18} /></b></li>)}</ul>
+      <p>También ganas gemas con las misiones del día y al subir de nivel.</p>
+    </details>
     <div className="only-narrow"><Quests sound={sound} /></div>
 
-    <h2 className="subheading">Ayudas</h2>
-    <div className="hub-list">
+    <div className="shop-tabs" role="group" aria-label="Secciones de la tienda">{TABS.map(([id, name]) => <button type="button" key={id} aria-pressed={tab === id} className={tab === id ? 'is-active' : ''} onClick={() => { playSound('tap', sound); setTab(id); }}>{name}</button>)}</div>
+
+    {tab === 'outfit' && OUTFITS.map(([name, list]) => <div className="hub-list" key={name}><h2 className="subheading">{name}</h2><div className="shop-grid is-outfits">{list.map(card)}</div></div>)}
+    {tab === 'frame' && <div className="shop-grid">{FRAMES.map(card)}</div>}
+    {tab === 'banner' && <div className="shop-grid is-wide">{BANNERS.map(card)}</div>}
+    {tab === 'avatar' && <div className="shop-grid">{AVATARS.map(card)}</div>}
+    {tab === 'power' && <div className="hub-list">
       {POWERUPS.map((x) => {
         const full = x.kind === 'freeze' && wallet.freeze >= MAX_FREEZE;
         const status = x.kind === 'freeze' ? `Tienes ${wallet.freeze} de ${MAX_FREEZE}.` : wallet.boosted ? `Activa: quedan ${minutesLeft(wallet.boostUntil)} min.` : '';
         return <div className="power-row" key={x.id}>
           {view(x)}
           <div><b>{x.name}</b><p>{x.text} {status && <strong>{status}</strong>}</p></div>
-          <button type="button" className="btn btn-sm btn-outline" disabled={full} onClick={() => { playSound('tap', sound); setItem(x); }}>{full ? 'Completo' : <><Icon name="bolt" size={16} />{x.price}</>}</button>
+          <button type="button" className="btn btn-sm btn-outline" disabled={full} onClick={() => { playSound('tap', sound); setItem(x); }}>{full ? 'Completo' : <><Gem size={18} />{x.price}</>}</button>
         </div>;
       })}
-    </div>
+    </div>}
 
-    <h2 className="subheading">Banners animados</h2>
-    <div className="shop-grid is-wide">{BANNERS.map(card)}</div>
-    <h2 className="subheading">Avatares exclusivos</h2>
-    <div className="shop-grid">{AVATARS.map(card)}</div>
-    <h2 className="subheading">Marcos para tu avatar</h2>
-    <div className="shop-grid">{FRAMES.map(card)}</div>
-    <h2 className="subheading">Ropa de Punch</h2>
-    <div className="shop-grid">{OUTFITS.map(card)}</div>
-
-    {item && <div className="quit" role="dialog" aria-modal="true" aria-label={`Comprar ${item.name}`} onClick={() => setItem(null)} onKeyDown={(e) => { if (e.key === 'Escape') setItem(null); }}>
+    {item && <div className="quit" role="dialog" aria-modal="true" aria-label={item.name} onClick={() => setItem(null)} onKeyDown={(e) => { if (e.key === 'Escape') setItem(null); }}>
       <div className="quit-card buy-card" onClick={(e) => e.stopPropagation()}>
         <div className={`buy-view is-${item.kind}`}>{view(item, true)}</div>
+        {item.kind === 'outfit' && <button type="button" className="btn btn-outline btn-sm" onClick={() => setPose(pose + 1)}>Ver otra pose</button>}
         <h2>{item.name}</h2>
-        <p>{wallet.balance >= item.price ? <>Tienes {wallet.balance.toLocaleString('es')} XP. Te quedarán {(wallet.balance - item.price).toLocaleString('es')}.</> : <>Te faltan {(item.price - wallet.balance).toLocaleString('es')} XP. Una lección te da unos 40.</>}</p>
-        <button type="button" autoFocus className="btn btn-wide" disabled={wallet.balance < item.price} onClick={buy}>Comprar por {item.price} XP</button>
-        <button type="button" className="btn btn-ghost" onClick={() => setItem(null)}>Ahora no</button>
+        {item.level ? <><p>No se vende: te lo ganas al llegar al nivel {item.level}.</p><button type="button" autoFocus className="btn btn-wide" onClick={() => setItem(null)}>Entendido</button></>
+          : <>
+            <p>{wallet.gems >= item.price ? <>Tienes {wallet.gems.toLocaleString('es')} gemas. Te quedarán {(wallet.gems - item.price).toLocaleString('es')}.</> : <>Te faltan {(item.price - wallet.gems).toLocaleString('es')} gemas. Cada lección nueva te da 15, y 5 más si no fallas.</>}</p>
+            <button type="button" autoFocus className="btn btn-wide" disabled={wallet.gems < item.price} onClick={buy}>Comprar por {item.price} <Gem size={20} /></button>
+            <button type="button" className="btn btn-ghost" onClick={() => setItem(null)}>Ahora no</button>
+          </>}
       </div>
     </div>}
   </section>;

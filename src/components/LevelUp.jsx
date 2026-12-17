@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSound } from '../utils/audio';
 import Mascot from './Mascot';
+import { Prize, prizeName } from '../features/shop/LevelPath';
+import { rewardAt } from '../features/shop/catalog';
 
 // Escena de nivel nuevo: el peluche sale volando entre las nubes, Punch salta a buscarlo
 // y el abrazo dispara el estallido de luz. La actuación está en mascot/clips.js (levelup y triumph);
@@ -24,9 +26,10 @@ function Cloud({ className, style }) {
   </svg>;
 }
 
-export default function LevelUp({ level, courseName, lessonsDone = 0, sound, onClose }) {
+export default function LevelUp({ level, sound, onClaim, onClose }) {
   const [skipped, setSkipped] = useState(false);
   const buttonRef = useRef(null);
+  const reward = rewardAt(level);
 
   useEffect(() => {
     playSound('tap', sound);
@@ -35,7 +38,7 @@ export default function LevelUp({ level, courseName, lessonsDone = 0, sound, onC
     return () => { clearTimeout(burst); clearTimeout(end); };
   }, [sound]);
 
-  return <div className={`lvl ${skipped ? 'is-skipped' : ''}`} role="dialog" aria-modal="true" aria-label={`Subiste al nivel ${level} en ${courseName}`} onClick={() => setSkipped(true)}>
+  return <div className={`lvl ${skipped ? 'is-skipped' : ''}`} role="dialog" aria-modal="true" aria-label={`Subiste al nivel ${level}`} onClick={() => setSkipped(true)}>
     <div className="lvl-stars" aria-hidden="true" />
     <div className="lvl-stage" aria-hidden="true">
       <div className="lvl-rays" />
@@ -53,13 +56,13 @@ export default function LevelUp({ level, courseName, lessonsDone = 0, sound, onC
       <Cloud className="is-near" style={{ '--x': '46%', '--y': '-10%', '--w': '66%', '--d': '.08s' }} />
     </div>
     <div className="lvl-info">
-      <small>Nivel · {courseName}</small>
+      <small>Subiste de nivel</small>
       <div className="lvl-num"><b className="is-old">{level - 1}</b><b className="is-new">{level}</b></div>
       <div className="lvl-swap">
         <div className="lvl-bar" aria-hidden="true"><span>{level - 1}</span><div><i /></div><span>{level}</span></div>
-        <p>{lessonsDone > 0 ? `¡Ya completaste ${lessonsDone} ${lessonsDone === 1 ? 'lección' : 'lecciones'} de ${courseName}!` : `¡Sigue así con ${courseName}!`}</p>
+        <div className="lvl-prize"><Prize reward={reward} size={84} /><span>{prizeName(reward)}</span></div>
       </div>
-      <button ref={buttonRef} type="button" className="btn btn-white btn-wide" onClick={(e) => { e.stopPropagation(); onClose(); }}>Continuar</button>
+      <button ref={buttonRef} type="button" className="btn btn-white btn-wide" onClick={(e) => { e.stopPropagation(); onClaim(); onClose(); }}>Reclamar recompensa</button>
     </div>
   </div>;
 }
