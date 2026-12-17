@@ -1,4 +1,4 @@
-const CACHE='repaso-go-v21-0';
+const CACHE='repaso-go-v21-1';
 const CORE=['/','/manifest.webmanifest','/app-icon.svg','/sounds/tap.wav','/sounds/correct.mp3','/sounds/wrong.mp3','/sounds/complete.mp3'];
 
 self.addEventListener('install',(event)=>{
@@ -28,7 +28,9 @@ self.addEventListener('fetch',(event)=>{
 
   event.respondWith(
     caches.match(request).then((cached)=>cached || fetch(request).then((response)=>{
-      if(response.ok && response.status===200){ const copy=response.clone(); caches.open(CACHE).then((cache)=>cache.put(request,copy)).catch(()=>{}); }
+      // Durante un despliegue, un archivo que aún no existe responde con la página: eso no se guarda.
+      const page=(response.headers.get('content-type')||'').includes('text/html');
+      if(response.status===200 && !page){ const copy=response.clone(); caches.open(CACHE).then((cache)=>cache.put(request,copy)).catch(()=>{}); }
       return response;
     }))
   );
