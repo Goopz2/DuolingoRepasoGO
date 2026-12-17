@@ -15,7 +15,6 @@ import { playSound } from '../../utils/audio';
 const minutesLeft = (until) => Math.max(1, Math.ceil((until - Date.now()) / 60000));
 const TABS = [['banner', 'Banners'], ['frame', 'Marcos'], ['avatar', 'Avatares'], ['outfit', 'Atuendos'], ['power', 'Ayudas']];
 const CLIPS = ['celebrate', 'wave', 'groove', 'clap'];
-const ACTS = ['wave', 'celebrate', 'study', 'sad']; // en un legendario, cada una es una actuación exclusiva
 
 export default function Shop({ sound }) {
   const { profile, updateProfile } = useAuth();
@@ -53,16 +52,16 @@ export default function Shop({ sound }) {
   const view = (x, big) => (x.kind === 'avatar' ? <Avatar avatarKey={x.id} avatarBg={x.bg} size={big ? 150 : 92} />
     : x.kind === 'frame' ? <Avatar {...me} frame={x.id} size={big ? 170 : 104} />
     : x.kind === 'banner' ? <span className="banner-view"><Banner id={x.id} /></span>
-    : x.kind === 'outfit' ? <Mascot key={big ? pose : x.id} clip={big ? (x.legendary ? ACTS : CLIPS)[pose % 4] : x.legendary ? 'wave' : 'rest'} outfit={x.id} />
+    : x.kind === 'outfit' ? <Mascot key={big ? pose : x.id} clip={big ? CLIPS[pose % 4] : 'rest'} outfit={x.id} />
     : <span className="hub-icon" style={{ '--tone': x.tone }}><Icon name={x.icon} size={big ? 44 : 34} /></span>);
 
   const card = (x) => {
     const own = wallet.has(x.id);
     const on = own && worn(x);
     const state = on ? 'en uso, tocar para quitar' : own ? 'tuyo, tocar para usar' : x.level ? `se gana en el nivel ${x.level}` : `${x.price} gemas`;
-    return <button type="button" key={x.id} className={`shop-item is-${x.kind} ${x.legendary ? 'is-legendary' : ''} ${on ? 'is-on' : ''}`} onClick={() => tap(x)} aria-label={`${x.name}: ${state}`}>
+    return <button type="button" key={x.id} className={`shop-item is-${x.kind} ${on ? 'is-on' : ''}`} onClick={() => tap(x)} aria-label={`${x.name}: ${state}`}>
       {view(x)}
-      {x.legendary ? <span className="legend-copy"><em>Legendario</em><b>{x.name}</b><span>{x.text}</span></span> : <b>{x.name}</b>}
+      <b>{x.name}</b>
       {on ? <span className="price is-own"><Icon name="check" size={16} /> En uso</span>
         : own ? <span className="price is-own">Usar</span>
           : x.level ? <span className="price is-level"><Icon name="lock" size={15} /> Nivel {x.level}</span>
@@ -113,7 +112,7 @@ export default function Shop({ sound }) {
 
     {item && <div className="quit" role="dialog" aria-modal="true" aria-label={item.name} onClick={() => setItem(null)} onKeyDown={(e) => { if (e.key === 'Escape') setItem(null); }}>
       <div className="quit-card buy-card" onClick={(e) => e.stopPropagation()}>
-        <div className={`buy-view is-${item.kind} ${item.legendary ? 'is-legendary' : ''}`}>{view(item, true)}</div>
+        <div className={`buy-view is-${item.kind}`}>{view(item, true)}</div>
         {item.kind === 'outfit' && <button type="button" className="btn btn-outline btn-sm" onClick={() => setPose(pose + 1)}>Ver otra animación</button>}
         <h2>{item.name}</h2>
         {item.level ? <><p>No se vende: te lo ganas al llegar al nivel {item.level}.</p><button type="button" autoFocus className="btn btn-wide" onClick={() => setItem(null)}>Entendido</button></>

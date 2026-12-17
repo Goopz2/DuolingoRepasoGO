@@ -40,20 +40,3 @@
 .shop-item.is-banner .banner-view { height: auto; aspect-ratio: 2 / 1; }
 .buy-view.is-banner .banner-view { height: auto; aspect-ratio: 2 / 1; }
 .refund { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-
-/* Atuendo legendario: ocupa toda la fila y es el único que se mueve */
-.shop-item.is-legendary { grid-column: 1 / -1; padding: 18px; border-color: #f0a02b; background: radial-gradient(60% 80% at 50% 42%, #6b3fa8, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); box-shadow: 0 var(--lip) 0 #a85c12; }
-.shop-item.is-legendary:hover { background: radial-gradient(60% 80% at 50% 42%, #7c4bbd, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); }
-.shop-item.is-legendary .mascot { width: 100%; height: 300px; }
-.shop-item.is-legendary .price { padding: 8px 16px; border-radius: 12px; background: #fff; }
-.legend-copy { display: grid; justify-items: center; gap: 6px; color: #e9e0ff; font-weight: 600; font-size: var(--text-small); line-height: 1.4; text-align: center; }
-.legend-copy em { color: #ffc95c; font-style: normal; font-weight: 900; font-size: var(--text-caption); }
-.legend-copy b { color: #fff; font-weight: 900; font-size: var(--text-subheading); line-height: 1.15; }
-.buy-view.is-legendary { padding: 14px 0; border-radius: 20px; background: radial-gradient(60% 70% at 50% 45%, #6b3fa8, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); }
-.buy-view.is-legendary .mascot { width: min(300px, 78vw); }
-@media (min-width: 768px) {
-  .shop-item.is-legendary { display: grid; grid-template-columns: minmax(0, 1.1fr) 1fr; grid-template-rows: 1fr auto; gap: 14px 24px; padding: 20px 28px; }
-  .shop-item.is-legendary .mascot { grid-row: 1 / span 2; height: 360px; }
-  .shop-item.is-legendary .legend-copy { align-content: end; justify-items: start; text-align: left; }
-  .shop-item.is-legendary .price { justify-self: start; margin: 0; }
-}

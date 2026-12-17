@@ -57,7 +57,6 @@ export const BANNERS = [
   { id: 'legendary', name: 'Castillo del cielo', level: 25 }
 ].map((b) => ({ ...b, kind: 'banner' }));
 export const OUTFITS = [
-  { id: 'eclipse', name: 'Barón Eclipse y Luna', price: 1200, legendary: true, text: 'Punch se vuelve un señor de la armadura y su peluche, una hechicera lunar. Cambian de cuerpo completo y tienen 7 animaciones propias en lecciones, resultados y menús.' },
   { id: 'pirate', name: 'Capitán Punch', price: 350 },
   { id: 'viking', name: 'Vikingo', price: 400 },
   { id: 'wizard', name: 'Gran mago', price: 500 },
@@ -68,7 +67,7 @@ export const RETIRED = {
   candy: 300, matrix: 450, under: 700, power: 750, dragonland: 900,
   spider: 600, speed: 600, amazon: 650, steel: 750, night: 800, thunder: 900,
   mentalist: 450, eighties: 500, player: 500, gangster: 550, heist: 600, sombre: 650,
-  straw: 600, ninja: 700, slayer: 750, sorcerer: 800, golden: 900
+  straw: 600, ninja: 700, slayer: 750, sorcerer: 800, golden: 900, eclipse: 1200
 };
 
 export const BADGES = [

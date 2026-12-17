@@ -3,8 +3,6 @@
 import { C, el, path, line, star } from './svg.js';
 
 export const OUTFITS = {
-  // Legendario: cambia el cuerpo entero (skin-eclipse.js)
-  eclipse: { p: { skin: 'eclipse' }, t: { skin: 'eclipse' } },
   scholar: { p: { face: 'round', shirt: ['tee', '#1CB0F6', '#1899D6'] }, t: { neck: ['bow', '#1CB0F6', '#1577AA'] } },
   winter: { p: { hat: ['beanie', '#CE82FF', '#A560E8'], neck: ['scarf', '#CE82FF', '#A560E8'] }, t: { hat: ['beanie', '#1CB0F6', '#1899D6'], neck: ['scarf', '#1CB0F6', '#1899D6'] } },
   santa: { p: { hat: ['santa', '#FF4B4B', '#D93636'], neck: ['scarf', '#58CC02', '#46A302'] }, t: { hat: ['santa', '#58CC02', '#46A302'], neck: ['bow', '#FF4B4B', '#B92B2B'] } },
@@ -25,7 +23,7 @@ export const OUTFITS = {
 // Une el conjunto con lo que exige la actuación (p. ej. audífonos para bailar).
 export function dress(outfit, needs) {
   const base = OUTFITS[outfit] || {};
-  if (!needs || base.p?.skin) return base;
+  if (!needs) return base;
   return { p: { ...base.p, ...needs.p }, t: { ...base.t, ...needs.t } };
 }
 

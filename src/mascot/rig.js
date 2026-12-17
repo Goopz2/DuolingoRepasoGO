@@ -22,9 +22,9 @@ export const TOY_POSE = {
 };
 export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1,
   py: 0, pr: 0, pa: 0, pb: 0, // objeto: altura, giro y ángulo de lo que va en cada mano
-  gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0, mag: 0, my: 0, boom: 0, tmag: 0 // dedos que sujetan, ojo ampliado, malabares, planta
+  gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0 // dedos que sujetan, ojo ampliado, malabares, planta
 };
-export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7, laptop: 8, guitar: 9, dumbbell: 10, lens: 11, mug: 12, juggle: 13, balloon: 14, skate: 15, can: 16, tbook: 17, throne: 18 };
+export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7, laptop: 8, guitar: 9, dumbbell: 10, lens: 11, mug: 12, juggle: 13, balloon: 14, skate: 15, can: 16, tbook: 17 };
 
 // Punto de agarre de cada objeto: [centro x, centro y, giro, distancia al borde, altura]
 export const GRIPS = { book: [0, -78, 0, 98, -5], sheet: [-14, -92, -4, 78, 6], tbook: [0, -38, 0, 52, -1] };

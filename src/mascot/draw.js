@@ -3,9 +3,6 @@ import { PUNCH, TOY, PROP, clamp, mix, mix2, turn, toWorld } from './rig.js';
 import { C, n1, pt, el, path, pen, line, star } from './svg.js';
 import { hatArt, faceArt, neckArt, chestArt, coversTuft } from './wear.js';
 import { ART, gripHand, toyGrip } from './props.js';
-import * as eclipse from './skin-eclipse.js';
-
-const SKINS = { eclipse };
 
 const DEG = 180 / Math.PI;
 const place = (p, a = 0, k = 1) => `translate(${pt(p)})${a ? ` rotate(${n1(a)})` : ''}${k !== 1 ? ` scale(${Math.round(k * 1000) / 1000})` : ''}`;
@@ -197,81 +194,11 @@ function capePath(sk, clock, part, z = 1) {
   return smooth([...left, ...right]);
 }
 
-// Capa amplia de los aspectos legendarios: nace en los hombros, se abre y nunca atraviesa el piso.
-function grandCape(sk, clock, wind) {
-  const { p, a } = sk.sp.at(0.9);
-  const floor = -sk.root.y - 3;
-  const edge = (side, inset = 1) => Array.from({ length: 8 }, (_, i) => {
-    const u = i / 7;
-    const sway = Math.sin(clock * (2.4 + wind * 2.2) - u * 3.4 + (side > 0 ? 0.7 : 0)) * 15 * u * (0.5 + wind * 0.7);
-    const w = (56 + 74 * u ** 1.25 + 14 * wind * u) * inset;
-    const o = turn(side * w + sway, u * 206 - wind * 20 * u * u, a * (1 - u * 0.6));
-    return [p[0] + o[0], Math.min(floor, p[1] + o[1])];
-  });
-  const left = edge(-1);
-  const right = edge(1);
-  const [l, r] = [left[7], right[7]];
-  // Borde inferior en ondas
-  const hem = [1, 2, 3, 4, 5].map((i) => { const k = i / 6; return [l[0] + (r[0] - l[0]) * k, Math.min(floor, l[1] + (r[1] - l[1]) * k + (i % 2 ? -13 : 3) + Math.sin(clock * 3 + i) * 3 * wind)]; });
-  const fold = (inset) => [-1, 1].map((s) => { const e = edge(s, inset); return `M${pt(e[2])}Q${pt(e[4])} ${pt(e[7])}`; }).join('');
-  return { body: smooth([...left, ...hem, ...right.reverse()]), folds: fold(0.82) + fold(0.45) };
-}
-// Faldón que se abre desde la cintura
-const SKIRT = { p: [[0.16, 80], [0, 86], [-0.16, 94], [-0.28, 98]], t: [[0.34, 78], [0.12, 92], [-0.14, 112], [-0.34, 124]] };
-const along = ({ start, mid, end }, w) => { const a = mix2(start, mid, 0.5); const b = mix2(mid, end, 0.5); const i = 1 - w; return [0, 1].map((j) => i * i * a[j] + 2 * i * w * mid[j] + w * w * b[j]); };
-const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * DEG - 90;
-
-// Piezas de armadura y magia que acompañan al esqueleto
-function skinParts(out, id, k, sk, scene, clock, clip) {
-  const { sp } = sk;
-  const at = (name, t, dx = 0) => { const c = sp.at(t); out[`${id}.${name}`] = { transform: place([c.p[0] + sk.q.tx * dx * k, c.p[1]], c.a, k) }; };
-  out[`${id}.shirt`] = { d: hull(sp, SHIRT, k) };
-  out[`${id}.skirt`] = { d: hull(sp, SKIRT[id], k) };
-  at('chest', 0.44, 5);
-  at('collar', 0.93, 3);
-  at('skirtArt', 0.02, 4);
-  at('belt', 0.1, 5);
-  if (id !== 'p') {
-    out['t.magic'] = { transform: place([sp.at(0.5).p[0], sp.at(0.5).p[1] - 12], clock * 26, 0.4 + 0.6 * clamp(scene.tmag, 0, 1)), opacity: n1(clamp(scene.tmag, 0, 1)) };
-    for (const i of [0, 1, 2]) {
-      const u = clock * 1.9 + (i * Math.PI * 2) / 3;
-      const c = sp.at(0.5).p;
-      out[`t.wisp${i}`] = { transform: place([c[0] + Math.cos(u) * 66, c[1] + Math.sin(u) * 20 + Math.sin(clock * 2 + i) * 8], 0, 0.7 + 0.5 * Math.max(0, Math.sin(u))), opacity: n1(clamp(scene.tmag * 1.4, 0, 1)) };
-    }
-    return;
-  }
-  for (const s of ['L', 'R']) {
-    const arm = sk[`arm${s}`];
-    const leg = sk[`leg${s}`];
-    const d = s === 'L' ? 1 : -1;
-    out[`p.paul${s}`] = { transform: `${place([arm.start[0] - d * 24, arm.start[1] + 12], dir(arm.start, arm.mid) * 0.3)} scale(${d} 1)` };
-    out[`p.knee${s}`] = { transform: place(along(leg, 0.5), dir(leg.start, leg.end) * 0.6) };
-  }
-  const cape = grandCape(sk, clock, clip?.cape ?? 0.5);
-  out['p.cape'] = { d: cape.body };
-  out['p.folds'] = { d: cape.folds };
-  const mag = clamp(scene.mag, 0, 1);
-  const beat = 1 + 0.05 * Math.sin(clock * 9);
-  out['p.crown'] = { transform: `translate(0 ${n1(Math.sin(clock * 2.1) * 4)})`, opacity: n1(0.7 + 0.3 * mag) };
-  out['p.vents'] = { opacity: n1(clamp(0.3 + sk.q.mo * 0.9 + mag * 0.25 + Math.sin(clock * 5) * 0.08, 0, 1)) };
-  const hand = toWorld(sk.root, ...sk.armR.end);
-  const [ox, oy] = [hand[0] + 4, hand[1] - 62 - scene.my];
-  out['s.orb'] = { transform: place([ox, oy], 0, (0.2 + 0.8 * mag) * beat), opacity: n1(mag * 1.5 > 1 ? 1 : mag * 1.5) };
-  out['s.spin'] = { transform: `rotate(${n1((clock * 40) % 360)})` };
-  for (const i of [0, 1, 2, 3]) {
-    const u = clock * 2.6 + (i * Math.PI) / 2;
-    out[`s.shard${i}`] = { transform: place([Math.cos(u) * 54, Math.sin(u) * 17], Math.cos(u) * 40, 0.75 + 0.4 * Math.sin(u)) };
-  }
-  for (const i of [0, 1]) out[`s.arc${i}`] = { ...show(mag > 0.55 && Math.sin(clock * 23 + i * 2.6) > 0.35), transform: `rotate(${Math.round(clock * 11 + i * 3) * 67})` };
-  const b = clamp(scene.boom, 0, 1);
-  out['s.boom'] = { ...show(b > 0.01 && b < 0.99), transform: place([ox, oy + 6], 0, 0.3 + b * 3), opacity: n1(1 - b) };
-}
-
-const P_GROUPS = ['gCape', 'gArmL', 'gArmR', 'gForeL', 'gForeR', 'gLegs', 'gTorso', 'gPaul', 'gHead'];
+const P_GROUPS = ['gCape', 'gArmL', 'gArmR', 'gForeL', 'gForeR', 'gLegs', 'gTorso', 'gHead'];
 
 // cast: 'both', 'punch' o 'toy'
 // wear: ropa puesta, ver wear.js
-export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}, clip) {
+export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
   const out = {};
   const withP = cast !== 'toy';
   const withT = cast !== 'punch';
@@ -284,7 +211,6 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}, clip) 
     for (const g of P_GROUPS) out[`p.${g}`] = root;
     limbs(out, 'p', PUNCH, 1, punch);
     clothes(out, 'p', PUNCH, 1, punch, wear.p || {}, sim.pTuft.v);
-    if (wear.p?.skin) { skinParts(out, 'p', 1, punch, scene, clock, clip); out['s.throne'] = show(is('throne')); out['s.throneArms'] = out['s.throne']; }
     if (wear.p?.cape) out['p.cape'] = { d: capePath(punch, clock * 0.55, 1, 1.5) };
     const ear = (v, x) => ({ transform: `translate(${n1(-pq.tx * 9)} ${n1(-pq.ty * 7)}) rotate(${n1(v)} ${x} 160)` });
     out['p.earL'] = ear(sim.pEarL.v, 96);
@@ -336,7 +262,6 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}, clip) 
     out['t.root'] = { transform: place([toy.root.x, toy.root.y], toy.root.a, tq.k) };
     limbs(out, 't', TOY, 0.5, toy);
     clothes(out, 't', TOY, 0.5, toy, wear.t || {}, sim.tTuft.v);
-    if (wear.t?.skin) skinParts(out, 't', 0.5, toy, scene, clock, clip);
     out['t.ears'] = { transform: place([-tq.tx * 4, -tq.ty * 3]) };
     out['t.sockets'] = { transform: place([tq.tx * HEADS.t.par, tq.ty * HEADS.t.par * 0.6]) };
     out['t.tuft'] = { transform: `rotate(${n1(sim.tTuft.v)} 0 -42)` };
@@ -404,32 +329,25 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}, clip) 
   const pArms = (z) => {
     if (!withP) return;
     for (const [zz, s] of [[pq.zl, 'L'], [pq.zr, 'R']]) {
-      // Con armadura, al alzar la mano solo el antebrazo pasa delante del yelmo: el hombro queda en su sitio
-      if (zz === 3 || zz === 4 || (skinP && zz > 1) ? z === 1 : zz === z) order.push(`p.gArm${s}`);
+      if (zz === 3 || zz === 4 ? z === 1 : zz === z) order.push(`p.gArm${s}`);
       if ((zz === 4 ? 3 : zz) === z) order.push(`p.gFore${s}`);
     }
   };
   const toyAt = (z) => withT && (withP ? tq.z === z : z === 0) && order.push('t.root');
-  const skinP = withP && wear.p?.skin;
-  const skinT = withT && wear.t?.skin;
-  if (skinP) order.push('s.throne');
-  if (withP && (wear.p?.cape || skinP)) order.push('p.gCape');
-  if (skinP) order.push('s.throneArms');
+  if (withP && wear.p?.cape) order.push('p.gCape');
   toyAt(0);
   pArms(0);
   if (withP) order.push(...(pq.zleg ? ['p.gTorso', 'p.gLegs'] : ['p.gLegs', 'p.gTorso']));
   pArms(1);
   toyAt(1);
-  if (skinP) order.push('p.gPaul');
   if (withP) order.push('p.gHead');
   pArms(5);
   if (withP) order.push('s.book', 's.laptop', 's.sheet', 's.guitar');
   pArms(2);
   toyAt(2);
   pArms(3);
-  if (skinP) order.push('s.boom', 's.orb');
   const tArms = (z) => armsAt(tq, z, 't.gArmL', 't.gArmR');
-  const toyOrder = withT ? [...(skinT ? ['t.magic'] : []), 't.gCape', ...tArms(0), ...(tq.zleg ? ['t.gTorso', 't.gLegs'] : ['t.gLegs', 't.gTorso']), ...tArms(1), 't.gHead', 't.heart', 't.tbook', ...tArms(2), ...(skinT ? ['t.wisps'] : [])] : [];
+  const toyOrder = withT ? ['t.gCape', ...tArms(0), ...(tq.zleg ? ['t.gTorso', 't.gLegs'] : ['t.gLegs', 't.gTorso']), ...tArms(1), 't.gHead', 't.heart', 't.tbook', ...tArms(2)] : [];
   return { out, order, toyOrder };
 }
 
@@ -440,16 +358,13 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
   const N = (tag, k, more = '', inner = '') => `<${tag} data-k="${k}" ${more}${attrs(k)}>${inner}</${tag}>`;
   const G = (k, inner) => N('g', k, '', inner);
 
-  const skin = { p: SKINS[worn.p.skin], t: SKINS[worn.t.skin] };
   const eyes = (id, white) => ['L', 'R'].map((s) => {
     const H = HEADS[id];
-    const look = skin[id]?.[id === 'p' ? 'punch' : 'toy'].eye || {};
-    if (look.ball) white = look.ball(uid);
     const [hx, hy, hr, sx, sy, sr] = H.hl;
     return `<clipPath id="${uid}${id}${s}">${N('ellipse', `${id}.clip${s}`)}</clipPath>
       ${G(`${id}.eye${s}`, `${N('ellipse', `${id}.ball${s}`, `fill="${white}"`)}<g clip-path="url(#${uid}${id}${s})">${G(`${id}.pupil${s}`, `
-        ${look.pupil || el(0, 0, H.pr[0], H.pr[1], C.ink)}${look.ball ? '' : G(`${id}.spark${s}`, el(hx, hy, hr, hr * 1.1, C.white) + el(sx, sy, sr, sr, C.white))}${G(`${id}.star${s}`, star(0, -1, H.pr[0] * 0.66, C.white))}`)}${N('path', `${id}.lid${s}`, `fill="${look.lid || (id === 'p' ? '#F6B8A2' : '#FFCF94')}"`)}${N('path', `${id}.lash${s}`, pen(look.lash || (id === 'p' ? C.ink : '#8A4310'), id === 'p' ? 7 : 2.8))}</g>`)}
-      ${N('path', `${id}.arc${s}`, pen(look.arc || C.ink, id === 'p' ? 12.5 : 6))}`;
+        ${el(0, 0, H.pr[0], H.pr[1], C.ink)}${G(`${id}.spark${s}`, el(hx, hy, hr, hr * 1.1, C.white) + el(sx, sy, sr, sr, C.white))}${G(`${id}.star${s}`, star(0, -1, H.pr[0] * 0.66, C.white))}`)}${N('path', `${id}.lid${s}`, `fill="${id === 'p' ? '#F6B8A2' : '#FFCF94'}"`)}${N('path', `${id}.lash${s}`, pen(id === 'p' ? C.ink : '#8A4310', id === 'p' ? 7 : 2.8))}</g>`)}
+      ${N('path', `${id}.arc${s}`, pen(C.ink, id === 'p' ? 12.5 : 6))}`;
   }).join('');
   const mouthArt = (id) => {
     const u = HEADS[id].mouth[3];
@@ -550,46 +465,6 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
       ${hat('t')}${G('t.cap', `${path('M-44 -20C-40 -58 0 -72 30 -52C40 -44 44 -32 43 -20Z', C.blue)}${G('t.capTip', path('M4 -64C34 -70 70 -58 84 -26C62 -42 46 -40 34 -34Z', C.blue) + path('M30 -52C54 -56 74 -44 84 -26C66 -38 50 -40 38 -36Z', C.blueDark) + el(85, -22, 11, 11, C.sky))}${line('M-43 -20Q0 -36 43 -20', C.sky, 14)}`)}
     </g>`)}</g>`
   };
-  const dressed = (id) => {
-    const S = skin[id];
-    const A = S[id === 'p' ? 'punch' : 'toy'];
-    const u = uid;
-    if (id === 't') {
-      const arm = (s) => () => `<g data-k="t.gArm${s}">${N('path', `t.arm${s}`, `fill="${A.arm}"`)}${s === 'R' ? toyHeld : ''}${G(`t.hand${s}`, `${el(0, 5, 12.5, 11.5, C.cream)}${line('M-4 10v4M3 10v4', C.plushDark, 2.4, 'opacity=".45"')}${A.cuff(u)}`)}</g>`;
-      const leg = (s) => N('path', `t.leg${s}`, `fill="${A.leg}"`) + G(`t.foot${s}`, A.boot(u, s === 'L' ? -1 : 1));
-      return {
-        't.magic': () => G('t.magic', S.runes(u)),
-        't.wisps': () => `<g data-k="t.wisps">${[0, 1, 2].map((i) => G(`t.wisp${i}`, S.wisp())).join('')}</g>`,
-        't.gArmL': arm('L'), 't.gArmR': arm('R'),
-        't.gLegs': () => `<g data-k="t.gLegs">${leg('L')}${leg('R')}</g>`,
-        't.gTorso': () => `<g data-k="t.gTorso">${N('path', 't.torso', `fill="${A.torso}"`)}${N('path', 't.skirt', `fill="url(#${u}robe)"`)}${G('t.skirtArt', A.hem(u))}${N('path', 't.shirt', `fill="url(#${u}robe)"`)}${G('t.chest', A.chest(u))}${G('t.collar', A.collar(u))}</g>`,
-        't.gHead': () => `<g data-k="t.gHead">${G('t.head', `<g transform="translate(0 -36)">${A.back(u)}
-          ${G('t.ears', [-1, 1].map((d) => el(d * 49, -2, 13, 14, C.plushDark) + el(d * 48, -2, 7, 8, C.cream)).join(''))}${el(0, 0, 50, 45, C.plush)}
-          ${G('t.mask', el(-36, 14, 7, 5, C.pink, 'opacity=".8"') + el(36, 14, 7, 5, C.pink, 'opacity=".8"') + A.mark())}
-          ${G('t.sockets', el(-18, -9, 18, 18, C.cream) + el(18, -9, 18, 18, C.cream))}${G('t.nose', el(0, 18, 31, 21, C.cream))}${eyes('t', '#FFFFFF')}${G('t.nostrils', line('M-5 9v1M5 9v1', C.ink, 5))}${mouthArt('t')}${A.hat(u)}</g>`)}</g>`
-      };
-    }
-    const limb = A.limb(u);
-    const arm = (s) => () => G(`p.gArm${s}`, N('path', `p.arm${s}`, `fill="${limb}"`));
-    const fore = (s) => () => {
-      const d = s === 'L' ? 1 : -1;
-      return G(`p.gFore${s}`, `${N('path', `p.fore${s}`, `fill="${limb}"`)}${G(`p.item${s}`, G(`p.dumb${s}`, ART.dumbbell) + (s === 'R' ? held : ''))}${G(`p.hand${s}`, `${s === 'R' ? G('p.pencil', pencil) : ''}${N('path', `p.fb${s}`, pen(C.skinDark, 18))}${el(0, 5, 21, 19, C.skinDark)}${N('path', `p.ft${s}`, pen(C.skin, 11.5))}${el(0, 5, 16.5, 14.5, C.skin)}${line('M-9 2Q0 -5 9 2', '#CFC4F5', 4, 'opacity=".6"')}${A.cuff(u, -d)}`)}`);
-    };
-    const leg = (s) => N('path', `p.leg${s}`, `fill="${limb}"`) + G(`p.foot${s}`, A.boot(u, s === 'L' ? -1 : 1)) + G(`p.knee${s}`, A.knee(u));
-    return {
-      's.throne': () => G('s.throne', `<g transform="scale(1.36)">${S.throne(u)}</g>`),
-      's.throneArms': () => G('s.throneArms', S.throneArms(u)),
-      's.boom': () => G('s.boom', S.wave()),
-      's.orb': () => G('s.orb', G('s.spin', S.orb(u)) + [0, 1].map((i) => G(`s.arc${i}`, `<g transform="translate(24 -14)">${S.bolt()}</g>`)).join('') + [0, 1, 2, 3].map((i) => G(`s.shard${i}`, S.shard())).join('')),
-      'p.gCape': () => G('p.gCape', N('path', 'p.cape', `fill="url(#${u}cape)" stroke="#F08A1D" stroke-width="5" stroke-linejoin="round"`) + N('path', 'p.folds', `${pen('#170E38', 6)} opacity=".5"`)),
-      'p.gPaul': () => G('p.gPaul', G('p.collar', A.ruff(u)) + G('p.paulL', A.shoulder(u)) + G('p.paulR', A.shoulder(u))),
-      'p.gArmL': arm('L'), 'p.gArmR': arm('R'), 'p.gForeL': fore('L'), 'p.gForeR': fore('R'),
-      'p.gLegs': () => G('p.gLegs', leg('L') + leg('R')),
-      'p.gTorso': () => G('p.gTorso', `${N('path', 'p.torso', `fill="${A.torso}"`)}${N('path', 'p.skirt', 'fill="#1B1436"')}${G('p.skirtArt', A.skirt(u))}${N('path', 'p.shirt', 'fill="#2A2050"')}${G('p.chest', A.chest(u) + G('p.vents', A.core(u)))}${G('p.belt', `${line('M-79 2Q0 14 79 2', '#0D0820', 17)}${line('M-79 -6Q0 6 79 -6', '#F08A1D', 3.5)}${A.belt(u)}`)}${G('p.collar', A.collar(u))}`),
-      'p.gHead': () => G('p.gHead', G('p.head', `<g transform="translate(-200 -240)">${A.back(u)}${G('p.crown', A.crown(u))}${A.helm(u)}${A.jaw(u)}${G('p.vents', A.vents())}${G('p.mask', A.visor(u))}${eyes('p')}${G('p.mask', A.cheek(u))}${G('p.nose', A.nose(u))}${G('p.browL', A.brow(u, 'L'))}${G('p.browR', A.brow(u, 'R'))}</g>`))
-    };
-  };
-  for (const id of ['p', 't']) if (skin[id]) Object.assign(parts, dressed(id));
   const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
   const zeta = (i) => G(`s.z${i}`, line('M-12 -15h24l-24 30h24', C.blue, 8));
   const note = (i) => G(`s.note${i}`, i % 2 ? line('M0 0V-30L22 -36V-6', [C.blue, C.green, C.gold][i], 5) + el(-6, 1, 8, 6, C.green) + el(16, -5, 8, 6, C.green) : line('M0 0V-32Q14 -28 14 -14', i ? C.gold : C.blue, 5) + el(-6, 1, 8, 6.5, i ? C.gold : C.blue));
@@ -601,9 +476,8 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
     wind: () => [-30, -78, -124].map((y, i) => at(0, y, 1, N('path', `s.wind${i}`, `d="M0 0h${34 + i * 12}" ${pen('#B9D9EE', 6)}`))).join(''),
     ask: () => at(74, -176, 1, G('s.ask', line('M-11 -10Q-9 -26 5 -24Q19 -20 13 -6Q5 2 5 12', C.blue, 8) + el(5, 27, 5, 5, C.blue)))
   };
-  const art = `<defs>${(skin.p || skin.t)?.defs(uid) || ''}<linearGradient id="${uid}fur" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furDark}"/></linearGradient></defs>
+  return `<defs><linearGradient id="${uid}fur" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furDark}"/></linearGradient></defs>
     ${out['s.shadeP'] ? N('ellipse', 's.shadeP', 'cy="0" ry="10" fill="#000"') : ''}${out['s.shadeT'] ? N('ellipse', 's.shadeT', 'cy="0" ry="6" fill="#000"') : ''}
     ${out['s.skate'] ? G('s.skate', `${G('s.wheel0', ART.wheel)}${G('s.wheel1', ART.wheel)}${ART.deck}`) : ''}
     ${extra === 'wind' ? extras.wind() : ''}<g data-k="cast">${order.map((k) => parts[k]()).join('')}</g>${out['s.ball0'] ? [0, 1, 2].map((i) => G(`s.ball${i}`, ART.banana)).join('') : ''}${out['s.plant'] ? G('s.plant', `${G('s.stem', `${line('M0 0V-60', C.greenDark, 6)}${path('M0 -14C-22 -18 -28 -32 -28 -38C-12 -38 -2 -30 0 -14ZM0 -28C20 -30 26 -42 26 -50C12 -50 2 -42 0 -28Z', C.green)}`)}${G('s.flower', `${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-14" rx="9" ry="12" fill="${C.pink}" transform="rotate(${i * 72})"/>`).join('')}${el(0, 0, 8, 8, C.gold)}`)}${ART.pot}`) : ''}${extra === 'wind' ? '' : extras[extra]?.() || ''}`.replace(/\n\s*/g, '');
-  return (skin.p?.recolor || []).reduce((out, [from, to]) => out.replaceAll(from, to), art);
 }

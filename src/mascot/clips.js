@@ -6,10 +6,6 @@ import { PROP } from './rig.js';
 import { P_BOX, T_BOX, SIDE, SIDE_ARM, HUG, HUG_ARMS, SIT, T_SIT, solo } from './stances.js';
 import { PUNCH_CLIPS } from './clips-punch.js';
 import { TOY_CLIPS } from './clips-toy.js';
-import { ECLIPSE_CLIPS, SKIN_ACTS } from './clips-eclipse.js';
-
-// Actuación que toca: los aspectos legendarios cambian algunas por las suyas.
-export const actFor = (clip, outfit) => SKIN_ACTS[outfit]?.[clip] || clip;
 
 export const CLIPS = {
   // Descanso: de pie, con el peluche en brazos. Solo respira y parpadea (la tienda).
@@ -18,7 +14,6 @@ export const CLIPS = {
     base: [{ ...SIDE_ARM, zr: 1, rx: 15, ry: 106, ro: 0.28, ms: 0.9 }, { ...SIDE, limp: 0.35, tx: 0.15 }],
     keys: [[0, { tx: 0 }, { ha: 0 }], [3, { tx: 0.06 }, { ha: 2 }]]
   },
-  ...ECLIPSE_CLIPS,
   // Saluda con el brazo entero y luego comparte la risa con su peluche
   wave: {
     box: P_BOX, dur: 5.4, still: 1.25,

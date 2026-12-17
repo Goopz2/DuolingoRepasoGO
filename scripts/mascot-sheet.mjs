@@ -16,7 +16,7 @@ const player = new Player(name);
 let cells = '';
 for (let i = 0; i < n; i += 1) {
   const t = Number(from) + ((end - Number(from)) * i) / n;
-  const svg = markup(paint(player.seek(t), clip.cast || 'both', wear, clip), `f${i}`, clip.extra, wear);
+  const svg = markup(paint(player.seek(t), clip.cast || 'both', wear), `f${i}`, clip.extra, wear);
   cells += `<figure><svg viewBox="${clip.box.join(' ')}">${svg}</svg><figcaption>${t.toFixed(2)}</figcaption></figure>`;
 }
 const cols = Math.ceil(n / 2);
