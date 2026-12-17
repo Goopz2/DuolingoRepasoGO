@@ -8,9 +8,9 @@ const BOX = { punch: [-206, -440, 440, 460], toy: [-116, -216, 232, 232] };
 
 // Mascota "hablando": presenta el enunciado y reacciona al comprobar.
 // ok: undefined mientras se responde, true si acertó, false si falló.
-export default function Speech({ children, ok }) {
+export default function Speech({ children, ok, text }) {
   // Cada pregunta la presenta alguien distinto, que luego celebra o consuela a su manera.
-  const question = String(children);
+  const question = text ?? String(children);
   const { who, ask, yes, no } = useMemo(() => {
     const clip = deal('ask');
     const toy = CLIPS[clip].cast === 'toy';

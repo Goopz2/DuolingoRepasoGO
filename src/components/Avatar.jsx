@@ -1,3 +1,7 @@
+import { useAuth } from '../contexts/AuthContext';
+import { useWallet } from '../contexts/WalletContext';
+import { ExclusiveArt, isExclusive } from '../features/shop/art';
+import { AVATARS as EXCLUSIVE } from '../features/shop/catalog';
 import lion from '../assets/profile/avatars/lion.svg';
 import panda from '../assets/profile/avatars/panda.svg';
 import elephant from '../assets/profile/avatars/elephant.svg';
@@ -42,11 +46,16 @@ const LEGACY = {orbit:'lion',wave:'panda',violet:'elephant',ember:'tiger',coral:
 export const avatarOptions = AVATARS.map(a=>a.key);
 export function normalizeAvatarKey(key){return LEGACY[key]||key||'lion';}
 export const avatarBackgroundOptions = ['#74A7D6','#8ED081','#FFD166','#FF9B85','#C7A6FF','#77D7D2','#FFB86B','#89C2FF','#F29CC2','#D8D8D8'];
-export function avatarLabel(key){return AVATARS.find(a=>a.key===normalizeAvatarKey(key))?.label||'Avatar';}
+export function avatarLabel(key){return AVATARS.find(a=>a.key===normalizeAvatarKey(key))?.label||EXCLUSIVE.find(a=>a.id===key)?.name||'Avatar';}
 
 function cleanHex(value){return /^#[0-9a-f]{6}$/i.test(value||'')?value.toUpperCase():'#74A7D6';}
 
-export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className='',label}){
+export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className='',label,frame}){
+  // Marco comprado en la tienda: rodea al avatar sin cambiar el tamaño total.
+  if(frame) return <span className={`framed frame-${frame}`} style={{width:size,height:size}}>
+    {frame==='stars'&&<svg className="orbit" viewBox="-50 -50 100 100" aria-hidden="true">{[0,120,240].map(r=><path key={r} transform={`rotate(${r}) translate(0 -43)`} d="M0-7L1.900-1.900 7 0 1.900 1.900 0 7-1.900 1.900-7 0-1.900-1.900Z" fill="#ffc800"/>)}</svg>}
+    <Avatar avatarKey={avatarKey} avatarBg={avatarBg} size={Math.round(size*.82)} className={className} label={label}/>
+  </span>;
   const item=AVATARS.find(a=>a.key===normalizeAvatarKey(avatarKey))||AVATARS[0];
   return <span
     className={`avatar ${className}`}
@@ -55,7 +64,13 @@ export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className=''
     aria-label={label||undefined}
     aria-hidden={label?undefined:true}
   >
-    <img src={item.src} alt="" draggable="false" />
+    {isExclusive(avatarKey)?<ExclusiveArt id={avatarKey}/>:<img src={item.src} alt="" draggable="false" />}
   </span>;
+}
+// El avatar de quien tiene la sesión abierta, con su marco.
+export function MyAvatar(props){
+  const {profile}=useAuth();
+  const wallet=useWallet();
+  return <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} frame={wallet?.equip.frame} {...props}/>;
 }
 export default Avatar;

@@ -17,9 +17,22 @@ Las diapositivas se suben al aula virtual y casi nadie vuelve a abrirlas hasta l
 3. Comparte un código de 6 caracteres. Los alumnos practican en lecciones cortas desde el celular.
 4. El panel muestra los aciertos por tema, las preguntas más falladas y quién necesita apoyo.
 
-También sirve para estudiar por cuenta propia: cada persona puede crear sus materias desde PDF y usar las cuatro que ya vienen incluidas.
+También sirve para estudiar por cuenta propia: cada persona puede crear sus materias desde PDF y usar las nueve que ya vienen incluidas.
 
 ![Pantallas del alumno: unirse con código, ruta de estudio y lección](docs/capturas/alumno.webp)
+
+## Materias incluidas
+
+| Área | Rutas | Cómo se aprende |
+| --- | --- | --- |
+| Matemáticas | Álgebra y funciones, Cálculo | Ejemplos paso a paso, gráficas que se mueven y ejercicios con números nuevos cada vez |
+| Programación | Lógica, Python, JavaScript, HTML y CSS, SQL | Se escribe código que se ejecuta en el navegador y se corrige con pruebas |
+| Ajedrez | De las piezas a los finales | Cada idea se juega en el tablero |
+| Inglés | Presentarse, rutina, ciudad, pasado y futuro | Escuchar, armar frases y escribir |
+
+Las palabras nuevas salen subrayadas en azul: al tocarlas o pasar el mouse se ve su significado. Los retos vuelven a aparecer a los 1, 3, 7, 16 y 35 días para que no se olviden.
+
+La experiencia sirve para comprar avatares, marcos, banners animados y ropa en la tienda. Hay siete juegos, entre ellos ajedrez contra Punch y un taller de código.
 
 ## Decisiones que vale la pena mirar
 
@@ -29,6 +42,8 @@ También sirve para estudiar por cuenta propia: cada persona puede crear sus mat
 | Los permisos están en la base de datos | Las reglas de PostgreSQL (RLS) deciden quién lee cada fila. Aunque alguien modifique la app en su navegador, no puede leer datos ajenos. |
 | Las respuestas se guardan como eventos con identificador propio | Si falla la conexión quedan en cola y se reenvían sin duplicarse. |
 | Cada pregunta conserva su identificador al editarse | Corregir una errata no borra las estadísticas del grupo. |
+| El código del alumno corre en un Web Worker | No puede tocar la página ni la cuenta, y si entra en un bucle infinito se corta a los 5 segundos. |
+| `npm run validate:data` ejecuta las materias | Corre cada solución de código, comprueba cada salida y juega cada línea de ajedrez antes de publicar. |
 | El PDF se lee en el dispositivo | Solo viaja el texto a la IA. El archivo no se guarda en el servidor. |
 | La clave de la IA vive en una función del servidor | Nunca llega al navegador. La función exige sesión y limita el tamaño del material. |
 
@@ -37,11 +52,15 @@ También sirve para estudiar por cuenta propia: cada persona puede crear sus mat
 - **Interfaz:** React 18 y Vite 6, CSS propio con variables, con un estilo inspirado en Duolingo ([referencia de diseño](DESIGN.md)). Las animaciones de la mascota son SVG y CSS, sin librerías.
 - **Datos y cuentas:** Supabase (PostgreSQL, inicio de sesión con correo o Google).
 - **IA:** función en Vercel que usa Gemini o Claude y valida el resultado antes de guardarlo.
+- **Retos interactivos:** [Skulpt](https://skulpt.org) (Python), [sql.js](https://sql.js.org) (SQL) y [chess.js](https://github.com/jhlywa/chess.js) (reglas del ajedrez), todo en el navegador.
 - **App instalable:** service worker con soporte sin conexión.
 
 ```text
 src/
   components/            pantallas del alumno
+  content/               las nueve materias y sus ejercicios
+  features/shop/         tienda, avatares, marcos y banners
+  features/games/        juegos y rival de ajedrez
   features/classes/      salones: panel, editor de preguntas, unirse con código
   features/pdf-import/   leer PDF, pedir las lecciones, revisar
   lib/                   datos, sincronización, informes y demo
@@ -71,7 +90,7 @@ Para usar tu propia base de datos:
 
 ## Estado
 
-Versión 20. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
+Versión 21. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
 
 ## Autoría
 

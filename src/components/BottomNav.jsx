@@ -1,9 +1,7 @@
-import Avatar from './Avatar';
+import { MyAvatar } from './Avatar';
 import { navItems } from './navItems';
-import { useAuth } from '../contexts/AuthContext';
 
 export default function BottomNav({ active, onChange, badges = {}, onAccount }) {
-  const { profile } = useAuth();
   return (
     <nav className="bottomnav" style={{ '--nav-count': navItems.length + 1 }} aria-label="Navegación principal">
       {navItems.map((item) => (
@@ -15,7 +13,7 @@ export default function BottomNav({ active, onChange, badges = {}, onAccount }) 
         </button>
       ))}
       <button onClick={onAccount} aria-label="Perfil">
-        <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} size={32} />
+        <MyAvatar size={34} />
       </button>
     </nav>
   );

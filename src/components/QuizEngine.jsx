@@ -4,25 +4,31 @@ import ChoiceQuestion from './ChoiceQuestion';
 import MultiQuestion from './MultiQuestion';
 import OrderQuestion from './OrderQuestion';
 import ComboPop, { comboMoment } from './ComboPop';
+import Rich from './Rich';
+import TeachCard from './challenges/TeachCard';
+import WriteQuestion from './challenges/WriteQuestion';
+import TilesQuestion from './challenges/TilesQuestion';
+import MatchQuestion from './challenges/MatchQuestion';
+import ChessQuestion from './challenges/ChessQuestion';
+import CodeQuestion from './challenges/CodeQuestion';
+import Plot from './challenges/Plot';
+import Speech from './Speech';
 import { playSound } from '../utils/audio';
+import { SELF_GRADED, answerText, grade, isReady } from '../lib/answers';
+import { asksMeaning } from '../lib/rich';
+import { realize } from '../content/generators';
 import { isTrueFalse, questionId, shuffle, withShuffledOptions } from '../utils/questions';
 
 const PRAISE = ['¡Excelente!', '¡Muy bien!', '¡Correcto!', '¡Genial!', '¡Bien hecho!'];
-
-function correctAnswerText(item) {
-  if (item.type === 'order') return item.items.join(' → ');
-  if (item.type === 'multi') return item.a.map((i) => item.o[i]).join(' · ');
-  return item.o?.[item.a];
-}
+const HINTS = { order: 'Toca las fichas en el orden correcto', multi: 'Puede haber varias respuestas', write: 'Escribe y presiona Enter', gap: 'Toca las fichas para llenar los espacios', build: 'Toca las palabras en orden', match: 'Toca una ficha de cada lado', chess: 'Toca la pieza y luego su destino', code: 'Puedes probar las veces que quieras', plot: 'Mueve la bolita', teach: '' };
+const toggle = (list, i) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]);
 
 export default function QuizEngine({ data, initialItems, meta, state, onProgress, onFinish, onClose }) {
   const [items, setItems] = useState(() => initialItems || []);
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState(null);
-  const [multi, setMulti] = useState([]);
-  const [chosen, setChosen] = useState([]);
-  const [bank, setBank] = useState([]);
-  const [checked, setChecked] = useState(false);
+  const [value, setValue] = useState(null); // respuesta en curso; su forma depende del tipo de reto
+  const [verdict, setVerdict] = useState(null); // null mientras responde, después true o false
+  const [shown, setShown] = useState(1); // pasos visibles de un ejemplo resuelto
   const [correct, setCorrect] = useState(0);
   const [hearts, setHearts] = useState(5);
   const [combo, setCombo] = useState(0);
@@ -30,87 +36,74 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
   const [answers, setAnswers] = useState([]);
   const [repeated, setRepeated] = useState(new Set());
   const source = items[index];
-  // Las opciones se mezclan cada vez que aparece la pregunta (también al repetir un fallo).
-  const item = useMemo(() => withShuffledOptions(source), [source, index]);
+  // Las opciones se mezclan (y los números cambian) cada vez que aparece la pregunta.
+  const item = useMemo(() => withShuffledOptions(realize(source)), [source, index]);
+  const bank = useMemo(() => (item?.type === 'order' ? shuffle(item.items.map((_, i) => i)) : []), [item]);
   const exam = meta.mode === 'exam';
+  const teach = item?.type === 'teach';
+  const self = SELF_GRADED.includes(item?.type);
+  const checked = verdict !== null;
+  const total = useMemo(() => items.filter((x) => x.type !== 'teach').length, [items]);
 
-  useEffect(() => {
-    setSelected(null);
-    setMulti([]);
-    setChosen([]);
-    setChecked(false);
-    setBank(item?.type === 'order' ? shuffle(item.items.map((_, i) => i)) : []);
-  }, [index, item]);
+  const ready = isReady(item, value);
+  const moreSteps = teach && item.steps && shown < item.steps.length;
 
-  const answerReady = item?.type === 'order' ? chosen.length === item.items.length : item?.type === 'multi' ? multi.length > 0 : selected !== null;
-  const ok = useMemo(() => {
-    if (!item) return false;
-    if (item.type === 'order') return item.items.every((_, i) => chosen[i] === i);
-    if (item.type === 'multi') return [...multi].sort((a, b) => a - b).join(',') === [...item.a].sort((a, b) => a - b).join(',');
-    return selected === item.a;
-  }, [item, selected, multi, chosen]);
+  function advance(summary) {
+    if (index >= items.length - 1) { onFinish({ correct, total, answers, hearts, combo: bestCombo, ...summary }); return; }
+    // Se limpia junto con el cambio de reto: cada tipo guarda su respuesta con otra forma.
+    setIndex((i) => i + 1);
+    setValue(null);
+    setVerdict(null);
+    setShown(1);
+    playSound('tap', state.sound);
+  }
 
-  function check() {
-    if (!item || !answerReady || checked) return;
-    setChecked(true);
+  // forced: resultado de los retos que se califican solos (código, ajedrez, parejas).
+  function check(forced) {
+    if (!item || checked || teach) return;
+    if (forced === undefined && (self || !ready)) return;
+    const ok = forced ?? grade(item, value);
+    setVerdict(ok);
     const id = questionId(data, source);
     const nextAnswers = [...answers, { m: item.m, ok, id }];
     const nextCorrect = correct + (ok ? 1 : 0);
     const nextHearts = ok ? hearts : Math.max(0, hearts - 1);
     const nextCombo = ok ? combo + 1 : 0;
-    const nextBestCombo = Math.max(bestCombo, nextCombo);
-
+    const nextBest = Math.max(bestCombo, nextCombo);
     setAnswers(nextAnswers);
     setCorrect(nextCorrect);
     setHearts(nextHearts);
     setCombo(nextCombo);
-    setBestCombo(nextBestCombo);
+    setBestCombo(nextBest);
     onProgress(source, id, ok);
-
-    if (ok) {
-      playSound('correct', state.sound);
-    } else {
-      playSound('wrong', state.sound);
-      // En lecciones, el reto fallado vuelve una vez al final (como en Duolingo).
-      if (meta.mode === 'lesson' && id && !repeated.has(id)) {
-        setRepeated((r) => new Set([...r, id]));
-        setItems((arr) => [...arr, source]);
-      }
+    playSound(exam ? 'tap' : ok ? 'correct' : 'wrong', state.sound);
+    // En lecciones, el reto fallado vuelve una vez al final (como en Duolingo).
+    if (!ok && meta.mode === 'lesson' && !repeated.has(id)) {
+      setRepeated((r) => new Set([...r, id]));
+      setItems((arr) => [...arr, source]);
     }
-
-    if (exam) {
-      if (index >= items.length - 1) {
-        setTimeout(() => onFinish({ correct: nextCorrect, total: items.length, answers: nextAnswers, hearts: nextHearts, combo: nextBestCombo }), 80);
-      } else {
-        setTimeout(() => { setIndex((i) => i + 1); playSound('tap', state.sound); }, 80);
-      }
-    }
+    if (exam) setTimeout(() => advance({ correct: nextCorrect, answers: nextAnswers, hearts: nextHearts, combo: nextBest }), 80);
   }
 
-  function next() {
-    if (index >= items.length - 1) {
-      onFinish({ correct, total: items.length, answers, hearts, combo: bestCombo });
-      return;
-    }
-    setIndex((i) => i + 1);
-    playSound('tap', state.sound);
+  function primary() {
+    if (moreSteps) { setShown((n) => n + 1); playSound('tap', state.sound); return; }
+    if (teach || (checked && !exam)) advance();
+    else check();
   }
-
-  const primary = checked && !exam ? next : check;
 
   // Atajos de teclado: 1–9 eligen opción, Enter comprueba / continúa.
   const keyRef = useRef();
   keyRef.current = (e) => {
-    if (e.target.closest?.('textarea, input, select')) return;
+    if (e.target.closest?.('textarea, input, select, [role="button"], .board')) return;
     if (e.key === 'Enter') {
-      if (checked || answerReady) { e.preventDefault(); primary(); }
+      if (e.target.closest?.('.lesson-foot .btn')) return; // el propio botón ya responde a Enter
+      if (checked || teach || (ready && !self)) { e.preventDefault(); primary(); }
       return;
     }
-    if (checked || !item || item.type === 'order') return;
+    if (checked || !item?.o || ['gap', 'build'].includes(item.type)) return;
     const n = Number(e.key) - 1;
-    if (!Number.isInteger(n) || n < 0 || n >= (item.o?.length || 0)) return;
-    if (item.type === 'multi') setMulti((a) => (a.includes(n) ? a.filter((x) => x !== n) : [...a, n]));
-    else setSelected(n);
+    if (!Number.isInteger(n) || n < 0 || n >= item.o.length) return;
+    setValue((v) => (item.type === 'multi' ? toggle(v || [], n) : n));
   };
   useEffect(() => {
     const handler = (e) => keyRef.current(e);
@@ -128,8 +121,26 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
 
   const pct = Math.round(((index + (checked ? 1 : 0)) / Math.max(1, items.length)) * 100);
   const showResult = checked && !exam;
-  const footClass = showResult ? (ok ? 'is-correct' : 'is-wrong') : '';
-  const hint = item.type === 'order' ? 'Toca las fichas en el orden correcto' : item.type === 'multi' ? 'Puede haber varias respuestas' : isTrueFalse(item) ? 'Usa las teclas 1 y 2 para responder' : 'Usa las teclas 1–4 para responder';
+  const ok = verdict === true;
+  const mood = showResult ? ok : undefined;
+  // En un examen no hay ayudas, y si preguntan el significado tampoco (salvo en idiomas).
+  const links = !exam && data.rich && (data.hints === 'always' || !asksMeaning(item.q));
+  const common = { item, locked: checked, ok: mood, links };
+  const hint = HINTS[item.type] ?? (isTrueFalse(item) ? 'Usa las teclas 1 y 2 para responder' : 'Usa las teclas 1–4 para responder');
+  const chosen = value || [];
+
+  const body = teach ? <TeachCard item={item} shown={shown} />
+    : item.type === 'order' ? <OrderQuestion {...common} bank={bank} chosen={chosen} onPick={(i) => setValue([...chosen, i])} onRemove={(pos) => setValue(chosen.filter((_, i) => i !== pos))} onUndo={() => setValue(chosen.slice(0, -1))} onReset={() => setValue([])} showResult={showResult} />
+    : item.type === 'multi' ? <MultiQuestion {...common} selected={chosen} onToggle={(i) => setValue(toggle(chosen, i))} showResult={showResult} />
+    : item.type === 'write' ? <WriteQuestion {...common} value={value} onChange={setValue} onEnter={primary} />
+    : item.type === 'gap' || item.type === 'build' ? <TilesQuestion {...common} value={value} onChange={setValue} />
+    : item.type === 'match' ? <MatchQuestion pairs={item.pairs} title={item.q} sound={state.sound} english={data.hints === 'always'} onDone={(misses) => check(misses <= 1)} />
+    : item.type === 'chess' ? <ChessQuestion {...common} sound={state.sound} reveal={showResult && !ok} onDone={check} />
+    : item.type === 'code' ? <CodeQuestion {...common} onDone={check} />
+    : item.type === 'plot' ? <div className="with-board"><div><h1 className="challenge-title">Encuentra el punto</h1><Speech ok={mood} text={item.q}><Rich links={links}>{item.q}</Rich></Speech></div><Plot plot={item.plot} value={value} onChange={setValue} locked={checked} /></div>
+    : <ChoiceQuestion {...common} selected={value} onSelect={setValue} showResult={showResult} />;
+
+  const label = showResult ? (index === items.length - 1 ? 'Ver resultado' : 'Continuar') : moreSteps ? 'Siguiente paso' : teach ? 'Continuar' : exam ? 'Siguiente' : 'Comprobar';
 
   return <div className="lesson">
     <header className="lesson-head">
@@ -141,33 +152,29 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
     </header>
 
     <main className="lesson-main">
-      <div className="lesson-stage" key={index}>
-        {!exam && combo >= 2 && !checked && <span className="combo-tag"><Icon name="flame" size={18} /> {combo} seguidas</span>}
+      <div className={`lesson-stage is-${item.type || 'choice'}`} key={index}>
+        {!exam && combo >= 2 && !checked && !teach && <span className="combo-tag"><Icon name="flame" size={18} /> {combo} seguidas</span>}
         {exam && index === 0 && <div className="exam-note"><Icon name="info" size={20} /> Modo simulacro: verás tus aciertos al terminar.</div>}
-        {item.type === 'order'
-          ? <OrderQuestion item={item} bank={bank} chosen={chosen} onPick={(idx) => setChosen((c) => [...c, idx])} onRemove={(pos) => setChosen((c) => c.filter((_, i) => i !== pos))} onUndo={() => setChosen((c) => c.slice(0, -1))} onReset={() => setChosen([])} locked={checked} showResult={showResult} ok={ok} />
-          : item.type === 'multi'
-            ? <MultiQuestion item={item} selected={multi} onToggle={(i) => setMulti((a) => (a.includes(i) ? a.filter((x) => x !== i) : [...a, i]))} locked={checked} showResult={showResult} ok={ok} />
-            : <ChoiceQuestion item={item} selected={selected} onSelect={setSelected} locked={checked} showResult={showResult} ok={ok} />}
+        {body}
       </div>
     </main>
 
-    <footer className={`lesson-foot ${footClass}`}>
+    <footer className={`lesson-foot ${showResult ? (ok ? 'is-correct' : 'is-wrong') : ''}`}>
       {showResult && ok && comboMoment(combo) && <ComboPop key={`${index}-${combo}`} combo={combo} />}
       <div className="lesson-foot-inner">
         {showResult
           ? <div className="feedback" role="status">
             <span className="feedback-icon"><Icon name={ok ? 'check' : 'close'} size={44} /></span>
             <div>
-              <h3>{ok ? PRAISE[index % PRAISE.length] : 'Solución correcta:'}</h3>
-              {!ok && <p><b>{correctAnswerText(item)}</b></p>}
-              {item.e && <p>{item.e}</p>}
+              <h3>{ok ? PRAISE[index % PRAISE.length] : item.type === 'code' ? 'Compara con la solución' : item.type === 'match' ? 'Ya casi: revisa las que confundiste' : 'Solución correcta:'}</h3>
+              {!ok && !['code', 'match'].includes(item.type) && <p><b><Rich links={false}>{answerText(item)}</Rich></b></p>}
+              {item.e && <p><Rich>{item.e}</Rich></p>}
             </div>
           </div>
           : <span className="foot-hint">{exam ? `${meta.title} · reto ${index + 1}` : hint}</span>}
-        <button className="btn" disabled={!answerReady && !checked} onClick={primary}>
-          {showResult ? (index === items.length - 1 ? 'Ver resultado' : 'Continuar') : exam ? 'Siguiente' : 'Comprobar'}
-        </button>
+        {self && !checked
+          ? <button className="btn btn-outline is-muted" onClick={() => check(false)}>{exam ? 'Saltar' : 'No lo sé'}</button>
+          : <button className="btn" disabled={!ready && !checked && !teach} onClick={primary}>{label}</button>}
       </div>
     </footer>
   </div>;

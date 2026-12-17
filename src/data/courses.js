@@ -1,57 +1,32 @@
-import { courseData as methodologyData } from './courseData.js';
-import { ethicsData } from './ethicsData.js';
-import { sysadminData } from './sysadminData.js';
-import { ecologyData } from './ecologyData.js';
+import { algebra } from '../content/algebra.js';
+import { calculus } from '../content/calculus.js';
+import { chess } from '../content/chess.js';
+import { english } from '../content/english.js';
+import { javascript } from '../content/javascript.js';
+import { logic, python } from '../content/python.js';
+import { sql, web } from '../content/web.js';
 
-export const courses = {
-  ecology: {
-    id: 'ecology',
-    name: 'Ecología y Desarrollo Sostenible',
-    shortName: 'Ecología',
-    eyebrow: 'ECOLOGÍA Y DESARROLLO SOSTENIBLE',
-    description: 'Ecosistemas, biodiversidad, contaminación, clima, convenios y ODS.',
-    practiceDescription: 'Resuelve situaciones de ecosistemas, CITES, Nagoya, MSF, ODS y ciclo de vida.',
-    icon: 'leaf',
-    color: '#00cd9c',
-    data: ecologyData,
-    progressKey: 'repaso-go-progress-ecology-v1'
-  },
-  sysadmin: {
-    id: 'sysadmin',
-    name: 'Administración de Sistemas Operativos',
-    shortName: 'Sistemas Operativos',
-    eyebrow: 'ADMINISTRACIÓN DE SISTEMAS OPERATIVOS',
-    description: 'Procesos, monitoreo, prioridades y automatización en Ubuntu Server.',
-    practiceDescription: 'Resuelve situaciones de servidor eligiendo ps, top, htop, kill, nice, renice, cron o at.',
-    icon: 'terminal',
-    color: '#7c4dff',
-    data: sysadminData,
-    progressKey: 'repaso-go-progress-sysadmin-v1'
-  },
-  methodology: {
-    id: 'methodology',
-    name: 'Metodología de la Investigación',
-    shortName: 'Metodología',
-    eyebrow: 'METODOLOGÍA DE LA INVESTIGACIÓN',
-    description: 'Pregunta, hipótesis, variables, APA, diseños y análisis de datos.',
-    practiceDescription: 'Identifica variables, alcance, diseño, paradigma, APA y análisis en situaciones tipo examen.',
-    icon: 'research',
-    color: '#58cc02',
-    data: methodologyData,
-    progressKey: 'metodologia-go-progress-v3'
-  },
-  ethics: {
-    id: 'ethics',
-    name: 'Ética',
-    shortName: 'Ética',
-    eyebrow: 'ÉTICA',
-    description: 'Moral, juicio ético, filósofos, modelos clásicos y resolución de dilemas.',
-    practiceDescription: 'Reconoce teorías éticas, analiza objeto, fin y circunstancias, y resuelve dilemas aplicados.',
-    icon: 'scales',
-    color: '#1cb0f6',
-    data: ethicsData,
-    progressKey: 'repaso-go-progress-ethics-v1'
-  }
+// Áreas: agrupan varias rutas en la pantalla de materias.
+export const groups = {
+  math: { id: 'math', name: 'Matemáticas', description: 'Desde los números negativos hasta las integrales, con gráficas que se mueven.', ask: '¿Por dónde quieres empezar?', icon: 'sigma', color: '#1cb0f6' },
+  code: { id: 'code', name: 'Programación', description: 'Escribe código de verdad y míralo funcionar. Elige tu lenguaje.', ask: '¿Qué quieres aprender de programación?', icon: 'code', color: '#7c4dff' }
 };
+
+const course = (id, name, shortName, icon, color, description, method, data, extra = {}) => ({
+  id, name, shortName, icon, color, description, method, data, eyebrow: name.toUpperCase(),
+  practiceDescription: 'Retos mezclados de toda la materia.', progressKey: `repaso-go-progress-${id}-v1`, ...extra
+});
+
+export const courses = Object.fromEntries([
+  course('algebra', 'Álgebra y funciones', 'Álgebra', 'sigma', '#1cb0f6', 'Ecuaciones, potencias, rectas, parábolas y triángulos.', 'Ejemplos paso a paso y ejercicios con números nuevos cada vez.', algebra, { group: 'math', tag: 'Empieza aquí' }),
+  course('calculus', 'Cálculo', 'Cálculo', 'curve', '#2b70c9', 'Límites, derivadas, optimización e integrales.', 'Mueves la curva y ves nacer la derivada y la integral.', calculus, { group: 'math' }),
+  course('logic', 'Lógica de programación', 'Lógica', 'brain', '#ff9600', 'Aprende a pensar como programador desde cero.', 'Ordenas, predices y sigues el código en tu cabeza.', logic, { group: 'code', tag: 'Empieza aquí' }),
+  course('python', 'Python', 'Python', 'python', '#3776ab', 'El lenguaje más pedido para datos, IA y automatizar.', 'Escribes Python y se ejecuta en la app.', python, { group: 'code', tag: 'Popular' }),
+  course('javascript', 'JavaScript', 'JavaScript', 'js', '#e0a800', 'El lenguaje que da vida a las páginas web.', 'Escribes JavaScript y se ejecuta en la app.', javascript, { group: 'code' }),
+  course('web', 'HTML y CSS', 'HTML y CSS', 'web', '#e8590c', 'Construye y diseña tus propias páginas.', 'Ves tu página cambiar mientras escribes.', web, { group: 'code' }),
+  course('sql', 'SQL', 'SQL', 'database', '#00a37a', 'Haz preguntas a bases de datos como en una empresa.', 'Consultas una tienda con datos reales de práctica.', sql, { group: 'code' }),
+  course('chess', 'Ajedrez', 'Ajedrez', 'knight', '#58a700', 'De mover las piezas a encontrar mates y tácticas.', 'Juegas cada idea en el tablero, y partidas contra Punch.', chess),
+  course('english', 'Inglés', 'Inglés', 'chat', '#ff6b9d', 'Preséntate, viaja y cuenta lo que hiciste ayer.', 'Escuchas, armas frases y toca cada palabra para saber qué significa.', english)
+].map((c) => [c.id, c]));
 
 export const courseList = Object.values(courses);

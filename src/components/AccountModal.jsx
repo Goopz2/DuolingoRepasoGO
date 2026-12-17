@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon';
-import Avatar, { avatarLabel, normalizeAvatarKey } from './Avatar';
+import { MyAvatar, avatarLabel, normalizeAvatarKey } from './Avatar';
+import { Banner } from '../features/shop/art';
+import { useWallet } from '../contexts/WalletContext';
 import { AvatarPicker } from './Login';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, supabaseConfigured } from '../lib/supabaseClient';
@@ -19,6 +21,7 @@ function localRows(userId, courseList) {
 }
 
 export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onLeaveClass, onClose, onSignOut }) {
+  const wallet = useWallet();
   const { user, profile, updateProfile, sendPasswordReset } = useAuth();
   const [rows, setRows] = useState(() => localRows(user.id, courseList));
   const [editing, setEditing] = useState(false);
@@ -94,8 +97,9 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
     </header>
 
     <main className="layer-body">
-      <section className="profile-top">
-        <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} size={112} label={avatarLabel(profile?.avatar_key)} />
+      <section className={`profile-top ${wallet.equip.banner ? 'has-banner' : ''}`}>
+        <Banner id={wallet.equip.banner} />
+        <MyAvatar size={124} label={avatarLabel(profile?.avatar_key)} />
         <div>
           <h1>{profile?.display_name || user.email}</h1>
           <p>@{profile?.username || user.email?.split('@')[0]}</p>
@@ -106,7 +110,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
       {editing && <section className="editor">
         <label className="field"><span>Nombre visible</span><input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} /></label>
         <label className="field"><span>Usuario</span><input value={username} onChange={(e) => setUsername(e.target.value)} maxLength={22} /></label>
-        <AvatarPicker avatarKey={avatarKey} setAvatarKey={setAvatarKey} avatarBg={avatarBg} setAvatarBg={setAvatarBg} />
+        <AvatarPicker avatarKey={avatarKey} setAvatarKey={setAvatarKey} avatarBg={avatarBg} setAvatarBg={setAvatarBg} extra={wallet.owned.filter((id) => id.startsWith('x-'))} />
         <button className="btn btn-wide" onClick={save} disabled={busy}>{busy ? 'Guardando…' : 'Guardar cambios'}</button>
       </section>}
 

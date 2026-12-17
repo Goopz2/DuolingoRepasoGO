@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import { countLessons, normalizeCourseData } from '../../lib/courseSchema';
 import { classError, classesApi, joinLink } from '../../lib/classes';
-import { STATUS, answerText, studentsCsv, summarize } from '../../lib/classReport';
+import { STATUS, answerText, questionText, studentsCsv, summarize } from '../../lib/classReport';
 import CourseEditor from './CourseEditor';
 
 const TABS = [['summary', 'Resumen'], ['students', 'Alumnos'], ['content', 'Preguntas'], ['settings', 'Ajustes']];
@@ -144,7 +144,7 @@ function Summary({ sum, published, onRefresh }) {
         {sum.questions.slice(0, 6).map((q) => <li key={q.id}>
           <b>{q.failed}%</b>
           <div>
-            <p>{q.item.scenario ? `${q.item.scenario} ` : ''}{q.item.q}</p>
+            <p>{questionText(q.item)}</p>
             <small>Respuesta: {answerText(q.item)}</small>
             <small>Fallada {q.answers - q.correct} de {q.answers} veces</small>
           </div>

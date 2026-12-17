@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useProgress } from './hooks/useProgress';
 import { useCourses } from './hooks/useCourses';
 import { allItems, itemByQuestionId, lessonItems, moduleTitle, shuffle } from './utils/questions';
@@ -22,10 +22,14 @@ import LevelUp from './components/LevelUp';
 import { levelInfo } from './lib/level';
 import ResultScreen from './components/ResultScreen';
 import Flashcards from './components/Flashcards';
-import MethodologyStudyEngine from './components/MethodologyStudyEngine';
+import WordBook from './components/WordBook';
+import { Words } from './components/Rich';
+import { WalletProvider, useWallet } from './contexts/WalletContext';
+import { dueIds } from './lib/srs';
+import { missedDays } from './lib/streak';
+import { bestKey } from './features/games/list';
 import Icon from './components/Icon';
 import PdfImport from './features/pdf-import/PdfImport';
-import { methodologySession, recoverySession } from './data/methodologyLearning';
 import Mascot from './components/Mascot';
 import { Look, deal } from './mascot/cast';
 import QuitDialog from './components/QuitDialog';
@@ -35,6 +39,9 @@ import JoinClass from './features/classes/JoinClass';
 import { classError, classesApi, clearPendingJoin, flushAnswers, logAnswer, pendingJoin } from './lib/classes';
 import { demoMode } from './lib/demo';
 
+const Shop = lazy(() => import('./features/shop/Shop'));
+const GamesHub = lazy(() => import('./features/games/GamesHub'));
+const Game = lazy(() => import('./features/games/Game'));
 const TeacherPanel = lazy(() => import('./features/classes/TeacherPanel'));
 
 function courseFromUrl() {
@@ -149,8 +156,10 @@ export default function App() {
     {joining && <JoinClass initialCode={pendingJoin()} initialName={demoMode ? 'Estudiante demo' : profile?.display_name} onClose={closeJoin} onJoined={joined} />}
   </>;
 
+  const withWallet = (screen) => <WalletProvider userId={user.id} courseList={courseList}>{screen}</WalletProvider>;
+
   if (panel !== null) {
-    return <>
+    return withWallet(<>
       {demoMode && <DemoBar role="profesor" />}
       <Suspense fallback={<p className="teacher-wait">Abriendo el panel…</p>}>
         <TeacherPanel
@@ -165,18 +174,18 @@ export default function App() {
         />
       </Suspense>
       {extras}
-    </>;
+    </>);
   }
 
   if (!course) {
-    return <>
+    return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
       <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} userId={user.id} />
       {extras}
-    </>;
+    </>);
   }
 
-  return <>
+  return withWallet(<>
     {demoMode && <DemoBar role="alumno" />}
     <LearningApp
       key={course.id}
@@ -189,25 +198,35 @@ export default function App() {
       user={user}
     />
     {extras}
-  </>;
+  </>);
+}
+
+// Materias sin glosario propio (las creadas desde PDF): sus conceptos hacen de diccionario.
+function glossaryOf(data) {
+  if (data.glossary) return data.glossary;
+  const list = data.modules.flatMap((m) => m.notes).filter(([term]) => term.length > 2 && term.split(' ').length <= 4 && !/[|:]/.test(term));
+  return list.length ? Object.fromEntries(list.map(([term, text]) => [term, [text]])) : undefined;
 }
 
 function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCourse, onLeaveClass, user }) {
   const data = course.data;
   const { signOut } = useAuth();
   const [state, progress] = useProgress(course.progressKey, user.id, course.id);
+  const wallet = useWallet();
+  useEffect(() => { wallet.setCourseXp(course.id, state.xp); }, [course.id, state.xp, wallet.setCourseXp]);
   const [tab, setTab] = useState('route');
   const [layer, setLayer] = useState(null);
   const [result, setResult] = useState(null);
   const [quitting, setQuitting] = useState(false);
   // Punch y su peluche estrenan ropa en cada lección
   const [look, setLook] = useState(() => deal('outfit'));
+  const outfit = wallet.equip.outfit || look;
   const atHome = !layer;
   useEffect(() => { if (atHome) setLook(deal('outfit')); }, [atHome]);
   const modules = data.modules;
   // Nivel con el que empezó la sesión: si sube al terminar, se celebra.
   const startLevel = useRef(null);
-  const inSession = layer?.type === 'quiz' || layer?.type === 'study' || layer?.type === 'flash';
+  const inSession = ['quiz', 'flash', 'game'].includes(layer?.type);
   if (inSession && startLevel.current == null) startLevel.current = levelInfo(state.xp).level;
 
   function closeResult() {
@@ -229,54 +248,48 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     return () => { document.body.style.overflow = ''; };
   }, [layer]);
 
+  // Suma XP (el doble si la ayuda está activa) y la anota en las misiones del día.
+  const sessionXp = useRef(0);
+  function gain(n, extra) {
+    const xp = n * (wallet.boosted ? 2 : 1);
+    sessionXp.current += xp;
+    progress.addXp(xp);
+    wallet.track({ xp, ...extra });
+    return xp;
+  }
+  // Primera actividad del día: cuida la racha, con protectores si faltaste.
+  function startDay() {
+    const missed = missedDays(state.lastDate);
+    const saved = state.streak > 0 && missed > 0 && missed <= wallet.freeze;
+    if (saved) wallet.spendFreeze(missed);
+    progress.touchStreak(saved);
+  }
+
   function startLesson(module, lesson) {
     playSound('tap', state.sound);
-    if (course.id === 'methodology') {
-      progress.touchStreak();
-      setLayer({ type: 'study', session: methodologySession(module.id, lesson.kind) });
-      return;
-    }
-    setLayer({ type: 'intro', module, lesson });
+    // Las materias interactivas enseñan dentro de la lección; las demás muestran antes las ideas clave.
+    if (data.rich) launch(module, lesson);
+    else setLayer({ type: 'intro', module, lesson });
   }
 
   function launch(module, lesson) {
-    const items = lessonItems(data, module.id, lesson.kind, 8);
-    progress.touchStreak();
-    setLayer({ type: 'quiz', items, meta: { mode: 'lesson', title: module.title, moduleId: module.id, lessonId: lesson.id } });
-  }
-
-  function finishStudy(r) {
-    const session = layer?.session;
-    const total = Math.max(1, r.total || 0);
-    const ratio = (r.correct || 0) / total;
-    if (session?.lessonId && ratio >= 0.6) progress.markLesson(session.lessonId);
-    const xp = ratio >= 0.8 ? 18 : ratio >= 0.6 ? 12 : 7;
-    progress.addXp(xp);
-    playSound('complete', state.sound);
-    setResult({ ...r, total, xp: xp + (r.correct || 0) * 2, meta: { mode: session?.lessonId ? 'lesson' : 'study', title: session?.title, moduleId: session?.moduleId, lessonId: session?.lessonId } });
-    setLayer({ type: 'result' });
-  }
-
-  function recoveryMode() {
-    progress.touchStreak();
-    setLayer({ type: 'study', session: recoverySession });
+    const items = lesson.seq
+      ? lesson.seq.map((x) => (typeof x === 'object' ? x : itemByQuestionId(data, x))).filter(Boolean)
+      : lessonItems(data, module.id, lesson.kind, 8);
+    startItems(items, { mode: 'lesson', title: module.title, moduleId: module.id, lessonId: lesson.id });
   }
 
   function handleProgress(item, id, ok) {
     progress.updateMastery(item.m, ok);
+    progress.review(id, ok);
     if (course.classId) logAnswer(user.id, course.classId, { m: item.m, q: id, ok });
     const legacyId = allItems(data).indexOf(item);
     if (ok) {
       progress.clearMistake(id, legacyId);
-      progress.addXp(3);
+      gain(3, { right: 1 });
     } else {
       progress.addMistake(id, legacyId);
     }
-  }
-
-  function handleStudyProgress(item, id, ok) {
-    progress.updateMastery(item.m, ok);
-    if (ok) progress.addXp(2);
   }
 
   function finishSession(r) {
@@ -292,38 +305,26 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       xp = ratio >= 0.7 ? 30 : 10;
       progress.addExam({ date: new Date().toISOString(), pct: Math.round(ratio * 100), answers: r.answers });
     }
-    progress.addXp(xp);
+    gain(xp, meta.mode === 'lesson' && ratio >= 0.7 ? { lessons: 1 } : undefined);
     playSound('complete', state.sound);
-    // En pantalla se muestra todo lo ganado: +3 por acierto (handleProgress) + bono final.
-    setResult({ ...r, total, correct, xp: xp + correct * 3, meta });
+    setResult({ ...r, total, correct, xp: sessionXp.current, meta });
     setLayer({ type: 'result' });
   }
 
   function startItems(items, meta) {
-    progress.touchStreak();
+    startDay();
+    sessionXp.current = 0;
     setResult(null);
     setLayer({ type: 'quiz', items, meta });
   }
 
   function adaptive() {
-    if (course.id === 'methodology') {
-      const id = weak[0]?.id || 'problema';
-      progress.touchStreak();
-      setLayer({ type: 'study', session: methodologySession(id, 'practice') });
-      return;
-    }
     const ids = weak.map((x) => x.id);
     const pool = allItems(data).filter((q) => ids.includes(q.m));
     startItems(shuffle(pool).slice(0, 12), { mode: 'adaptive', title: 'Repaso adaptativo' });
   }
 
   function cases() {
-    if (course.id === 'methodology') {
-      const id = weak[0]?.id || 'problema';
-      progress.touchStreak();
-      setLayer({ type: 'study', session: methodologySession(id, 'case') });
-      return;
-    }
     startItems(shuffle(data.cases).slice(0, 12), { mode: 'cases', title: 'Casos de estudio' });
   }
 
@@ -336,16 +337,37 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     startItems(shuffle(pool).slice(0, 15), { mode: 'mistakes', title: 'Reparar errores' });
   }
 
+  // Retos que ya toca repasar, según cuándo los respondiste por última vez.
+  const due = useMemo(() => dueIds(state.seen).map((id) => itemByQuestionId(data, id)).filter(Boolean), [state.seen, data]);
+  function review() { startItems(due.slice(0, 12), { mode: 'review', title: 'Repaso de hoy' }); }
+
+  const playGame = (id) => { playSound('tap', state.sound); sessionXp.current = 0; setLayer({ type: 'game', id }); };
+  // Los juegos dan XP hasta un tope diario. Devuelve lo que se muestra al terminar.
+  const finishGame = (id, score, xp) => {
+    startDay();
+    const key = bestKey(id, course);
+    const old = wallet.best[key] || 0;
+    wallet.saveBest(key, score);
+    const base = Math.min(xp, wallet.gameXpLeft);
+    const got = gain(base, { games: 1, gameXp: base });
+    return { xp: got, record: score > old, best: Math.max(old, score) };
+  };
+  const finishRef = useRef();
+  finishRef.current = finishGame;
+  const onGameEnd = useCallback((...args) => finishRef.current(...args), []);
+
+  const examSize = data.rich ? 20 : 30;
+  const examPool = allItems(data).filter((q) => q.type !== 'match');
   function exam() {
     const out = [];
-    const core = [...data.questions, ...data.cases];
+    const core = [...data.questions, ...data.cases].filter((q) => q.type !== 'match');
     for (const m of modules) {
       out.push(...shuffle(core.filter((q) => q.m === m.id)).slice(0, 3));
     }
     out.push(...shuffle([...data.orders, ...data.selects]).slice(0, 3));
     const used = new Set(out);
-    if (out.length < 30) out.push(...shuffle(allItems(data).filter((q) => !used.has(q))).slice(0, 30 - out.length));
-    startItems(shuffle(out).slice(0, 30), { mode: 'exam', title: `Simulacro · ${course.shortName}` });
+    if (out.length < examSize) out.push(...shuffle(examPool.filter((q) => !used.has(q))).slice(0, examSize - out.length));
+    startItems(shuffle(out).slice(0, examSize), { mode: 'exam', title: `Simulacro · ${course.shortName}` });
   }
 
   const pastQuestions = (data.questions || []).filter((q) => q.past).sort((a, b) => a.past - b.past);
@@ -354,11 +376,6 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   }
 
   function unitReview(m) {
-    if (course.id === 'methodology') {
-      progress.touchStreak();
-      setLayer({ type: 'study', session: methodologySession(m.id, 'case') });
-      return;
-    }
     const pool = allItems(data).filter((q) => q.m === m.id);
     startItems(shuffle(pool).slice(0, 10), { mode: 'unit-review', title: `Dominio: ${m.title}` });
   }
@@ -377,13 +394,20 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   const closeLayer = () => { startLevel.current = null; setQuitting(false); setLayer(null); };
   // Cerrar a mitad de una lección pide confirmación; con «atrás» ocurre lo mismo.
   const quit = () => {
-    if (layer?.type === 'quiz' || layer?.type === 'study') { setQuitting((open) => !open); return false; }
-    if (layer?.type === 'result' || layer?.type === 'flash') { closeResult(); return true; }
+    if (layer?.type === 'quiz') { setQuitting((open) => !open); return false; }
+    if (['result', 'flash', 'game'].includes(layer?.type)) { closeResult(); return true; }
     closeLayer();
     return true;
   };
   useBackClose(!!layer, quit);
-  const examCount = Math.min(30, allItems(data).length);
+  const examCount = Math.min(examSize, examPool.length);
+  const openShop = () => changeTab('shop');
+  const glossary = useMemo(() => glossaryOf(data), [data]);
+  const voice = data.hints === 'always' ? 'en-US' : undefined;
+  const words = useMemo(() => ({ glossary, rich: data.rich, seen: state.seen._w, learn: progress.learnWord, voice }), [glossary, data.rich, state.seen._w, voice]); // eslint-disable-line react-hooks/exhaustive-deps
+  const navTab = ['errors', 'exam'].includes(tab) ? 'practice' : tab;
+  const badges = { practice: due.length, shop: wallet.questsReady };
+  const backToPractice = <button className="btn btn-ghost btn-sm back-link" onClick={() => changeTab('practice')}>Volver a Practicar</button>;
 
   const mistakesByTopic = Object.entries(state.mistakes.reduce((acc, id) => {
     const topic = itemByQuestionId(data, id)?.m;
@@ -391,17 +415,17 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     return acc;
   }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
-  return <div className="app">
+  return <Words.Provider value={words}><div className="app">
     <DesktopSidebar
-      active={tab}
+      active={navTab}
       onChange={changeTab}
-      badges={{ errors: state.mistakes.length }}
+      badges={badges}
       course={course}
       onCourseChange={onCourseChange}
       onAccount={() => setLayer({ type: 'account' })}
       onImport={onImport}
     />
-    <TopBar state={state} course={course} onCourseChange={onCourseChange} />
+    <TopBar state={state} course={course} onCourseChange={onCourseChange} onShop={openShop} />
 
     <div className="app-body">
       <main className="app-main">
@@ -420,20 +444,26 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
             <div>
               <span className="eyebrow">Práctica · {course.shortName}</span>
               <h1>Centro de práctica</h1>
-              <p>Repasa lo que más te cuesta o entra directo a los casos.</p>
+              <p>Repasar en el momento justo es lo que hace que no se te olvide.</p>
             </div>
-            <Mascot clip="lift" outfit="sport" />
+            <Mascot clip="lift" outfit={wallet.equip.outfit || 'sport'} />
           </header>
           <div className="hub-list">
-            {course.id === 'methodology' && <HubCard tone="var(--orange)" icon="target" title="Modo recuperación" text="15–20 min: paradigmas, población/muestra, cálculo muestral, H0/H1, preguntas y objetivos." onClick={recoveryMode} />}
-            <HubCard feature tone="var(--color-eager-green)" icon="target" title="Repaso adaptativo" text="Prioriza automáticamente tus tres módulos más débiles." onClick={adaptive} />
-            <HubCard tone="var(--color-spark-blue)" icon="case" title="Casos de estudio" text={course.practiceDescription} onClick={cases} />
-            <HubCard tone="var(--purple)" icon="cards" title="Tarjetas" text="Recuerdo rápido: repite las tarjetas que te cuestan." onClick={() => setLayer({ type: 'flash' })} />
-            <HubCard tone="var(--red)" icon="errors" title="Errores guardados" text={state.mistakes.length ? `${state.mistakes.length} preguntas esperando otra oportunidad.` : 'No tienes errores pendientes.'} onClick={mistakes} />
+            <HubCard feature tone="var(--color-eager-green)" icon="clock" title="Repaso de hoy" text={due.length ? `${due.length} ${due.length === 1 ? 'reto está' : 'retos están'} a punto de olvidarse. Repásalos ahora.` : 'Estás al día. Los retos vuelven aquí a los 1, 3, 7, 16 y 35 días.'} onClick={due.length ? review : adaptive} />
+            <HubCard tone="var(--orange)" icon="target" title="Puntos débiles" text="Retos de las tres unidades que más te cuestan." onClick={adaptive} />
+            {data.cases.length > 0 && <HubCard tone="var(--color-spark-blue)" icon="case" title="Casos de estudio" text={course.practiceDescription} onClick={cases} />}
+            <HubCard tone="var(--red)" icon="errors" title="Errores guardados" text={state.mistakes.length ? `${state.mistakes.length} ${state.mistakes.length === 1 ? 'reto espera' : 'retos esperan'} otra oportunidad.` : 'No tienes errores pendientes.'} onClick={() => changeTab('errors')} />
+            {glossary && <HubCard tone="var(--color-spark-blue)" icon="book" title="Palabras" text={`${Object.keys(glossary).length} palabras con su significado y un ejemplo.`} onClick={() => setLayer({ type: 'words' })} />}
+            <HubCard tone="var(--purple)" icon="cards" title="Tarjetas" text="Recuerdo rápido: repite las que te cuestan." onClick={() => setLayer({ type: 'flash' })} />
+            <HubCard tone="var(--gold-lip)" icon="exam" title="Simulacro de examen" text={`${examCount} retos de todas las unidades, sin pistas.`} onClick={() => changeTab('exam')} />
           </div>
         </section>}
 
+        {tab === 'games' && <Suspense fallback={<p className="teacher-wait">Abriendo los juegos…</p>}><GamesHub course={course} onPlay={playGame} /></Suspense>}
+        {tab === 'shop' && <Suspense fallback={<p className="teacher-wait">Abriendo la tienda…</p>}><Shop sound={state.sound} /></Suspense>}
+
         {tab === 'errors' && <section className="hub">
+          {backToPractice}
           <header className="hub-hero" style={{ '--tone': 'var(--orange)' }}>
             <div>
               <span className="eyebrow">Errores · {course.shortName}</span>
@@ -457,6 +487,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
         </section>}
 
         {tab === 'exam' && <section className="hub">
+          {backToPractice}
           <header className="hub-hero" style={{ '--tone': 'var(--gold)' }}>
             <div>
               <span className="eyebrow">Simulacro · {course.shortName}</span>
@@ -486,23 +517,25 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
         moduleTitle={(id) => moduleTitle(data, id)}
         onCourseChange={onCourseChange}
         onAdaptive={adaptive}
-        onCases={cases}
+        onCases={data.cases.length ? cases : null}
+        onShop={openShop}
         onFlash={() => setLayer({ type: 'flash' })}
         onSound={() => progress.setSound(!state.sound)}
         onImport={onImport}
       />
     </div>
 
-    <BottomNav active={tab} onChange={changeTab} badges={{ errors: state.mistakes.length }} onAccount={() => setLayer({ type: 'account' })} />
+    <BottomNav active={navTab} onChange={changeTab} badges={badges} onAccount={() => setLayer({ type: 'account' })} />
 
-    {layer && <Look.Provider value={look}><div className="layer">
+    {layer && <Look.Provider value={outfit}><div className="layer">
       {layer.type === 'intro' && <LessonIntro module={layer.module} lesson={layer.lesson} onStart={() => launch(layer.module, layer.lesson)} onClose={closeLayer} />}
       {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
-      {layer.type === 'study' && <MethodologyStudyEngine session={layer.session} state={state} onProgress={handleStudyProgress} onFinish={finishStudy} onClose={quit} />}
       {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={quit} />}
       {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={state.xp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
       {layer.type === 'levelup' && <LevelUp level={layer.level} courseName={course.shortName} lessonsDone={state.lessonDone.length} sound={state.sound} onClose={closeLayer} />}
-      {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={progress.addXp} onClose={closeResult} />}
+      {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={(n) => gain(n)} onClose={closeResult} />}
+      {layer.type === 'words' && <WordBook glossary={glossary} seen={state.seen._w} voice={voice} onClose={closeLayer} onFlash={() => setLayer({ type: 'flash' })} />}
+      {layer.type === 'game' && <Suspense fallback={<p className="teacher-wait">Preparando el juego…</p>}><Game id={layer.id} course={course} sound={state.sound} onFinish={onGameEnd} onClose={quit} /></Suspense>}
       {layer.type === 'emptyErrors' && <div className="empty-state">
         <Mascot clip="toyBanana" />
         <h2>No tienes errores pendientes</h2>
@@ -521,7 +554,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       />}
       {quitting && <QuitDialog onStay={() => setQuitting(false)} onQuit={closeLayer} />}
     </div></Look.Provider>}
-  </div>;
+  </div></Words.Provider>;
 }
 
 function HubCard({ tone, icon, title, text, onClick, feature = false }) {

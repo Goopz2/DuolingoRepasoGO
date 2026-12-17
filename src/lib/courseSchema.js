@@ -11,6 +11,7 @@
 //   flashcards:[[frente, reverso], ...],
 //   lesson_defs: { [moduleId]: [{ id, kind: 'learn'|'practice'|'case', name }] }
 // }
+import { isInteractive } from './answers.js';
 import { allItems, questionId } from '../utils/questions.js';
 
 export const MODULE_COLORS = ['#58cc02', '#1cb0f6', '#ce82ff', '#ff9600', '#ff4b4b', '#2b70c9', '#ffc800', '#00cd9c'];
@@ -51,11 +52,13 @@ export function normalizeCourseData(raw = {}) {
     const originalId = asArray(raw.modules)[i]?.id;
     const given = asArray(raw.lesson_defs?.[m.id] || raw.lesson_defs?.[originalId]);
     lessonDefs[m.id] = given.length
-      ? given.map((l, i) => ({ id: l.id || `${m.id}-${l.kind || 'learn'}-${i}`, kind: l.kind || 'learn', name: l.name || 'Lección' }))
+      ? given.map((l, i) => ({ id: l.id || `${m.id}-${l.kind || 'learn'}-${i}`, kind: l.kind || 'learn', name: l.name || 'Lección', ...(Array.isArray(l.seq) ? { seq: l.seq } : {}) }))
       : LESSON_KINDS.map(([kind, name]) => ({ id: `${m.id}-${kind}`, kind, name }));
   }
 
   return {
+    ...(raw.rich ? { rich: true, hints: raw.hints } : {}),
+    ...(raw.glossary && typeof raw.glossary === 'object' ? { glossary: raw.glossary } : {}),
     modules,
     questions: asArray(raw.questions).map(fixM),
     cases: asArray(raw.cases).map((c) => ({ type: 'case', ...fixM(c) })),
@@ -86,6 +89,7 @@ export function validateCourseData(data) {
       const where = `${listName}[${index}]`;
       if (!moduleIds.has(item.m)) errors.push(`${where} apunta a un módulo inexistente (${item.m}).`);
       if (!item.q) errors.push(`${where} no tiene pregunta.`);
+      if (isInteractive(item) || (listName === 'questions' && ['multi', 'order'].includes(item.type))) continue;
       if ((listName === 'questions' || listName === 'cases') && (!Array.isArray(item.o) || !Number.isInteger(item.a) || item.a < 0 || item.a >= item.o.length)) {
         errors.push(`${where} tiene una respuesta fuera de rango.`);
       }

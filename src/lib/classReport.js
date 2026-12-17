@@ -1,4 +1,5 @@
 // Cálculos del panel del profesor, separados de la pantalla para poder probarlos.
+import { answerText as fullAnswer } from './answers.js';
 import { allItems, questionId } from '../utils/questions.js';
 
 const DAY = 86_400_000;
@@ -40,11 +41,10 @@ export function summarize(report, data, now = Date.now()) {
   };
 }
 
-export function answerText(item) {
-  if (item.items) return item.items.join(' → ');
-  if (Array.isArray(item.a)) return item.a.map((i) => item.o[i]).join(' · ');
-  return item.o?.[item.a] ?? '';
-}
+// En el panel los textos van sin formato: se quitan las marcas de negrita, código y matemáticas.
+const plain = (text) => String(text ?? '').replace(/frac\(([^()]*)\)\(([^()]*)\)/g, '$1/$2').replace(/\*\*(\S[^*]*\S|\S)\*\*/g, '$1').replace(/[`$]/g, '');
+export const answerText = (item) => (item.type === 'code' ? fullAnswer(item) : plain(fullAnswer(item)));
+export const questionText = (item) => (item.type === 'gen' ? 'Ejercicio con números distintos cada vez' : plain(`${item.scenario ? `${item.scenario} ` : ''}${item.q || item.listen || ''}`));
 
 // Excel en español separa con punto y coma. El apóstrofo evita que un nombre como «=A1» se ejecute como fórmula.
 export function studentsCsv(students, totalLessons) {

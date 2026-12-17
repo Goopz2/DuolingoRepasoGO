@@ -125,7 +125,17 @@ export function rowToState(row) {
   return state;
 }
 
-export async function hydrateAllCoursesFromCloud(userId, courseList) {
+// XP ganado en materias que ya no están en la app: sigue sirviendo en la tienda.
+const otherXpKey = (userId) => `repaso-go-other-xp::${userId}`;
+export function readOtherXp(userId) {
+  try { return Number(localStorage.getItem(otherXpKey(userId))) || 0; } catch { return 0; }
+}
+
+// La billetera de la tienda viaja como una fila más de `progress`, sin tablas nuevas.
+export const WALLET = { id: 'wallet', progressKey: 'repaso-go-wallet-v1' };
+
+export async function hydrateAllCoursesFromCloud(userId, list) {
+  const courseList = [...list, WALLET];
   if (!supabaseConfigured || !userId) return;
   try {
     const { data, error } = await supabase.from('progress').select('*').eq('user_id', userId);
@@ -134,6 +144,9 @@ export async function hydrateAllCoursesFromCloud(userId, courseList) {
       return;
     }
     const byCourse = Object.fromEntries((data || []).map((row) => [row.course_id, row]));
+    const known = new Set(courseList.map((c) => c.id));
+    const other = (data || []).filter((row) => !known.has(row.course_id)).reduce((sum, row) => sum + (row.xp || 0), 0);
+    try { localStorage.setItem(otherXpKey(userId), String(other)); } catch { /* sin almacenamiento */ }
     for (const course of courseList) {
       const scopedKey = ensureScopedProgress(course.progressKey, userId);
       const row = byCourse[course.id];

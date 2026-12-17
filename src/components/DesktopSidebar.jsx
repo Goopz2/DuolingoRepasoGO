@@ -1,11 +1,9 @@
 import Brand from './Brand';
 import Icon from './Icon';
-import Avatar from './Avatar';
+import { MyAvatar } from './Avatar';
 import { navItems } from './navItems';
-import { useAuth } from '../contexts/AuthContext';
 
 export default function DesktopSidebar({ active, onChange, badges = {}, course, onCourseChange, onAccount, onImport }) {
-  const { profile } = useAuth();
   return (
     <aside className="sidebar">
       <Brand onClick={() => onChange('route')} />
@@ -25,7 +23,7 @@ export default function DesktopSidebar({ active, onChange, badges = {}, course, 
           </button>
         ))}
         <button className="sidebar-link" onClick={onAccount} title="Perfil">
-          <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} size={32} />
+          <MyAvatar size={38} />
           <span className="label">Perfil</span>
         </button>
       </nav>

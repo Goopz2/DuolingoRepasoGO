@@ -1,11 +1,11 @@
 import homeIcon from '../assets/navigation/home.svg';
 import practiceIcon from '../assets/navigation/practice.svg';
-import errorsIcon from '../assets/navigation/errors.svg';
-import examIcon from '../assets/navigation/exam.svg';
+import gamesIcon from '../assets/navigation/games.svg';
+import shopIcon from '../assets/navigation/shop.svg';
 
 export const navItems = [
   { id: 'route', label: 'Aprender', icon: homeIcon },
   { id: 'practice', label: 'Practicar', icon: practiceIcon },
-  { id: 'errors', label: 'Errores', icon: errorsIcon },
-  { id: 'exam', label: 'Examen', icon: examIcon }
+  { id: 'games', label: 'Juegos', icon: gamesIcon },
+  { id: 'shop', label: 'Tienda', icon: shopIcon }
 ];

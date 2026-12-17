@@ -1,5 +1,6 @@
 import Icon from './Icon';
 import Mascot from './Mascot';
+import Rich from './Rich';
 
 export default function Guidebook({ module, onClose, onPractice }) {
   return <div className="layer-page">
@@ -17,7 +18,7 @@ export default function Guidebook({ module, onClose, onPractice }) {
       <h2 className="section-label">Lo que debes dominar</h2>
       <div className="concepts">
         {module.notes.map(([a, b], i) => (
-          <article className="concept" key={a}><h3><span>{String(i + 1).padStart(2, '0')}</span>{a}</h3><p>{b}</p></article>
+          <article className="concept" key={a}><h3><span>{String(i + 1).padStart(2, '0')}</span>{a}</h3><p><Rich>{b}</Rich></p></article>
         ))}
       </div>
       <div className="sticky-cta"><button className="btn btn-wide" onClick={onPractice}>Practicar esta unidad</button></div>

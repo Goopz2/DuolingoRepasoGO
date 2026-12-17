@@ -27,6 +27,7 @@ export function optionOrder(options) {
 export function withShuffledOptions(item) {
   if (!Array.isArray(item?.o)) return item;
   const order = optionOrder(item.o);
+  if (item.type && !['multi', 'case'].includes(item.type)) return item;
   const a = Array.isArray(item.a) ? item.a.map((x) => order.indexOf(x)).sort((x, y) => x - y) : order.indexOf(item.a);
   return { ...item, o: order.map((i) => item.o[i]), a };
 }
@@ -65,6 +66,8 @@ export function lessonItems(data, moduleId, kind, count = 8) {
   const cases = (data.cases || []).filter((q) => q.m === moduleId);
   const orders = (data.orders || []).filter((q) => q.m === moduleId);
   const multi = (data.selects || []).filter((q) => q.m === moduleId);
+  // Materias interactivas: todo está en `questions`; el reto final mezcla la unidad completa.
+  if (data.rich && kind === 'case') return shuffle(recall).slice(0, Math.min(count + 2, recall.length));
   let pool = kind === 'case' ? [...cases, ...recall.slice(0, 3)] : kind === 'practice' ? [...recall, ...orders, ...multi] : recall;
   if (pool.length < count) pool = [...pool, ...recall, ...cases, ...orders, ...multi];
   // Evita que el mismo objeto aparezca dos veces en una sesión por el relleno anterior.

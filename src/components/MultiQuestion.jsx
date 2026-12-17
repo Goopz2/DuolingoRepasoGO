@@ -1,10 +1,11 @@
 import Icon from './Icon';
 import Speech from './Speech';
+import Rich from './Rich';
 
-export default function MultiQuestion({ item, selected, onToggle, locked, showResult, ok }) {
+export default function MultiQuestion({ item, selected, onToggle, locked, showResult, ok, links }) {
   return <>
     <h1 className="challenge-title">Marca todas las correctas</h1>
-    <Speech ok={showResult ? ok : undefined}>{item.q}</Speech>
+    <Speech ok={showResult ? ok : undefined} text={item.q}><Rich links={links}>{item.q}</Rich></Speech>
     <div className="choices">
       {item.o.map((option, i) => {
         const on = selected.includes(i);
@@ -13,7 +14,7 @@ export default function MultiQuestion({ item, selected, onToggle, locked, showRe
         return (
           <button key={i} disabled={locked} className={`choice ${cls}`} onClick={() => onToggle(i)} aria-pressed={on}>
             <span className="check-box">{(on || (showResult && item.a.includes(i))) && <Icon name="check" size={18} />}</span>
-            <span>{option}</span>
+            <span><Rich links={false}>{option}</Rich></span>
           </button>
         );
       })}

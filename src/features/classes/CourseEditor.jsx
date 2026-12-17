@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Icon from '../../components/Icon';
 import { classError } from '../../lib/classes';
-import { answerText } from '../../lib/classReport';
+import { answerText, questionText } from '../../lib/classReport';
+import { isInteractive } from '../../lib/answers';
 import { questionId } from '../../utils/questions';
 import { checkItem } from './checkItem';
 
@@ -67,15 +68,15 @@ export default function CourseEditor({ data, draft, onSave, onDirty }) {
     <ul className="items">
       {rows.map((r) => <li key={`${r.list}-${r.index}`}>
         {open && !open.isNew && open.list === r.list && open.index === r.index
-          ? <ItemForm list={r.list} item={open.item} onApply={apply} onCancel={() => setOpen(null)} />
+          ? <ItemForm list={r.item.type === 'multi' ? 'selects' : r.item.type === 'order' ? 'orders' : r.list} item={open.item} onApply={apply} onCancel={() => setOpen(null)} />
           : <div className="item">
             <div>
-              <small>{KIND[r.list]}</small>
-              <p>{r.item.scenario ? `${r.item.scenario} ` : ''}{r.item.q}</p>
+              <small>{isInteractive(r.item) ? 'Interactiva' : KIND[r.item.type === 'multi' ? 'selects' : r.item.type === 'order' ? 'orders' : r.list]}</small>
+              <p>{questionText(r.item)}</p>
               <p className="item-answer"><Icon name="check" size={16} /> {answerText(r.item)}</p>
             </div>
             <div className="item-actions">
-              <button className="btn btn-outline btn-sm" disabled={Boolean(open)} onClick={() => setOpen({ ...r, item: { ...r.item, id: questionId(work, r.item) } })}>Editar</button>
+              {!isInteractive(r.item) && <button className="btn btn-outline btn-sm" disabled={Boolean(open)} onClick={() => setOpen({ ...r, item: { ...r.item, id: questionId(work, r.item) } })}>Editar</button>}
               <button className="icon-btn" disabled={Boolean(open)} aria-label="Borrar pregunta" onClick={() => remove(r)}><Icon name="trash" size={20} /></button>
             </div>
           </div>}

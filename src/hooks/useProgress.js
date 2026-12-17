@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, supabaseConfigured } from '../lib/supabaseClient';
+import { schedule } from '../lib/srs';
 import { ensureScopedProgress, freshProgress, hasPendingSync, readLocalProgress, rowToState, setPendingSync, stateToRow, today, writeLocalProgress } from '../lib/progressSync';
 
 function dayNumber(dateString) {
@@ -92,7 +93,8 @@ export function useProgress(storageKey, userId, courseId) {
         return { ...s, xp: s.xp + n, todayDate: t, todayXp: s.todayDate === t ? s.todayXp + n : n };
       });
     },
-    touchStreak() {
+    // saved: un protector de racha cubrió los días que faltaron
+    touchStreak(saved = false) {
       setState((s) => {
         const t = today();
         if (s.lastDate === t) return s;
@@ -101,7 +103,7 @@ export function useProgress(storageKey, userId, courseId) {
           const current = dayNumber(t);
           const previous = dayNumber(s.lastDate);
           const distance = current != null && previous != null ? current - previous : null;
-          streak = distance === 1 ? s.streak + 1 : 1;
+          streak = distance === 1 || saved ? s.streak + 1 : 1;
         }
         return { ...s, lastDate: t, streak };
       });
@@ -115,6 +117,8 @@ export function useProgress(storageKey, userId, courseId) {
         return { ...s, mastery: { ...s.mastery, [id]: v }, seen: { ...s.seen, [id]: (s.seen[id] || 0) + 1 } };
       });
     },
+    review(id, ok) { setState((s) => ({ ...s, seen: schedule(s.seen, id, ok) })); },
+    learnWord(term) { setState((s) => (s.seen._w?.includes(term) ? s : { ...s, seen: { ...s.seen, _w: [...(s.seen._w || []), term] } })); },
     addMistake(id, legacyId) {
       setState((s) => {
         const cleaned = s.mistakes.filter((x) => x !== legacyId);
