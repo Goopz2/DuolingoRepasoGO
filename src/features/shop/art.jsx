@@ -1,6 +1,4 @@
 // Avatares exclusivos y banners animados, dibujados en SVG. El movimiento está en styles/shop.css.
-import { PREMIUM } from './scenes';
-
 const eyes = (y, dx = 11, r = 5, c = '#2b2b2b') => [50 - dx, 50 + dx].map((x) => <g key={x} className="av-blink"><ellipse cx={x} cy={y} rx={r} ry={r * 1.2} fill={c} /><circle cx={x + 1.6} cy={y - 2} r={r * 0.34} fill="#fff" /></g>);
 const smile = (y, w = 8, c = '#2b2b2b') => <path d={`M${50 - w} ${y}Q50 ${y + w * 0.9} ${50 + w} ${y}`} fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" />;
 const cheeks = (y, c = '#ff8f8f', dx = 20) => [50 - dx, 50 + dx].map((x) => <ellipse key={x} cx={x} cy={y} rx="5" ry="3.4" fill={c} opacity=".7" />);
@@ -65,48 +63,13 @@ const ART = {
 export const isExclusive = (key) => Boolean(ART[key]);
 export const ExclusiveArt = ({ id }) => <svg className="av-art" viewBox="0 0 100 100" aria-hidden="true">{ART[id]}</svg>;
 
-const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, (i * 61.8) % 100, (i * 37.3) % 100));
-const star = 'M0-5L1.300-1.300 5 0 1.300 1.300 0 5-1.300 1.300-5 0-1.300-1.300Z';
-const SCENES = {
-  space: <>
-    <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
-      {list(26, (i, x, y) => <path key={i} className="tw" style={{ animationDelay: `${-i * 0.37}s` }} d={star} fill="#fff" transform={`translate(${x * 4} ${y * 1.6}) scale(${0.35 + (i % 3) * 0.22})`} />)}
-      <g className="float"><circle cx="318" cy="46" r="24" fill="#ff9600" /><path d="M318 22a24 24 0 0 1 0 48c9-12 9-36 0-48Z" fill="#e08600" /><ellipse cx="318" cy="47" rx="39" ry="8" fill="none" stroke="#ffd166" strokeWidth="5" transform="rotate(-16 318 47)" /><path d="M295 40a24 24 0 0 1 46 0Z" fill="#ff9600" /></g>
-      <circle cx="60" cy="150" r="46" fill="#3c2f8f" /><circle cx="44" cy="130" r="8" fill="#33277d" /><circle cx="76" cy="138" r="11" fill="#33277d" />
-    </svg>
-    <i className="rocket"><svg viewBox="0 0 60 30"><path className="flame" d="M14 10L0 15l14 5Z" fill="#ffc800" /><path d="M12 5h24c12 0 20 6 22 10-2 4-10 10-22 10H12Z" fill="#fff" /><path d="M46 7c6 2 10 5 12 8-2 3-6 6-12 8Z" fill="#ff4b4b" /><circle cx="34" cy="15" r="5" fill="#1cb0f6" /><path d="M12 5L6 0v8ZM12 25l-6 5v-8Z" fill="#ff4b4b" /></svg></i>
-  </>,
-  ocean: <>
-    <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">
-      {list(4, (i) => <path key={i} className="ray" style={{ animationDelay: `${-i * 1.3}s` }} d={`M${40 + i * 100} -10l40 0 60 190h-70Z`} fill="#fff" opacity=".1" />)}
-      <path d="M0 150q60-18 130-6t150-4 120 2v30H0Z" fill="#f4d58d" /><g className="weed">{[40, 58, 340, 360].map((x, i) => <path key={x} d={`M${x} 156q-10-20 0-38t2-${24 + i * 4}`} stroke="#22b573" strokeWidth="7" fill="none" strokeLinecap="round" />)}</g>
-      {list(9, (i, x) => <circle key={i} className="bubble" style={{ animationDelay: `${-i * 0.9}s` }} cx={x * 4} cy="165" r={3 + (i % 3) * 2} fill="none" stroke="#fff" strokeWidth="2" opacity=".7" />)}
-    </svg>
-    {[['#ff9600', '#fff', 22, 9, 0], ['#ffc800', '#ff9600', 52, 13, -5], ['#ff6b9d', '#fff', 68, 11, -8]].map(([a, b, top, d, w]) => <i key={top} className="fish" style={{ top: `${top}%`, animationDuration: `${d}s`, animationDelay: `${w}s` }}><svg viewBox="0 0 44 26"><path d="M12 13L0 3v20Z" fill={a} /><ellipse cx="26" cy="13" rx="17" ry="11" fill={a} /><path d="M22 3q6 10 0 20h6q6-10 0-20Z" fill={b} /><circle cx="36" cy="10" r="2.600" fill="#23262b" /></svg></i>)}
-  </>,
-  forest: <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">
-    <circle cx="330" cy="36" r="18" fill="#fff6c9" /><path d="M0 110q70-40 140-14t130-10 130 14v60H0Z" fill="#3f9142" />
-    {[20, 70, 118, 250, 300, 352].map((x, i) => <g key={x} className="sway" style={{ animationDelay: `${-i * 0.7}s` }}><path d={`M${x + 12} 150v-16`} stroke="#6b4526" strokeWidth="6" /><path d={`M${x - 10} 138l22-32 22 32ZM${x - 5} 118l17-28 17 28ZM${x} 100l12-22 12 22Z`} fill={i % 2 ? '#2c7a3a' : '#256b33'} /></g>)}
-    <path d="M0 142q100-14 200 0t200-4v30H0Z" fill="#58a700" />
-    {list(12, (i, x, y) => <circle key={i} className="fly" style={{ animationDelay: `${-i * 0.8}s` }} cx={x * 4} cy={60 + y * 0.8} r="3" fill="#ffe66d" />)}
-  </svg>,
-  sunset: <>
-    <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice"><circle className="sun" cx="290" cy="104" r="40" fill="#ffe08a" /><path d="M0 118q60-26 120-8t120-8 160 14v50H0Z" fill="#8e3b6f" /><path d="M0 140q90-20 190-6t210-8v40H0Z" fill="#5f2a5c" />
-      <g className="birds" stroke="#5f2a5c" strokeWidth="3" fill="none" strokeLinecap="round"><path d="M60 40q6-8 12 0q6-8 12 0M96 56q5-6 10 0q5-6 10 0M110 30q5-6 10 0q5-6 10 0" /></g></svg>
-    {[[14, 34, 0], [34, 46, -18], [8, 60, -30]].map(([top, d, w]) => <i key={d} className="cloud" style={{ top: `${top}%`, animationDuration: `${d}s`, animationDelay: `${w}s` }} />)}
-  </>,
-  candy: <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">
-    <path d="M0 120q50-30 100 0t100 0 100 0 100 0v50H0Z" fill="#ffd1e6" /><path d="M0 140q50-20 100 0t100 0 100 0 100 0v30H0Z" fill="#fff" />
-    {[[60, 112, '#7ad7ff'], [330, 104, '#b48cff']].map(([x, y, c]) => <g key={x} className="sway"><path d={`M${x} ${y}v48`} stroke="#fff" strokeWidth="6" strokeLinecap="round" /><circle cx={x} cy={y - 18} r="24" fill={c} /><path d={`M${x} ${y - 18}m-14 0a14 14 0 1 1 14 14a9 9 0 1 1-4-17`} stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" /></g>)}
-    {list(20, (i, x) => <rect key={i} className="sprinkle" style={{ animationDelay: `${-i * 0.45}s` }} x={x * 4} y="-14" width="5" height="14" rx="2.500" fill={['#ffc800', '#7ad7ff', '#fff', '#b4f06b'][i % 4]} />)}
-  </svg>,
-  matrix: <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
-    {list(22, (i) => <text key={i} className="rain" style={{ animationDelay: `${-i * 1.1}s`, animationDuration: `${4 + (i % 5)}s` }} x={8 + i * 18} y="0" fill={i % 4 ? '#58cc02' : '#d7ffb8'}>{['{', '1', '0', 'if', '}', '=', '+', '0'].map((_, k, l) => <tspan key={k} x={8 + i * 18} dy="15" opacity={0.25 + k * 0.1}>{l[(k + i) % l.length]}</tspan>)}</text>)}
-  </svg>,
-  aurora: <>
-    <i className="band" style={{ '--c': '#37f0a5', '--d': '9s' }} /><i className="band" style={{ '--c': '#2bb7ff', '--d': '13s', left: '30%' }} /><i className="band" style={{ '--c': '#b06bff', '--d': '11s', left: '58%' }} />
-    <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">{list(16, (i, x, y) => <circle key={i} className="tw" style={{ animationDelay: `${-i * 0.5}s` }} cx={x * 4} cy={y * 0.9} r="1.600" fill="#fff" />)}<path d="M0 130l50-44 34 30 46-56 60 66 40-30 52 40 48-52 70 50v40H0Z" fill="#0b1d3a" /><path d="M130 60l-18 22 12 6 8-6 8 8 10-6ZM330 84l-16 17 11 4 7-5 9 4Z" fill="#e8f4ff" /></svg>
-  </>
+// Banners: paisajes pintados con scripts/banners.py. Encima solo se mueven capas livianas (styles/banners.css).
+const SCENES = import.meta.glob('../../assets/banners/*.webp', { eager: true, import: 'default' });
+const FX = { forest: 'rise', ocean: 'rise', sunset: 'twinkle', space: 'twinkle', city: 'twinkle', synth: 'twinkle', dojo: 'petals', aurora: 'glow', dawn: 'rise', constel: 'twinkle', legendary: 'rise' };
+export const Banner = ({ id }) => {
+  const src = SCENES[`../../assets/banners/${id}.webp`];
+  return src ? <span className={`banner banner-${id}`} aria-hidden="true">
+    <img src={src} alt="" loading="lazy" decoding="async" draggable="false" />
+    <i className={`fx fx-${FX[id]}`} /><i className={`fx fx-${FX[id]} is-two`} />
+  </span> : null;
 };
-Object.assign(SCENES, PREMIUM);
-export const Banner = ({ id }) => (SCENES[id] ? <span className={`banner banner-${id}`} aria-hidden="true">{SCENES[id]}</span> : null);

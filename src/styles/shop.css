@@ -61,51 +61,7 @@
 .av-fire { transform-origin: 50px 78px; animation: av-fire 2.2s ease-in-out infinite; }
 @keyframes av-fire { 0%, 40%, 100% { transform: scale(0); } 55% { transform: scale(1.25, 1.5); } 65% { transform: scale(1.1, 1.2); } 78% { transform: scale(.2); } }
 
-/* ---------- Banners animados ---------- */
-.banner { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.banner > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.banner i { position: absolute; display: block; }
-.banner i svg { display: block; width: 100%; height: auto; }
 .banner-view { position: relative; display: block; width: 100%; height: 112px; border-radius: 14px; overflow: hidden; }
-.banner-space { background: linear-gradient(160deg, #17153f, #2f2477 70%, #4b38a8); }
-.banner-ocean { background: linear-gradient(#2aa7e0, #0b5f9e 85%); }
-.banner-forest { background: linear-gradient(#8fd6f2, #c9efcf 70%); }
-.banner-sunset { background: linear-gradient(#5c3a8c, #d9577a 52%, #ff9a5c 82%); }
-.banner-candy { background: linear-gradient(#e0559b, #f58cc0); }
-.banner-matrix { background: linear-gradient(#06210f, #0a3318); }
-.banner-aurora { background: linear-gradient(#061431, #12356b); }
-.tw { animation: tw 2.6s ease-in-out infinite; }
-@keyframes tw { 50% { opacity: .2; } }
-.float { animation: float 6s ease-in-out infinite; }
-@keyframes float { 50% { transform: translateY(8px); } }
-.banner .rocket { width: 54px; left: -70px; top: 64%; animation: rocket 11s linear infinite; }
-@keyframes rocket { to { transform: translate(calc(100cqw + 160px), -90px) rotate(-8deg); } }
-.banner { container-type: size; }
-.flame { transform-origin: 14px 15px; animation: flame .18s ease-in-out infinite alternate; }
-@keyframes flame { from { transform: scaleX(.6); } }
-.ray { animation: tw 6s ease-in-out infinite; }
-.weed { transform-origin: 50% 100%; transform-box: fill-box; animation: weed 4s ease-in-out infinite; }
-@keyframes weed { 0%, 100% { transform: skewX(-4deg); } 50% { transform: skewX(4deg); } }
-.bubble { animation: bubble 7s linear infinite; }
-@keyframes bubble { to { transform: translate(14px, -190px); } }
-.banner .fish { left: -60px; width: 44px; animation: swim 10s linear infinite; }
-@keyframes swim { 50% { translate: 0 -10px; } to { transform: translateX(calc(100cqw + 120px)); } }
-.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite; }
-@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
-.fly { animation: fly 5s ease-in-out infinite; }
-@keyframes fly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 40% { opacity: 1; } 60% { opacity: .9; transform: translate(14px, -20px); } }
-.sun { animation: float 9s ease-in-out infinite; }
-.birds { animation: birds 18s linear infinite; }
-@keyframes birds { from { transform: translateX(-160px); } to { transform: translateX(420px); } }
-.banner .cloud { left: -130px; width: 110px; height: 22px; border-radius: 20px; background: rgba(255, 220, 220, .4); animation: cloud 40s linear infinite; }
-.banner .cloud::before { content: ''; position: absolute; left: 24px; bottom: 8px; width: 52px; height: 30px; border-radius: 30px; background: inherit; }
-@keyframes cloud { to { transform: translateX(calc(100cqw + 260px)); } }
-.sprinkle { transform-box: fill-box; transform-origin: center; animation: sprinkle 9s linear infinite; }
-@keyframes sprinkle { to { transform: translateY(190px) rotate(540deg); } }
-.rain { font: 700 14px var(--mono); animation: rain 5s linear infinite; }
-@keyframes rain { from { transform: translateY(-130px); } to { transform: translateY(170px); } }
-.banner .band { left: 0; top: -30%; width: 46%; height: 130%; border-radius: 50%; background: linear-gradient(transparent, var(--c), transparent); opacity: .5; filter: blur(14px); transform: skewX(-18deg); animation: band var(--d) ease-in-out infinite; }
-@keyframes band { 50% { transform: skewX(14deg) translateX(18%) scaleY(1.15); opacity: .8; } }
 
 /* Texto sobre un banner: siempre blanco, con un velo oscuro a la izquierda para leerlo bien. */
 .has-banner { position: relative; color: #fff; background: #23315c; }

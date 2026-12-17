@@ -1,0 +1,59 @@
+/* =========================================================
+   Banners: una imagen pintada y dos capas que solo se trasladan o cambian
+   de opacidad. Las mueve la tarjeta gráfica, sin volver a dibujar nada.
+   ========================================================= */
+.banner { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; background: #23315c; contain: strict; }
+.banner > img { position: absolute; inset: -3%; width: 106%; height: 106%; max-width: none; object-fit: cover; object-position: 72% 48%; animation: banner-pan 26s ease-in-out infinite alternate; }
+@keyframes banner-pan { from { transform: translate3d(-1.2%, .8%, 0) scale(1.01); } to { transform: translate3d(1.2%, -.8%, 0) scale(1.05); } }
+.fx { --c: #fff; position: absolute; inset: 0 0 -240px; background-size: 240px 240px; opacity: .8; }
+.fx.is-two { background-position: 120px 60px; }
+
+/* Motas que suben: luciérnagas, burbujas, polvo dorado */
+.fx-rise { background-image: radial-gradient(circle at 18% 22%, var(--c) 0 1.6px, transparent 3px), radial-gradient(circle at 64% 12%, var(--c) 0 1.1px, transparent 2.4px), radial-gradient(circle at 82% 58%, var(--c) 0 2px, transparent 3.6px), radial-gradient(circle at 38% 74%, var(--c) 0 1.3px, transparent 2.6px); animation: fx-rise 17s linear infinite; }
+.fx-rise.is-two { animation-duration: 27s; opacity: .5; }
+@keyframes fx-rise { to { transform: translate3d(0, -240px, 0); } }
+.banner-forest .fx { --c: #fdffc4; }
+.banner-ocean .fx { --c: #d9fffb; }
+.banner-dawn .fx { --c: #fff; opacity: .55; }
+.banner-legendary .fx { --c: #fff3b8; }
+
+/* Destellos */
+.fx-twinkle { bottom: 45%; background-image: radial-gradient(circle at 24% 30%, #fff 0 1.2px, transparent 2.6px), radial-gradient(circle at 71% 18%, #fff 0 1.5px, transparent 3px), radial-gradient(circle at 52% 76%, #fff 0 1px, transparent 2.2px); animation: fx-twinkle 3.4s ease-in-out infinite; }
+.fx-twinkle.is-two { animation-delay: -1.7s; }
+.banner-space .fx-twinkle { bottom: 0; }
+@keyframes fx-twinkle { 0%, 100% { opacity: .1; } 50% { opacity: .95; } }
+.banner-sunset .fx-twinkle { top: 70%; bottom: 8%; left: 38%; right: 8%; background-size: 130px 40px; }
+
+/* Pétalos */
+.fx-petals { inset: -300px -60px 0 0; opacity: 1; background-size: 300px 300px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23ffb3cd'%3E%3Cpath d='M40 60c-8-3-9-12-2-16 8 2 8 12 2 16z'/%3E%3Cpath d='M190 30c8-2 13 5 9 12-8 2-13-5-9-12z'/%3E%3Cpath d='M120 170c-4-8 2-14 10-12 3 8-3 14-10 12z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Cpath d='M250 210c-7-2-8-10-2-13 6 1 7 10 2 13z'/%3E%3Cpath d='M60 250c6-2 10 4 7 9-6 2-10-4-7-9z'/%3E%3C/g%3E%3C/svg%3E"); animation: fx-fall 15s linear infinite; }
+.fx-petals.is-two { background-size: 220px 220px; inset: -220px -60px 0 0; opacity: .7; animation: fx-fall-two 21s linear infinite; }
+@keyframes fx-fall { to { transform: translate3d(-60px, 300px, 0); } }
+@keyframes fx-fall-two { to { transform: translate3d(-44px, 220px, 0); } }
+
+/* Resplandor de la aurora */
+.fx-glow { inset: 0; background: radial-gradient(50% 60% at 62% 22%, rgba(60, 255, 190, .42), transparent); animation: fx-twinkle 7s ease-in-out infinite; }
+.fx-glow.is-two { background: radial-gradient(40% 50% at 30% 18%, rgba(120, 110, 255, .4), transparent); animation-delay: -3.5s; }
+
+/* En la tienda y en los premios quedan quietos: se mueven al pasar el mouse o al abrirlos */
+:is(.shop-item, .level-track) .banner :is(img, .fx) { animation-play-state: paused; }
+.shop-item:is(:hover, :focus-visible) .banner :is(img, .fx) { animation-play-state: running; }
+.shop-item.is-banner .banner-view { height: auto; aspect-ratio: 2 / 1; }
+.buy-view.is-banner .banner-view { height: auto; aspect-ratio: 2 / 1; }
+.refund { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Atuendo legendario: ocupa toda la fila y es el único que se mueve */
+.shop-item.is-legendary { grid-column: 1 / -1; padding: 18px; border-color: #f0a02b; background: radial-gradient(60% 80% at 50% 42%, #6b3fa8, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); box-shadow: 0 var(--lip) 0 #a85c12; }
+.shop-item.is-legendary:hover { background: radial-gradient(60% 80% at 50% 42%, #7c4bbd, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); }
+.shop-item.is-legendary .mascot { width: 100%; height: 300px; }
+.shop-item.is-legendary .price { padding: 8px 16px; border-radius: 12px; background: #fff; }
+.legend-copy { display: grid; justify-items: center; gap: 6px; color: #e9e0ff; font-weight: 600; font-size: var(--text-small); line-height: 1.4; text-align: center; }
+.legend-copy em { color: #ffc95c; font-style: normal; font-weight: 900; font-size: var(--text-caption); }
+.legend-copy b { color: #fff; font-weight: 900; font-size: var(--text-subheading); line-height: 1.15; }
+.buy-view.is-legendary { padding: 14px 0; border-radius: 20px; background: radial-gradient(60% 70% at 50% 45%, #6b3fa8, transparent), linear-gradient(160deg, #1b1240, #2c1a5c 60%, #5a1f63); }
+.buy-view.is-legendary .mascot { width: min(300px, 78vw); }
+@media (min-width: 768px) {
+  .shop-item.is-legendary { display: grid; grid-template-columns: minmax(0, 1.1fr) 1fr; grid-template-rows: 1fr auto; gap: 14px 24px; padding: 20px 28px; }
+  .shop-item.is-legendary .mascot { grid-row: 1 / span 2; height: 360px; }
+  .shop-item.is-legendary .legend-copy { align-content: end; justify-items: start; text-align: left; }
+  .shop-item.is-legendary .price { justify-self: start; margin: 0; }
+}

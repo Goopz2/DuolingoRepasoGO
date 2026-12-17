@@ -41,53 +41,6 @@
 /* En tamaños mínimos (menú) el movimiento se queda solo en lo esencial */
 .nav-avatar .frame-art .fr-ember, .nav-avatar .frame-art .fr-petal { display: none; }
 
-/* ---------- Banners de lujo (scenes.jsx) ---------- */
-.banner-city { background: linear-gradient(#10123a, #3b2f7d 70%, #7a4a9c); }
-.banner-under { background: linear-gradient(#2a0410, #6e0f1c 55%, #b3281f); }
-.banner-dojo { background: linear-gradient(#ffd9c7, #ffb7c4 50%, #d7a8d8); }
-.banner-synth { background: linear-gradient(#16063d, #43127a 60%, #a5228f); }
-.banner-power { background: linear-gradient(#b84300, #ff8a1f 60%, #ffb84d); }
-.banner-dragonland { background: linear-gradient(#1b0a2a, #6a1d46 55%, #d4502c); }
-.banner-dawn { background: linear-gradient(#5ec6f5, #ffe3a3 78%); }
-.banner-constel { background: linear-gradient(150deg, #070b2b, #1d2a6b 60%, #4a2f8a); }
-.banner-legendary { background: radial-gradient(circle at 50% 55%, #7b3fc9, #2c1159 75%); }
-.beam { transform-origin: 96px 124px; animation: beam 8s ease-in-out infinite; }
-@keyframes beam { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(58deg); } }
-.cape { transform-origin: 0 -8px; animation: cape 1.1s ease-in-out infinite; }
-@keyframes cape { 50% { transform: skewY(9deg) scaleX(1.12); } }
-.fog { animation: fog 16s ease-in-out infinite; }
-@keyframes fog { 50% { transform: translateX(44px); } }
-.strike { opacity: 0; animation: strike 5.2s linear infinite; }
-.strike.is-late { animation-delay: -2.3s; }
-@keyframes strike { 0%, 5%, 9%, 100% { opacity: 0; } 2%, 7% { opacity: 1; } }
-.rift { transform-box: fill-box; transform-origin: center; animation: rift 2.6s ease-in-out infinite; }
-@keyframes rift { 50% { transform: scale(1.18, 1.05); } }
-.ash { animation: ash 13s linear infinite; }
-@keyframes ash { to { transform: translate(-40px, 180px); } }
-.petal { animation: ash2 12s linear infinite; }
-@keyframes ash2 { to { transform: translate(-90px, 185px) rotate(720deg); } }
-.sunglow { transform-box: fill-box; transform-origin: center; animation: fr-pulse 6s ease-in-out infinite; }
-.grid { animation: grid 2.8s cubic-bezier(.6, 0, 1, .7) infinite; }
-@keyframes grid { to { transform: translateY(62px); } }
-.burst { transform-box: fill-box; transform-origin: center; animation: fr-spin 60s linear infinite; }
-.banner-power .burst { transform-box: view-box; transform-origin: 270px 84px; animation-duration: 26s; }
-.banner-dawn .burst { transform-box: view-box; transform-origin: 200px 120px; }
-.banner-legendary .burst { transform-box: view-box; transform-origin: 200px 84px; animation-duration: 40s; }
-.rock { animation: rock 3.6s ease-in-out infinite; }
-@keyframes rock { 50% { transform: translateY(-12px); } }
-.ki { animation: ki 1.5s ease-in infinite; }
-@keyframes ki { from { opacity: 0; transform: translateY(50px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-70px); } }
-.lava { animation: fr-blink 2.4s ease-in-out infinite; --low: .7; }
-.ember { animation: fr-ember 3s ease-out infinite; }
-.banner .wyrm { left: -150px; top: 10%; width: 120px; animation: wyrm 17s linear infinite; }
-@keyframes wyrm { 50% { translate: 0 18px; } to { transform: translateX(calc(100cqw + 320px)); } }
-.wing-near, .wing-far { transform-origin: 66px 40px; animation: flap .85s ease-in-out infinite; }
-@keyframes flap { 50% { transform: scaleY(-.45); } }
-.trace { stroke-dasharray: 260; animation: trace 9s ease-in-out infinite; }
-@keyframes trace { 0% { stroke-dashoffset: 260; } 40%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-.comet { animation: comet 7s ease-in infinite; }
-@keyframes comet { 0%, 55% { transform: translate(-20px, -20px); } 100% { transform: translate(480px, 170px); } }
-
 /* ---------- Insignias ---------- */
 .badge-art { flex: none; }
 .b-ribbon { fill: color-mix(in srgb, var(--tone) 68%, #000); }

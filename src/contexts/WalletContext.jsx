@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useProgress } from '../hooks/useProgress';
 import { WALLET, ensureScopedProgress, freshProgress, readLocalProgress, readOtherXp, scopedProgressKey, today, writeLocalProgress } from '../lib/progressSync';
-import { GAME_CAP, GEMS, MAX_FREEZE, QUESTS, REWARDS } from '../features/shop/catalog';
+import { GAME_CAP, GEMS, MAX_FREEZE, QUESTS, RETIRED, REWARDS } from '../features/shop/catalog';
 import { levelInfo } from '../lib/level';
 import { demoMode } from '../lib/demo';
 
@@ -52,6 +52,19 @@ export function WalletProvider({ userId, courseList, children }) {
     if (pending) setState((s) => (s.seen.gems == null ? { ...s, seen: { ...s.seen, gems: legacy } } : s));
   }, [pending, legacy, setState]);
 
+  // Lo que ya no se vende se quita y se devuelve su precio.
+  const refund = courseXp !== null && !pending && w.owned.some((id) => RETIRED[id]);
+  useEffect(() => {
+    if (!refund) return;
+    setState((s) => {
+      const seen = read(s.seen);
+      const old = seen.owned.filter((id) => RETIRED[id]);
+      if (!old.length) return s;
+      const back = old.reduce((n, id) => n + RETIRED[id], 0);
+      return { ...s, seen: { ...seen, gems: seen.gems + back, refund: (seen.refund || 0) + back, owned: seen.owned.filter((id) => !RETIRED[id]), equip: Object.fromEntries(Object.entries(seen.equip).filter(([, id]) => !RETIRED[id])) } };
+    });
+  }, [refund, setState]);
+
   const { level } = levelInfo(totalXp);
 
   const value = useMemo(() => {
@@ -93,6 +106,7 @@ export function WalletProvider({ userId, courseList, children }) {
           return { seen: { ...seen, gems: (seen.gems ?? gems) + fresh.reduce((n, r) => n + r.gems, 0), owned: [...seen.owned, ...items], levels: [...seen.levels, ...fresh.map((r) => r.level)] } };
         });
       },
+      closeRefund() { edit((seen) => ({ seen: { ...seen, refund: 0 } })); },
       saveBest(game, score) { edit((seen) => (score > (seen.best[game] || 0) ? { seen: { ...seen, best: { ...seen.best, [game]: score } } } : null)); },
       level,
       levelsReady: REWARDS.filter((r) => r.level <= level && !w.levels.includes(r.level)).length,

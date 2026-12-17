@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useRef } from 'react';
 import { Player } from '../mascot/engine';
 import { paint, markup } from '../mascot/draw';
-import { CLIPS } from '../mascot/clips';
+import { CLIPS, actFor } from '../mascot/clips';
 import { dress } from '../mascot/wear';
 import { Look } from '../mascot/cast';
 
@@ -25,7 +25,8 @@ function start(step) {
 
 // Dibuja la plantilla una vez y después solo toca los atributos que cambian.
 class Stage {
-  constructor(svg, clip, uid, outfit) {
+  constructor(svg, clip, uid, outfit, frozen) {
+    this.frozen = frozen;
     this.svg = svg;
     this.outfit = outfit;
     this.uid = uid;
@@ -40,8 +41,9 @@ class Stage {
     this.worn = JSON.stringify(wear);
     this.cast = cast;
     this.extra = extra;
-    if (still()) this.player.seek(this.player.clock + (at || 0));
-    const view = paint(this.player.skeleton, cast, wear);
+    if (this.frozen || still()) this.player.seek(this.player.clock + (at || 0));
+    const view = paint(this.player.skeleton, cast, wear, CLIPS[clip]);
+    this.clip = clip;
     this.svg.innerHTML = markup(view, this.uid, extra, wear);
     this.nodes = new Map();
     this.svg.querySelectorAll('[data-k]').forEach((n) => {
@@ -57,11 +59,12 @@ class Stage {
     const { cast = 'both', extra = '', wear } = CLIPS[clip];
     this.outfit = outfit;
     this.player.set(clip);
-    if (still() || cast !== this.cast || extra !== this.extra || JSON.stringify(dress(outfit, wear)) !== this.worn) this.build(clip);
+    this.clip = clip;
+    if (this.frozen || still() || cast !== this.cast || extra !== this.extra || JSON.stringify(dress(outfit, wear)) !== this.worn) this.build(clip);
   }
 
   step(dt) {
-    const { out, order, toyOrder } = paint(this.player.tick(dt), this.cast, this.wear);
+    const { out, order, toyOrder } = paint(this.player.tick(dt), this.cast, this.wear, CLIPS[this.clip]);
     for (const key in out) {
       const nodes = this.nodes.get(key);
       if (!nodes) continue;
@@ -82,9 +85,11 @@ class Stage {
 // Punch y su peluche articulados. `clip` es el nombre de una actuación de mascot/clips.js;
 // al cambiarlo, el personaje pasa de una pose a la otra sin cortes. `outfit` es un conjunto de mascot/wear.js;
 // si no se indica, lleva el de la lección en curso.
-export default function Mascot({ clip, outfit, className = '', box, title }) {
+// `frozen` lo deja quieto en su mejor pose (la tienda).
+export default function Mascot({ clip: wanted, outfit, className = '', box, title, frozen = false }) {
   const look = useContext(Look);
   const worn = outfit === undefined ? look : outfit;
+  const clip = actFor(wanted, worn);
   const svg = useRef(null);
   const stage = useRef(null);
   const playing = useRef(null);
@@ -92,10 +97,10 @@ export default function Mascot({ clip, outfit, className = '', box, title }) {
   const view = box || CLIPS[clip].box;
 
   useEffect(() => {
-    const s = new Stage(svg.current, clip, uid, worn);
+    const s = new Stage(svg.current, clip, uid, worn, frozen);
     stage.current = s;
     playing.current = `${clip}|${worn}`;
-    if (still()) return () => { stage.current = null; };
+    if (frozen || still()) return () => { stage.current = null; };
     let stop = null;
     const watch = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !stop) stop = start((dt) => s.step(dt));

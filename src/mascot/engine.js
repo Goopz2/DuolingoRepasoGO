@@ -129,7 +129,7 @@ function evaluate(clip, t, clock) {
 const FREE = () => ({ v: 0, d: 0 });
 const newSim = () => ({
   pEarL: FREE(), pEarR: FREE(), pTuft: FREE(), tTuft: FREE(),
-  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null
+  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null, elbows: {}
 });
 const spring = (s, target, k, c, push, dt, limit) => {
   s.d += (k * (target - s.v) - c * s.d + push) * dt;
@@ -160,6 +160,26 @@ function simulate(sim, { punch, toy }, dt) {
   spring(sim.tArmR, down - 10, 110, 7.5, 0, dt, 170);
   spring(sim.tLegL, clamp(down, -55, 55) + 6, 150, 9, 0, dt, 70);
   spring(sim.tLegR, clamp(down, -55, 55) - 6, 140, 8.5, 0, dt, 70);
+}
+
+// Al cruzar la mano por delante del hombro, el codo cambia de lado. Aquí se acompaña ese cambio
+// en varios cuadros para que se vea como un giro y no como un salto.
+function easeElbows(sim, skeleton) {
+  for (const [id, most] of [['punch', 20], ['toy', 12]]) {
+    for (const arm of ['armL', 'armR']) {
+      const bone = skeleton[id][arm];
+      const rel = [bone.mid[0] - (bone.start[0] + bone.end[0]) / 2, bone.mid[1] - (bone.start[1] + bone.end[1]) / 2];
+      const key = id + arm;
+      const old = sim.elbows[key];
+      if (old) {
+        const [dx, dy] = [rel[0] - old[0], rel[1] - old[1]];
+        const d = Math.hypot(dx, dy);
+        if (d > most) { rel[0] = old[0] + (dx / d) * most; rel[1] = old[1] + (dy / d) * most; }
+      }
+      sim.elbows[key] = rel;
+      bone.mid = [(bone.start[0] + bone.end[0]) / 2 + rel[0], (bone.start[1] + bone.end[1]) / 2 + rel[1]];
+    }
+  }
 }
 
 const STEP = 1 / 60;
@@ -205,7 +225,10 @@ export class Player {
     }
     this.pose = pose;
     this.skeleton = solve(pose, this.sim, this.clock);
-    if (dt > 0) simulate(this.sim, this.skeleton, dt);
+    if (dt > 0) {
+      easeElbows(this.sim, this.skeleton);
+      simulate(this.sim, this.skeleton, dt);
+    }
   }
 
   // Avanza en pasos fijos para que la física sea igual en cualquier pantalla.

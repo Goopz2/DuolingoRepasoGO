@@ -44,30 +44,32 @@ export const FRAMES = [
   { id: 'legend', name: 'Leyenda', level: 20 }
 ].map((f) => ({ ...f, kind: 'frame' }));
 export const BANNERS = [
-  { id: 'forest', name: 'Bosque', price: 200 },
-  { id: 'ocean', name: 'Fondo del mar', price: 250 },
-  { id: 'sunset', name: 'Atardecer', price: 300 },
-  { id: 'candy', name: 'Dulces', price: 300 },
-  { id: 'space', name: 'Espacio', price: 400 },
-  { id: 'matrix', name: 'Código', price: 450 },
+  { id: 'forest', name: 'Bosque al amanecer', price: 200 },
+  { id: 'ocean', name: 'Gran azul', price: 250 },
+  { id: 'sunset', name: 'Lago al atardecer', price: 300 },
+  { id: 'space', name: 'Gigante de anillos', price: 400 },
+  { id: 'city', name: 'Ciudad de noche', price: 450 },
   { id: 'synth', name: 'Arcade 80', price: 500 },
-  { id: 'city', name: 'Ciudad de héroes', price: 550 },
-  { id: 'dojo', name: 'Templo y cerezos', price: 600 },
-  { id: 'aurora', name: 'Aurora', price: 600 },
-  { id: 'under', name: 'El otro lado', price: 700 },
-  { id: 'power', name: 'Energía máxima', price: 750 },
-  { id: 'dragonland', name: 'Reino del dragón', price: 900 },
-  { id: 'dawn', name: 'Amanecer', level: 8 },
-  { id: 'constel', name: 'Constelación', level: 15 },
-  { id: 'legendary', name: 'Salón de la fama', level: 25 }
+  { id: 'dojo', name: 'Templo del lago', price: 600 },
+  { id: 'aurora', name: 'Aurora boreal', price: 700 },
+  { id: 'dawn', name: 'Mar de nubes', level: 8 },
+  { id: 'constel', name: 'Vía Láctea', level: 15 },
+  { id: 'legendary', name: 'Castillo del cielo', level: 25 }
 ].map((b) => ({ ...b, kind: 'banner' }));
-// Diseños propios: no llevan nombres ni emblemas de marcas.
 export const OUTFITS = [
-  ['Héroes', [['spider', 'Trepamuros', 600], ['speed', 'Velocista', 600], ['amazon', 'Guerrera amazona', 650], ['steel', 'Titán de acero', 750], ['night', 'Caballero nocturno', 800], ['thunder', 'Dios del trueno', 900]]],
-  ['Series', [['mentalist', 'El mentalista', 450], ['eighties', 'Chico de los 80', 500], ['player', 'Jugador 321', 500], ['gangster', 'Banda de los años 20', 550], ['heist', 'El gran golpe', 600], ['sombre', 'Chica sombría', 650]]],
-  ['Anime', [['straw', 'Capitán de paja', 600], ['ninja', 'Ninja naranja', 700], ['slayer', 'Cazador de demonios', 750], ['sorcerer', 'Hechicero de la venda', 800], ['golden', 'Guerrero dorado', 900]]],
-  ['Clásicos', [['pirate', 'Capitán Punch', 350], ['viking', 'Vikingo', 400], ['wizard', 'Gran mago', 500], ['king', 'Rey Punch', 800]]]
-].map(([group, list]) => [group, list.map(([id, name, price]) => ({ id, name, price, kind: 'outfit' }))]);
+  { id: 'eclipse', name: 'Barón Eclipse y Luna', price: 1200, legendary: true, text: 'Punch se vuelve un señor de la armadura y su peluche, una hechicera lunar. Cambian de cuerpo completo y tienen 7 animaciones propias en lecciones, resultados y menús.' },
+  { id: 'pirate', name: 'Capitán Punch', price: 350 },
+  { id: 'viking', name: 'Vikingo', price: 400 },
+  { id: 'wizard', name: 'Gran mago', price: 500 },
+  { id: 'king', name: 'Rey Punch', price: 800 }
+].map((o) => ({ ...o, kind: 'outfit' }));
+// Objetos retirados y lo que costaban: a quien los tenga se le devuelven sus gemas.
+export const RETIRED = {
+  candy: 300, matrix: 450, under: 700, power: 750, dragonland: 900,
+  spider: 600, speed: 600, amazon: 650, steel: 750, night: 800, thunder: 900,
+  mentalist: 450, eighties: 500, player: 500, gangster: 550, heist: 600, sombre: 650,
+  straw: 600, ninja: 700, slayer: 750, sorcerer: 800, golden: 900
+};
 
 export const BADGES = [
   { id: 'start', name: 'Primeros pasos', level: 3, emblem: 'step', tone: '#58cc02' },
