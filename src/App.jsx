@@ -180,7 +180,7 @@ export default function App() {
   if (!course) {
     return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} userId={user.id} />
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} />
       {extras}
     </>);
   }

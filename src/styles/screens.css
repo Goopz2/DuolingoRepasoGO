@@ -412,3 +412,10 @@
   .mine-actions.is-empty .mine-empty { grid-column: 2 / 4; }
   .course-card .course-flag .lang-logos { --s: 50px !important; }
 }
+
+/* Mis materias: botón para borrar una materia propia, en la esquina de su tarjeta. */
+.course-card-wrap { position: relative; display: grid; }
+.course-card-wrap .course-card { padding-right: 60px; }
+.card-remove { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--swan); border-radius: 12px; background: #fff; color: var(--hare); cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.card-remove:hover, .card-remove:focus-visible { color: var(--red); border-color: var(--red); background: #fff0f0; }
+.card-remove:active { transform: translateY(1px); }

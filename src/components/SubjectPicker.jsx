@@ -8,6 +8,7 @@ import { playSound } from '../utils/audio';
 import { ensureScopedProgress } from '../lib/progressSync';
 import { countLessons } from '../lib/courseSchema';
 import Mascot from './Mascot';
+import RemoveCourseDialog from './RemoveCourseDialog';
 import { deal } from '../mascot/cast';
 import { groups } from '../data/courses';
 import { Banner } from '../features/shop/art';
@@ -30,11 +31,13 @@ const Meta = ({ done, totalLessons, pct }) => <span className="meta">
   <span>{done}/{totalLessons}</span>
 </span>;
 
-export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, userId }) {
+export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId }) {
   const wallet = useWallet();
   const [hello] = useState(() => ({ clip: deal('hello'), outfit: deal('outfit') }));
   const [open, setOpen] = useState(null); // área abierta para elegir ruta
   useBackClose(Boolean(open), () => setOpen(null));
+  const [removing, setRemoving] = useState(null); // materia propia que se va a borrar
+  useBackClose(Boolean(removing), () => setRemoving(null));
 
   const progress = Object.fromEntries(courses.map((c) => [c.id, readProgress(c, userId)]));
   const recent = courses.filter((c) => progress[c.id].last && progress[c.id].pct < 100).sort((a, b) => progress[b.id].last.localeCompare(progress[a.id].last))[0];
@@ -121,7 +124,12 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
               <p>Tus propios repasos: los que creas subiendo el PDF de tu clase y los que te comparte tu profesor.</p>
             </div>
           </header>
-          {mine.length > 0 && <div className="course-grid">{mine.map((c) => courseCard(c))}</div>}
+          {mine.length > 0 && <div className="course-grid">{mine.map((c) => (c.custom && onRemove
+            ? <div key={c.id} className="course-card-wrap">
+              {courseCard(c)}
+              <button type="button" className="card-remove" onClick={() => setRemoving(c)} aria-label={`Eliminar ${c.name}`} title="Eliminar materia"><Icon name="trash" size={20} /></button>
+            </div>
+            : courseCard(c)))}</div>}
           <div className={`mine-actions ${mine.length ? '' : 'is-empty'}`}>
             {!mine.length && <Mascot className="art" clip="laptop" />}
             {!mine.length && <p className="mine-empty">Todavía no tienes materias. Sube las diapositivas de tu clase y Repaso GO las convierte en lecciones cortas, tarjetas y un simulacro de examen.</p>}
@@ -147,6 +155,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <div className="course-grid">{courses.filter((c) => c.group === open.id).map((c) => courseCard(c))}</div>
         </main>
       </div></div>}
+      {removing && <RemoveCourseDialog course={removing} onKeep={() => setRemoving(null)} onRemove={() => { onRemove(removing.id); setRemoving(null); playSound('tap', true); }} />}
     </div>
   );
 }
