@@ -20,7 +20,7 @@ import { realize } from '../content/generators';
 import { isTrueFalse, questionId, shuffle, withShuffledOptions } from '../utils/questions';
 
 const PRAISE = ['¡Excelente!', '¡Muy bien!', '¡Correcto!', '¡Genial!', '¡Bien hecho!'];
-const HINTS = { order: 'Toca las fichas en el orden correcto', multi: 'Puede haber varias respuestas', write: 'Escribe y presiona Enter', gap: 'Toca las fichas para llenar los espacios', build: 'Toca las palabras en orden', match: 'Toca una ficha de cada lado', chess: 'Toca la pieza y luego su destino', code: 'Puedes probar las veces que quieras', plot: 'Mueve la bolita', teach: '' };
+const HINTS = { order: 'Toca las fichas en el orden correcto', multi: 'Puede haber varias respuestas', write: 'Escribe y presiona Enter', gap: 'Toca las fichas para llenar los espacios', build: 'Toca las palabras en orden', match: 'Toca una ficha de cada lado', chess: 'Toca la pieza y luego su destino', code: 'Ejecuta las veces que quieras: no pierdes vidas', plot: 'Mueve la bolita', teach: '' };
 const toggle = (list, i) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]);
 
 export default function QuizEngine({ data, initialItems, meta, state, onProgress, onFinish, onClose }) {
@@ -173,7 +173,7 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
           </div>
           : <span className="foot-hint">{exam ? `${meta.title} · reto ${index + 1}` : hint}</span>}
         {self && !checked
-          ? <button className="btn btn-outline is-muted" onClick={() => check(false)}>{exam ? 'Saltar' : 'No lo sé'}</button>
+          ? <button className="btn btn-outline is-muted" onClick={() => check(false)}>{exam ? 'Saltar' : item.type === 'code' ? 'Ver solución' : 'No lo sé'}</button>
           : <button className="btn" disabled={!ready && !checked && !teach} onClick={primary}>{label}</button>}
       </div>
     </footer>

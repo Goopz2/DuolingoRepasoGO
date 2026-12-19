@@ -3,7 +3,7 @@ import { C, G, M, O, P, Q, R, T, build } from './kit.js';
 const js = { lang: 'js' };
 const t = (title, body, code, extra) => T(title, body, { code, ...js, ...extra });
 const r = (code, o, e, q) => R('js', code, o, e, q);
-const c = (q, start, sol, check, e) => C('js', q, start, sol, check, e);
+const c = (q, start, sol, check, e, extra) => C('js', q, start, sol, check, e, extra);
 
 export const javascript = build({
   glossary: {
@@ -32,15 +32,21 @@ export const javascript = build({
       ['===', 'Compara valor y tipo. Prefiérelo siempre a `==`.']
     ], [
       ['Hola, navegador', 'learn', [
-        t('El lenguaje de la web', 'JavaScript da vida a las páginas. `console.log` muestra un mensaje en la consola.', 'console.log("Hola, mundo");\nconsole.log(2 + 3);'),
-        c('Muestra en la consola: `Hola, Punch`', '', 'console.log("Hola, Punch");', { out: 'Hola, Punch' }, 'El punto y coma final es una buena costumbre.'),
+        T('Bienvenido a JavaScript', ['JavaScript es el lenguaje que da vida a las páginas web: botones, juegos, mensajes. Se ejecuta **de arriba hacia abajo**, una instrucción a la vez.', 'En cada lección lees una explicación corta, escribes en el editor, tocas **Ejecutar** y revisas los casos de prueba. Puedes ejecutar todas las veces que quieras.']),
+        t('Tu primera instrucción', '`console.log` muestra en la consola lo que pongas entre paréntesis. El texto va entre comillas.', 'console.log("Hola, mundo");'),
+        c('Este código ya está escrito. Solo toca **Ejecutar** y mira la consola.', 'console.log("Hola, mundo");', 'console.log("Hola, mundo");', { out: 'Hola, mundo' }, '¡Tu primer programa en JavaScript!', { free: true }),
+        t('Texto y números', 'El texto va entre comillas (es una cadena) y se muestra tal cual. Los números van sin comillas y JavaScript hace la cuenta.', 'console.log("Hola, mundo");\nconsole.log(2 + 3);'),
+        c('Muestra en la consola: `Hola, Punch`', 'console.log("Hola, mundo");', 'console.log("Hola, Punch");', { out: 'Hola, Punch' }, 'El punto y coma final es una buena costumbre.'),
         t('let y const', 'Con `const` creas una constante: no se puede reasignar. Con `let`, una variable que sí cambia.', 'const nombre = "Ana";\nlet puntos = 10;\npuntos = puntos + 5;\nconsole.log(nombre, puntos);'),
+        c('Crea una variable `puntos` con `let` que empiece en 10, súmale 5 y muéstrala.', 'let puntos = 10;\n', 'let puntos = 10;\npuntos = puntos + 5;\nconsole.log(puntos);', { out: '15', must: [['puntos\\s*=\\s*puntos|puntos\\s*\\+=', 'Cambia la variable: `puntos = puntos + 5;`']] }, 'Con `const` la segunda línea daría error, porque no se puede reasignar.'),
         G('Guarda un valor que sí va a cambiar', '___ vidas = 3;\nvidas = vidas ___ 1;', ['let', '-'], ['const', '='], 'Con `const` la segunda línea daría error.', js),
         r('const a = 5;\nlet b = a;\nb = 9;\nconsole.log(a);', ['5', '9', 'a', 'Error'], '`b` recibió una copia del número.'),
         Q('¿Cuál conviene usar por defecto?', ['`const`', '`let`', '`var`', 'Ninguna'], 'Evita cambios por accidente. `var` es la forma antigua.')
       ]],
       ['Textos y comparaciones', 'practice', [
         t('Plantillas', 'Con acentos graves metes variables dentro del texto usando `${}`.', 'const mono = "Punch";\nconst n = 3;\nconsole.log(`${mono} tiene ${n} bananas`);'),
+        c('Usa las dos constantes para mostrar `Leo tiene 20 años` con una plantilla.', 'const nombre = "Leo";\nconst edad = 20;\n', 'const nombre = "Leo";\nconst edad = 20;\nconsole.log(`${nombre} tiene ${edad} años`);', { out: 'Leo tiene 20 años', must: [['\\$\\{\\s*nombre', 'Mete la constante en el texto con `${nombre}`.']] }, 'Las plantillas van entre acentos graves, no entre comillas.'),
+        t('Funciones: tu propio comando', ['`function` crea un comando nuevo con nombre. Lo que recibe entre paréntesis son sus **parámetros** y `return` entrega el resultado.', 'Desde ahora, los casos de prueba **llaman a tu función** con distintos datos y revisan lo que devuelve.'], 'function doble(n) {\n  return n * 2;\n}\nconsole.log(doble(4));\nconsole.log(doble(10));'),
         c('Escribe `presentar(nombre, edad)` que devuelva `"Ana tiene 17 años"`.', 'function presentar(nombre, edad) {\n  \n}', 'function presentar(nombre, edad) {\n  return `${nombre} tiene ${edad} años`;\n}', { tests: [['presentar("Ana", 17)', 'Ana tiene 17 años'], ['presentar("Leo", 20)', 'Leo tiene 20 años']] }, 'También funciona pegando con `+`.'),
         r('console.log("5" + 2);', ['52', '7', '"5"2', 'Error'], 'Con un texto de por medio, `+` pega en vez de sumar.'),
         r('console.log(5 === "5");', ['false', 'true', '5', 'Error'], 'Uno es número y el otro texto: `===` mira también el tipo.'),
@@ -53,14 +59,17 @@ export const javascript = build({
       ['for', '`for (let i = 0; i < 5; i++)`: inicio, condición y paso.']
     ], [
       ['if y else', 'learn', [
-        t('Elegir', 'La condición va entre paréntesis. Las llaves dicen qué se ejecuta.', 'const edad = 15;\nif (edad >= 18) {\n  console.log("Pasa");\n} else {\n  console.log("Espera");\n}'),
+        t('Elegir', 'La condición va entre paréntesis. Las llaves dicen qué se ejecuta. `else` es el «si no».', 'const edad = 15;\nif (edad >= 18) {\n  console.log("Pasa");\n} else {\n  console.log("Espera");\n}'),
+        c('`temperatura` vale 30. Si es mayor que 25 muestra `Calor`; si no, `Fresco`.', 'const temperatura = 30;\n', 'const temperatura = 30;\nif (temperatura > 25) {\n  console.log("Calor");\n} else {\n  console.log("Fresco");\n}', { out: 'Calor', must: [['if', 'Usa `if` para preguntar.'], ['else', 'Agrega un `else` para el otro caso.']] }, 'Cambia el número y ejecuta otra vez para ver el otro camino.'),
         r('const n = 0;\nif (n) {\n  console.log("sí");\n} else {\n  console.log("no");\n}', ['no', 'sí', '0', 'Error'], 'El 0, el texto vacío y `null` cuentan como falso.'),
         P([['&&', 'y'], ['||', 'o'], ['!', 'no'], ['!==', 'distinto de']], 'Une cada símbolo con su significado'),
+        t('Y, o', 'Con `&&` deben cumplirse las dos condiciones; con `||` basta una. El resultado es un booleano: `true` o `false`.', 'const edad = 16;\nconst permiso = true;\nconsole.log(edad >= 16 && permiso);'),
         c('Escribe `puedeEntrar(edad, boleto)`: `true` solo si tiene 12 o más **y** tiene boleto.', 'function puedeEntrar(edad, boleto) {\n  \n}', 'function puedeEntrar(edad, boleto) {\n  return edad >= 12 && boleto;\n}', { tests: [['puedeEntrar(15, true)', 'true'], ['puedeEntrar(10, true)', 'false'], ['puedeEntrar(20, false)', 'false'], ['puedeEntrar(12, true)', 'true']] }, 'No necesitas `if`: la comparación ya da `true` o `false`.'),
         r('const x = 7;\nconsole.log(x > 5 ? "grande" : "chico");', ['grande', 'chico', 'true', '7'], 'El operador `? :` es un if en una línea.')
       ]],
       ['Bucles', 'practice', [
-        t('for', 'Tres partes: dónde empieza, hasta cuándo sigue y cuánto avanza.', 'for (let i = 1; i <= 3; i++) {\n  console.log("Vuelta " + i);\n}'),
+        t('for', 'Un bucle repite lo de adentro. Tiene tres partes: dónde empieza, hasta cuándo sigue y cuánto avanza (`i++` suma 1).', 'for (let i = 1; i <= 3; i++) {\n  console.log("Vuelta " + i);\n}'),
+        c('Muestra los números del 1 al 5, uno por línea, con un bucle `for`.', '', 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}', { out: '1\n2\n3\n4\n5', must: [['for', 'Usa un bucle `for`.']] }, 'Con `i <= 5` el 5 sí se incluye.'),
         r('let s = 0;\nfor (let i = 1; i <= 4; i++) {\n  s += i;\n}\nconsole.log(s);', ['10', '4', '6', '15'], '1 + 2 + 3 + 4.'),
         O('Ordena el bucle que cuenta hacia atrás', ['let n = 3;', 'while (n > 0) {', '  console.log(n);', '  n--;', '}'], '`n--` resta 1 en cada vuelta.', js),
         c('Escribe `sumaHasta(n)`: la suma de 1 a n.', 'function sumaHasta(n) {\n  let total = 0;\n  \n  return total;\n}', 'function sumaHasta(n) {\n  let total = 0;\n  for (let i = 1; i <= n; i++) {\n    total += i;\n  }\n  return total;\n}', { tests: [['sumaHasta(3)', 6], ['sumaHasta(10)', 55]] }, 'Empieza en 0 y acumula en cada vuelta.'),
@@ -74,10 +83,10 @@ export const javascript = build({
       ['filter', 'Se queda solo con los que cumplen.']
     ], [
       ['Listas', 'learn', [
-        t('Un arreglo', 'Guarda varios datos en orden. El índice del primero es 0.', 'const frutas = ["mango", "pera"];\nfrutas.push("uva");\nconsole.log(frutas[0]);\nconsole.log(frutas.length);'),
+        t('Un arreglo', 'Guarda varios datos en orden. El índice del primero es 0. `push` es un método: se usa con un punto y agrega al final.', 'const frutas = ["mango", "pera"];\nfrutas.push("uva");\nconsole.log(frutas[0]);\nconsole.log(frutas.length);'),
+        c('Escribe `ultimo(lista)`: devuelve el último elemento. Pista: está en la posición `lista.length - 1`.', 'function ultimo(lista) {\n  \n}', 'function ultimo(lista) {\n  return lista[lista.length - 1];\n}', { tests: [['ultimo([1, 2, 3])', 3], ['ultimo(["sol"])', 'sol']] }, 'También existe `lista.at(-1)`.'),
         r('const n = [5, 6, 7];\nconsole.log(n[n.length - 1]);', ['7', '5', '3', 'undefined'], 'El último está en la posición largo − 1.'),
         r('const a = [1, 2];\nconsole.log(a[5]);', ['undefined', 'Error', '0', 'null'], 'JavaScript no se queja: te da `undefined`.'),
-        c('Escribe `ultimo(lista)`: devuelve el último elemento.', 'function ultimo(lista) {\n  \n}', 'function ultimo(lista) {\n  return lista[lista.length - 1];\n}', { tests: [['ultimo([1, 2, 3])', 3], ['ultimo(["sol"])', 'sol']] }, 'También existe `lista.at(-1)`.'),
         P([['push', 'agrega al final'], ['pop', 'quita el último'], ['length', 'cantidad'], ['includes', 'pregunta si contiene']])
       ]],
       ['map y filter', 'practice', [
@@ -95,9 +104,9 @@ export const javascript = build({
     ], [
       ['Objetos', 'learn', [
         t('Datos con nombre', 'Un objeto junta todo lo que describe una cosa. Cada dato es una propiedad.', 'const jugador = { nombre: "Ana", nivel: 4 };\njugador.nivel = 5;\nconsole.log(jugador.nombre, jugador.nivel);'),
+        c('Escribe `describir(p)`: devuelve `"Mochila: $25"` usando las propiedades del objeto.', 'function describir(p) {\n  \n}', 'function describir(p) {\n  return p.nombre + ": $" + p.precio;\n}', { tests: [['describir({ nombre: "Mochila", precio: 25 })', 'Mochila: $25'], ['describir({ nombre: "Lápiz", precio: 1 })', 'Lápiz: $1']] }, 'Con plantilla sería `${p.nombre}: $${p.precio}`.'),
         r('const p = { x: 1, y: 2 };\np.x = p.x + p.y;\nconsole.log(p.x);', ['3', '1', '2', '12'], '1 + 2, guardado otra vez en `x`.'),
         G('Lee el precio del producto', 'const producto = { nombre: "Mochila", precio: 25 };\nconsole.log(producto___precio);', ['.'], ['->', ':', '['], 'Con un punto llegas a cada propiedad.', js),
-        c('Escribe `describir(p)`: devuelve `"Mochila: $25"` usando las propiedades del objeto.', 'function describir(p) {\n  \n}', 'function describir(p) {\n  return p.nombre + ": $" + p.precio;\n}', { tests: [['describir({ nombre: "Mochila", precio: 25 })', 'Mochila: $25'], ['describir({ nombre: "Lápiz", precio: 1 })', 'Lápiz: $1']] }, 'Con plantilla sería `${p.nombre}: $${p.precio}`.'),
         r('const { nombre } = { nombre: "Leo", edad: 20 };\nconsole.log(nombre);', ['Leo', 'nombre', '20', 'undefined'], 'Se llama desestructurar: saca la propiedad a una variable.')
       ]],
       ['Listas de objetos', 'practice', [

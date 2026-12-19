@@ -1,6 +1,6 @@
 # Repaso GO
 
-Convierte las diapositivas de una clase en práctica corta para los alumnos y le muestra al profesor qué temas necesita reforzar.
+App web de estudio con dos partes: **cursos** listos para aprender desde cero (programación, matemáticas, ajedrez e inglés) y **materias** propias, que cada persona crea subiendo los PDF de su clase. El profesor puede compartir una materia con su salón y ver qué temas necesita reforzar.
 
 **Pruébalo sin cuenta:** [como profesor](https://repaso-go.vercel.app/?demo=profesor) · [como alumno](https://repaso-go.vercel.app/?demo=alumno) (código del salón de ejemplo: `PUNCH7`)
 
@@ -17,16 +17,16 @@ Las diapositivas se suben al aula virtual y casi nadie vuelve a abrirlas hasta l
 3. Comparte un código de 6 caracteres. Los alumnos practican en lecciones cortas desde el celular.
 4. El panel muestra los aciertos por tema, las preguntas más falladas y quién necesita apoyo.
 
-También sirve para estudiar por cuenta propia: cada persona puede crear sus materias desde PDF y usar las nueve que ya vienen incluidas.
+También sirve para estudiar por cuenta propia: en el inicio, «Cursos» tiene los nueve que vienen incluidos y «Mis materias» los repasos que creas tú o te comparte tu profesor.
 
 ![Pantallas del alumno: unirse con código, ruta de estudio y lección](docs/capturas/alumno.webp)
 
-## Materias incluidas
+## Cursos incluidos
 
 | Área | Rutas | Cómo se aprende |
 | --- | --- | --- |
 | Matemáticas | Álgebra y funciones, Cálculo | Ejemplos paso a paso, gráficas que se mueven y ejercicios con números nuevos cada vez |
-| Programación | Lógica, Python, JavaScript, HTML y CSS, SQL | Se escribe código que se ejecuta en el navegador y se corrige con pruebas |
+| Programación | Lógica, Python, JavaScript, HTML y CSS, SQL | Cada lección es un laboratorio: explicación corta a la izquierda, editor a la derecha, botón Ejecutar, consola y casos de prueba visibles desde el inicio, con pistas que se van destapando |
 | Ajedrez | De las piezas a los finales | Cada idea se juega en el tablero |
 | Inglés | Presentarse, rutina, ciudad, pasado y futuro | Escuchar, armar frases y escribir |
 
@@ -48,6 +48,8 @@ La experiencia sube de nivel y da insignias, marcos y banners exclusivos. Las ge
 | La clave de la IA vive en una función del servidor | Nunca llega al navegador. La función exige sesión y limita el tamaño del material. |
 
 ## Tecnología
+
+Los logos de los lenguajes son de [Devicon](https://devicon.dev) (licencia MIT, copia en `src/assets/langs/LICENSE-devicon.txt`). En pantallas muy grandes la app se agranda con `zoom` y las medidas de pantalla usan variables (`--vh`, `--vw`) para no desbordarse.
 
 - **Interfaz:** React 18 y Vite 6, CSS propio con variables, con un estilo inspirado en Duolingo ([referencia de diseño](DESIGN.md)). Las animaciones de la mascota son SVG y CSS, sin librerías.
 - **Datos y cuentas:** Supabase (PostgreSQL, inicio de sesión con correo o Google).
@@ -90,7 +92,7 @@ Para usar tu propia base de datos:
 
 ## Estado
 
-Versión 23. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
+Versión 24. Todavía no se ha probado con un grupo real de alumnos: el siguiente paso es un piloto con un profesor. La [propuesta de piloto](docs/PROPUESTA.md) explica cómo se haría.
 
 ## Autoría
 

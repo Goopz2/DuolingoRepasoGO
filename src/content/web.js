@@ -86,7 +86,7 @@ export const web = build({
 // ---------- SQL ----------
 const s = { lang: 'sql' };
 const ts = (title, body, code) => T(title, body, { code, ...s });
-const q = (text, start, sol, e, must) => C('sql', text, start, sol, { sql: true, ...(must ? { must } : {}) }, e);
+const q = (text, start, sol, e, must, extra) => C('sql', text, start, sol, { sql: true, ...(must ? { must } : {}) }, e, extra);
 
 export const sql = build({
   glossary: {
@@ -109,7 +109,9 @@ export const sql = build({
       ['La base de práctica', 'Una tienda con tres tablas: `productos` (id, nombre, categoria, precio, stock), `clientes` (id, nombre, ciudad) y `ventas` (id, cliente_id, producto_id, cantidad).']
     ], [
       ['SELECT y FROM', 'learn', [
-        ts('Pregúntale a la tabla', 'Con SQL haces preguntas a una base de datos. Dices **qué columnas** quieres y **de qué tabla**. Practicarás con una tienda de verdad.', 'SELECT nombre, precio\nFROM productos;'),
+        ts('Pregúntale a la tabla', ['Con SQL haces preguntas a una base de datos. Dices **qué columnas** quieres con `SELECT` y **de qué tabla** con `FROM`. La consulta termina en punto y coma.', 'Practicarás con una tienda de verdad que tiene productos, clientes y ventas.'], 'SELECT nombre, precio\nFROM productos;'),
+        q('Esta consulta ya está escrita. Toca **Ejecutar** y mira la tabla que te devuelve la tienda.', 'SELECT nombre, precio\nFROM productos;', 'SELECT nombre, precio FROM productos;', '¡Tu primera consulta! Cada fila es un producto.', null, { free: true }),
+        ts('Todas las columnas', 'Con un asterisco `*` pides todas las columnas de la tabla, sin escribirlas una por una.', 'SELECT *\nFROM clientes;'),
         q('Muestra **todas** las columnas de la tabla `productos`.', 'SELECT ', 'SELECT * FROM productos;', 'El asterisco significa «todas las columnas».'),
         q('Muestra solo el `nombre` y la `ciudad` de los `clientes`.', '', 'SELECT nombre, ciudad FROM clientes;', 'Pide solo lo que necesitas: es más rápido y más claro.'),
         G('Completa la consulta', '___ nombre ___ clientes;', ['SELECT', 'FROM'], ['WHERE', 'GET'], 'Qué quieres y de dónde.', s),
@@ -150,8 +152,8 @@ export const sql = build({
     ], [
       ['JOIN', 'learn', [
         ts('Juntar las piezas', 'La tabla `ventas` solo guarda el número del cliente: una clave foránea. Con `JOIN` buscas su nombre en la otra tabla.', 'SELECT clientes.nombre, ventas.cantidad\nFROM ventas\nJOIN clientes ON ventas.cliente_id = clientes.id;'),
-        G('Une ventas con productos', 'SELECT productos.nombre, ventas.cantidad\nFROM ventas\n___ productos ___ ventas.producto_id = productos.id;', ['JOIN', 'ON'], ['WITH', 'GROUP'], 'JOIN dice con qué tabla, ON dice cómo se conectan.', s),
         q('Muestra el nombre de cada **producto** vendido y la `cantidad`, uniendo `ventas` con `productos`.', 'SELECT productos.nombre, ventas.cantidad\nFROM ventas\n', 'SELECT productos.nombre, ventas.cantidad FROM ventas JOIN productos ON ventas.producto_id = productos.id;', 'Cada venta encontró su producto.', [['join', 'Usa `JOIN`.']]),
+        G('Une ventas con productos', 'SELECT productos.nombre, ventas.cantidad\nFROM ventas\n___ productos ___ ventas.producto_id = productos.id;', ['JOIN', 'ON'], ['WITH', 'GROUP'], 'JOIN dice con qué tabla, ON dice cómo se conectan.', s),
         Q('¿Por qué no se guarda el nombre del cliente en cada venta?', ['Para no repetir datos que luego se contradicen', 'Porque SQL no admite textos', 'Para que sea secreto', 'Porque ocupa una fila más'], 'Si Ana cambia de nombre, se corrige en un solo lugar.')
       ]],
       ['Preguntas de negocio', 'practice', [

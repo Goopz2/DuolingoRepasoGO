@@ -20,11 +20,11 @@ const course = (id, name, shortName, icon, color, description, method, data, ext
 export const courses = Object.fromEntries([
   course('algebra', 'Álgebra y funciones', 'Álgebra', 'sigma', '#1cb0f6', 'Ecuaciones, potencias, rectas, parábolas y triángulos.', 'Ejemplos paso a paso y ejercicios con números nuevos cada vez.', algebra, { group: 'math', tag: 'Empieza aquí' }),
   course('calculus', 'Cálculo', 'Cálculo', 'curve', '#2b70c9', 'Límites, derivadas, optimización e integrales.', 'Mueves la curva y ves nacer la derivada y la integral.', calculus, { group: 'math' }),
-  course('logic', 'Lógica de programación', 'Lógica', 'brain', '#ff9600', 'Aprende a pensar como programador desde cero.', 'Ordenas, predices y sigues el código en tu cabeza.', logic, { group: 'code', tag: 'Empieza aquí' }),
-  course('python', 'Python', 'Python', 'python', '#3776ab', 'El lenguaje más pedido para datos, IA y automatizar.', 'Escribes Python y se ejecuta en la app.', python, { group: 'code', tag: 'Popular' }),
-  course('javascript', 'JavaScript', 'JavaScript', 'js', '#e0a800', 'El lenguaje que da vida a las páginas web.', 'Escribes JavaScript y se ejecuta en la app.', javascript, { group: 'code' }),
-  course('web', 'HTML y CSS', 'HTML y CSS', 'web', '#e8590c', 'Construye y diseña tus propias páginas.', 'Ves tu página cambiar mientras escribes.', web, { group: 'code' }),
-  course('sql', 'SQL', 'SQL', 'database', '#00a37a', 'Haz preguntas a bases de datos como en una empresa.', 'Consultas una tienda con datos reales de práctica.', sql, { group: 'code' }),
+  course('logic', 'Lógica de programación', 'Lógica', 'logic', '#ff9600', 'Aprende a pensar como programador desde cero.', 'Ordenas, predices y sigues el código en tu cabeza.', logic, { group: 'code', tag: 'Empieza aquí' }),
+  course('python', 'Python', 'Python', 'python', '#3776ab', 'El lenguaje más pedido para datos, IA y automatizar.', 'Escribes Python y se ejecuta en la app.', python, { group: 'code', tag: 'Popular', logo: ['python'] }),
+  course('javascript', 'JavaScript', 'JavaScript', 'js', '#e0a800', 'El lenguaje que da vida a las páginas web.', 'Escribes JavaScript y se ejecuta en la app.', javascript, { group: 'code', logo: ['javascript'] }),
+  course('web', 'HTML y CSS', 'HTML y CSS', 'web', '#e8590c', 'Construye y diseña tus propias páginas.', 'Ves tu página cambiar mientras escribes.', web, { group: 'code', logo: ['html', 'css'] }),
+  course('sql', 'SQL', 'SQL', 'database', '#00a37a', 'Haz preguntas a bases de datos como en una empresa.', 'Consultas una tienda con datos reales de práctica.', sql, { group: 'code', logo: ['sqlite'] }),
   course('chess', 'Ajedrez', 'Ajedrez', 'knight', '#58a700', 'De mover las piezas a encontrar mates y tácticas.', 'Juegas cada idea en el tablero, y partidas contra Punch.', chess),
   course('english', 'Inglés', 'Inglés', 'chat', '#ff6b9d', 'Preséntate, viaja y cuenta lo que hiciste ayer.', 'Escuchas, armas frases y toca cada palabra para saber qué significa.', english)
 ].map((c) => [c.id, c]));

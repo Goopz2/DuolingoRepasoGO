@@ -35,15 +35,27 @@ export function build({ glossary, units, hints }) {
   const questions = [];
   const lesson_defs = {};
   const modules = units.map(([id, title, desc, notes, lessons], u) => {
-    lesson_defs[id] = lessons.map(([name, kind, items], l) => ({
-      id: `${id}-${l + 1}`, kind, name,
-      seq: items.flat().map((raw, i) => {
-        if (raw.type === 'teach') return raw;
+    lesson_defs[id] = lessons.map(([name, kind, items], l) => {
+      const list = items.flat();
+      const seq = [];
+      let last = null; // la explicación más reciente de esta lección
+      list.forEach((raw, i) => {
+        if (raw.type === 'teach') {
+          last = raw;
+          // Como en Coddy: si justo después viene un reto de código, la explicación va en la misma pantalla.
+          if (list[i + 1]?.type !== 'code') seq.push(raw);
+          return;
+        }
         const item = { ...raw, id: `${id}.${l + 1}.${i}`, m: id };
+        if (raw.type === 'code' && last) {
+          if (list[i - 1] === last) item.lesson = last;
+          else item.recall = last;
+        }
         questions.push(item);
-        return item.id;
-      })
-    }));
+        seq.push(item.id);
+      });
+      return { id: `${id}-${l + 1}`, kind, name, seq };
+    });
     // Tercera parada de cada unidad: mezcla de todo, sin ayudas.
     lesson_defs[id].push({ id: `${id}-reto`, kind: 'case', name: 'Reto' });
     return { id, unit: `UNIDAD ${u + 1}`, title, color: COLORS[u % COLORS.length], desc, notes };

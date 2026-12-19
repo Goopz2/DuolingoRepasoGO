@@ -12,7 +12,7 @@
 .teacher-main > * { min-width: 0; }
 .teacher-wait { padding: 48px 16px; text-align: center; color: var(--text-body); }
 .teacher-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.teacher-title h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.teacher-title h1 { font-size: clamp(28px, calc(4 * var(--vw)), 40px); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
 .teacher-title p { margin-top: 6px; max-width: 52ch; color: var(--text-body); }
 .back-link { justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-left: -6px; padding: 6px; border: 0; background: none; color: var(--blue-ink); font-weight: 700; font-size: var(--text-small); }
 .inline-link { border: 0; background: none; padding: 4px 0; color: var(--blue-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -33,7 +33,7 @@
 .class-card-body span { color: var(--text-body); font-size: var(--text-small); }
 .class-code { font-weight: 900; letter-spacing: .08em; color: var(--blue-ink); }
 .teacher-empty { display: grid; gap: 24px; align-items: center; justify-items: center; padding: 32px 24px; border-radius: var(--radius-card); background: var(--surface); }
-.teacher-empty .mascot { width: min(260px, 60vw); height: auto; }
+.teacher-empty .mascot { width: min(260px, calc(60 * var(--vw))); height: auto; }
 .teacher-empty h2 { font-size: 28px; }
 .teacher-empty ol { margin: 16px 0 24px; padding-left: 22px; display: grid; gap: 8px; color: var(--text-body); }
 @media (min-width: 768px) { .teacher-empty { grid-template-columns: 300px 1fr; padding: 40px; } }
@@ -64,7 +64,7 @@
 .panel-empty p { max-width: 52ch; color: var(--text-body); }
 .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .focus { padding: 24px; border-radius: var(--radius-card); background: var(--color-eager-green); color: #fff; }
-.focus h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
+.focus h2 { font-size: clamp(22px, calc(3 * var(--vw)), 30px); line-height: 1.15; }
 .focus p { margin-top: 6px; color: #fff; }
 .figures { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 32px; padding: 4px; }
 .figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }

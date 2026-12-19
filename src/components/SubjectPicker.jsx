@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon';
+import CourseFlag, { CourseIcon } from './CourseFlag';
 import Brand from './Brand';
 import Gem from './Gem';
 import { MyAvatar } from './Avatar';
@@ -41,7 +42,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
   function choose(course) { playSound('tap', true); onSelect(course.id); }
 
   const courseCard = (course, label) => <button key={course.id} className={`course-card ${label ? 'is-recent' : ''}`} style={{ '--course': course.color }} onClick={() => choose(course)}>
-    <span className="course-flag"><Icon name={course.icon} size={30} /></span>
+    <CourseFlag course={course} size={30} />
     <span className="body">
       {label && <span className="eyebrow">{label}</span>}
       <span className="name">{course.name}{course.tag && !label && <span className="tag">{course.tag}</span>}{course.custom && <span className="tag">PDF</span>}{course.classId && <span className="tag">Salón</span>}</span>
@@ -59,14 +60,17 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
       <span className="body">
         <span className="name">{group.name}</span>
         <span className="desc">{group.description}</span>
-        <span className="track-icons">{list.map((c) => <span key={c.id} style={{ '--course': c.color }}><Icon name={c.icon} size={16} />{c.shortName}</span>)}</span>
+        <span className="track-icons">{list.map((c) => <span key={c.id} style={{ '--course': c.color }}><CourseIcon course={c} size={15} />{c.shortName}</span>)}</span>
         <Meta done={done} totalLessons={totalLessons} pct={Math.round((done / Math.max(1, totalLessons)) * 100)} />
       </span>
     </button>;
   };
-  // Salones primero; las materias con área aparecen juntas en una sola tarjeta.
+  // Cursos: los que trae la app. Mis materias: las creadas desde PDF y las de los salones.
+  const mine = courses.filter((c) => c.custom || c.classId);
+  const builtIn = courses.filter((c) => !c.custom && !c.classId);
+  // Las rutas de una misma área aparecen juntas en una sola tarjeta.
   const shown = new Set();
-  const cards = courses.map((c) => {
+  const cards = builtIn.map((c) => {
     if (!c.group) return courseCard(c);
     if (shown.has(c.group)) return null;
     shown.add(c.group);
@@ -91,38 +95,51 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <Banner id={wallet.equip.banner} />
           <div className="copy">
             <h1>¿Qué quieres aprender hoy?</h1>
-            <p>Lecciones cortas en las que practicas de verdad.</p>
-            <button className="btn btn-white btn-sm" onClick={onJoin}>Tengo un código</button>
+            <p>Repaso GO es tu app de estudio: cursos listos para aprender desde cero y repasos que creas con tus propios apuntes.</p>
           </div>
           <Mascot clip={hello.clip} outfit={wallet.equip.outfit || hello.outfit} />
         </section>
 
         {recent && courseCard(recent, 'Continúa donde te quedaste')}
 
-        <div className="course-grid">
-          {cards}
-          <button className="course-card is-new" onClick={onImport}>
-            <span className="course-flag"><Icon name="plus" size={30} /></span>
-            <span className="body">
-              <span className="name">Nueva materia</span>
-              <span className="desc">Sube los PDF de tus diapositivas y crea tu propio repaso.</span>
-            </span>
-          </button>
-        </div>
+        <section className="picker-section" aria-labelledby="cursos">
+          <header className="picker-section-head">
+            <span className="picker-section-icon is-courses"><Icon name="book" size={26} /></span>
+            <div>
+              <h2 id="cursos">Cursos</h2>
+              <p>Hechos por Repaso GO. Empiezan desde cero y avanzan paso a paso, con práctica en cada lección.</p>
+            </div>
+          </header>
+          <div className="course-grid">{cards}</div>
+        </section>
 
-        <section className="pdf-promo">
-          <div style={{ display: 'grid', gap: 12 }}>
-            <h2>¿Tienes examen? Sube tus diapositivas.</h2>
-            <p>Repaso GO lee el PDF de tu clase y lo convierte en lecciones cortas, casos, tarjetas y un simulacro.</p>
-            <button className="btn btn-secondary" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
+        <section className="picker-section" aria-labelledby="mis-materias">
+          <header className="picker-section-head">
+            <span className="picker-section-icon is-mine"><Icon name="upload" size={26} /></span>
+            <div>
+              <h2 id="mis-materias">Mis materias</h2>
+              <p>Tus propios repasos: los que creas subiendo el PDF de tu clase y los que te comparte tu profesor.</p>
+            </div>
+          </header>
+          {mine.length > 0 && <div className="course-grid">{mine.map((c) => courseCard(c))}</div>}
+          <div className={`mine-actions ${mine.length ? '' : 'is-empty'}`}>
+            {!mine.length && <Mascot className="art" clip="laptop" />}
+            {!mine.length && <p className="mine-empty">Todavía no tienes materias. Sube las diapositivas de tu clase y Repaso GO las convierte en lecciones cortas, tarjetas y un simulacro de examen.</p>}
+            <button className="mine-action" onClick={onImport}>
+              <span className="mine-action-icon"><Icon name="plus" size={28} /></span>
+              <span><b>Nueva materia</b><small>Sube un PDF y crea tu repaso</small></span>
+            </button>
+            <button className="mine-action" onClick={onJoin}>
+              <span className="mine-action-icon is-code"><Icon name="key" size={26} /></span>
+              <span><b>Tengo un código</b><small>Únete al salón de tu profesor</small></span>
+            </button>
           </div>
-          <Mascot className="art" clip="laptop" />
         </section>
       </main>
 
       {open && <div className="layer"><div className="layer-page">
         <header className="layer-head">
-          <button className="icon-btn" onClick={() => setOpen(null)} aria-label="Volver a las materias"><Icon name="close" size={26} /></button>
+          <button className="icon-btn" onClick={() => setOpen(null)} aria-label="Volver a los cursos"><Icon name="close" size={26} /></button>
           <div className="titles"><h2>{open.name}</h2></div>
         </header>
         <main className="layer-body track-picker">

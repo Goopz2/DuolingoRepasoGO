@@ -13,6 +13,7 @@ import { countLessons } from '../lib/courseSchema';
 import { levelInfo } from '../lib/level';
 import { liveStreak } from '../lib/streak';
 import streakIcon from '../assets/stats/streak.svg';
+import CourseFlag from './CourseFlag';
 
 function localRows(userId, courseList) {
   return courseList.map((c) => {
@@ -118,7 +119,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
       <section className="stats-grid">
         <div><img src={streakIcon} alt="" /><b>{stats.bestStreak}</b><span>Mejor racha</span></div>
         <div><Icon name="bolt" size={28} /><b>{wallet.totalXp.toLocaleString('es')}</b><span>XP total</span></div>
-        <div><Icon name="trophy" size={28} /><b>Nivel {level.level}</b><span>Entre todas tus materias</span></div>
+        <div><Icon name="trophy" size={28} /><b>Nivel {level.level}</b><span>Entre todos tus cursos y materias</span></div>
         <div><Icon name="check" size={28} /><b>{stats.completed}</b><span>Lecciones</span></div>
       </section>
 
@@ -127,7 +128,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
         {BADGES.map((b) => <div key={b.id}><Badge id={b.id} size={72} off={!wallet.levels.includes(b.level)} /><span>{b.name}<small>Nivel {b.level}</small></span></div>)}
       </section>
 
-      <h2 className="section-label">Tus materias</h2>
+      <h2 className="section-label">Tu progreso por curso</h2>
       <section className="course-progress-list">
         {courseList.map((c) => {
           const row = rows.find((r) => r.course_id === c.id);
@@ -135,7 +136,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
           const total = countLessons(c.data);
           const pct = Math.round((done / Math.max(1, total)) * 100);
           return <div className="course-progress-row" key={c.id} style={{ '--course': c.color }}>
-            <span className="course-flag"><Icon name={c.icon} size={22} /></span>
+            <CourseFlag course={c} size={22} />
             <div>
               <b><span>{c.name}</span><span>{pct}%</span></b>
               <div className={`progress sm ${pct ? '' : 'is-empty'}`}><i style={{ width: `${pct}%` }} /></div>

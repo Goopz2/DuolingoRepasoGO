@@ -44,7 +44,7 @@
 .course-card .eyebrow { display: block; margin-bottom: 4px; }
 .course-card.is-recent { border-color: var(--blue-edge); background: var(--blue-wash); box-shadow: 0 var(--lip) 0 var(--blue-edge); flex: none; min-height: 0; }
 .track-icons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-.track-icons span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 8px; background: color-mix(in srgb, var(--course) 13%, #fff); color: color-mix(in srgb, var(--course) 62%, #000); font-weight: 800; font-size: 13px; }
+.track-icons > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px; border-radius: 8px; background: color-mix(in srgb, var(--course) 13%, #fff); color: color-mix(in srgb, var(--course) 62%, #000); font-weight: 800; font-size: 13px; }
 .track-picker h1 { margin-bottom: 20px; font-weight: 900; font-size: var(--text-title); line-height: 1.2; color: var(--text-strong); }
 .picker-hero > :not(.banner), .profile-top > :not(.banner), .shop-hero > :not(.banner) { position: relative; z-index: 1; }
 
@@ -75,6 +75,6 @@
   .power-row .btn { grid-column: auto; min-width: 120px; }
   .shop-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .banner-view { height: 130px; }
-  .track-icons span { font-size: 14px; }
+  .track-icons > span { font-size: 14px; }
 }
 @media (max-width: 519px) { .site-head .brand-word { display: none; } .site-head .head-actions { gap: 8px; } }

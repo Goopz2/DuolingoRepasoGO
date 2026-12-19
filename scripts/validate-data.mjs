@@ -42,7 +42,8 @@ async function check(item) {
     const exec = engines[item.lang];
     const good = await judge(item, item.sol, exec);
     if (!good.ok) bad.push(`la solución no pasa: ${good.error || good.hint || JSON.stringify(good.checks.filter((c) => !c.ok))}`);
-    if ((await judge(item, item.start, exec)).ok) bad.push('el código inicial ya está resuelto');
+    // `free`: el primer reto, en el que solo hay que tocar «Ejecutar», empieza resuelto a propósito.
+    if (!item.free && (await judge(item, item.start, exec)).ok) bad.push('el código inicial ya está resuelto');
   }
   if (item.type === 'chess') {
     const g = new Chess(item.fen, { skipValidation: true });
@@ -74,7 +75,8 @@ for (const course of Object.values(courses)) {
   const { data } = course;
   const problems = validateCourseData(data);
   for (const item of data.questions) for (const b of await check(item)) problems.push(`${item.id}: ${b}`);
-  const teach = Object.values(data.lesson_defs).flat().flatMap((l) => (l.seq || []).filter((x) => typeof x === 'object'));
+  // Las explicaciones que van en la misma pantalla que un reto de código también se revisan.
+  const teach = [...new Set([...Object.values(data.lesson_defs).flat().flatMap((l) => (l.seq || []).filter((x) => typeof x === 'object')), ...data.questions.map((x) => x.lesson).filter(Boolean)])];
   const text = [...teach.flatMap((x) => [x.t, x.b, ...(x.steps || []), ...(x.say || []).flat()]), ...data.questions.flatMap((x) => [x.q, x.e, x.text]), ...data.modules.flatMap((m) => m.notes.flat())].filter(Boolean).join(' \n ');
   const used = new Set(); linkTerms(text, data.glossary, used);
   const lost = Object.keys(data.glossary).filter((k) => !used.has(k));

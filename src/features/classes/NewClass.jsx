@@ -3,6 +3,7 @@ import Icon from '../../components/Icon';
 import { classError, classesApi } from '../../lib/classes';
 import { allItems } from '../../utils/questions';
 import { normalizeCourseData } from '../../lib/courseSchema';
+import CourseFlag from '../../components/CourseFlag';
 
 export default function NewClass({ courses, teacherName, onImport, importedId, onClose, onCreated }) {
   const [name, setName] = useState('');
@@ -49,7 +50,7 @@ export default function NewClass({ courses, teacherName, onImport, importedId, o
           <legend>Material del salón</legend>
           {courses.map((c) => <label key={c.id} className={`material-row ${picked === c.id ? 'is-selected' : ''}`} style={{ '--course': c.color }}>
             <input type="radio" name="material" checked={picked === c.id} onChange={() => setPicked(c.id)} />
-            <span className="course-flag"><Icon name={c.icon} size={22} /></span>
+            <CourseFlag course={c} size={22} />
             <span><b>{c.name}</b><small>{c.data.modules.length} módulos, {allItems(c.data).length} preguntas{c.custom ? ', creada desde PDF' : ''}</small></span>
           </label>)}
           <button type="button" className="btn btn-outline" onClick={onImport}><Icon name="upload" size={20} /> Subir los PDF de mi clase</button>

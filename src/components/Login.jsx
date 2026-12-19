@@ -214,7 +214,7 @@ export default function Login() {
         <section className="landing-hero">
           <StudyHeroArt />
           <div style={{ display: 'grid', gap: 16, justifyItems: 'inherit' }}>
-            <h1>¡La forma divertida, efectiva y gratis de repasar tus materias!</h1>
+            <h1>¡La forma divertida, efectiva y gratis de aprender y repasar!</h1>
             <div className="actions">
               <button type="button" className="btn" onClick={() => go('signup')}>Empieza ahora</button>
               <button type="button" className="btn btn-outline" onClick={() => go('signin')}>Ya tengo una cuenta</button>
@@ -224,7 +224,14 @@ export default function Login() {
         </section>
         <section className="landing-section">
           <div style={{ display: 'grid', gap: 16 }}>
-            <h2 className="display">sube. repasa. aprueba.</h2>
+            <h2 className="display">cursos listos para empezar</h2>
+            <p>Programación (Python, JavaScript, HTML y CSS, SQL), matemáticas, ajedrez e inglés, desde cero. En programación escribes código de verdad en cada lección: lees una explicación corta, ejecutas y revisas los casos de prueba.</p>
+          </div>
+          <Mascot clip="laptop" />
+        </section>
+        <section className="landing-section flip">
+          <div style={{ display: 'grid', gap: 16 }}>
+            <h2 className="display">o crea tus propias materias</h2>
             <p>¿Tienes examen? Sube los PDF de las diapositivas de tu clase y Repaso GO los convierte en lecciones cortas, casos y tarjetas, como en Duolingo.</p>
             <div className="landing-steps">
               <div><span className="step-num">1</span><span><b>Sube tus diapositivas</b><span>Uno o varios PDF de la materia.</span></span></div>

@@ -41,7 +41,9 @@ function Term({ text, term }) {
       if (!a || !c) return;
       const left = Math.min(Math.max(12, a.left + a.width / 2 - c.width / 2), window.innerWidth - c.width - 12);
       const above = a.bottom + c.height + 16 > window.innerHeight && a.top > c.height + 16;
-      setSpot({ left, top: above ? a.top - c.height - 10 : a.bottom + 10, tip: a.left + a.width / 2 - left, above });
+      // En pantallas grandes la app usa `zoom`: las medidas llegan agrandadas y hay que volver a la escala del estilo.
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      setSpot({ left: left / z, top: (above ? a.top - c.height - 10 : a.bottom + 10) / z, tip: (a.left + a.width / 2 - left) / z, above });
     };
     place();
     const away = (e) => { if (!anchor.current?.contains(e.target) && !card.current?.contains(e.target)) setOpen(false); };

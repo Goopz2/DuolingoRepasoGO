@@ -2,6 +2,7 @@ import Brand from './Brand';
 import Icon from './Icon';
 import { MyAvatar } from './Avatar';
 import { navItems } from './navItems';
+import CourseFlag from './CourseFlag';
 
 export default function DesktopSidebar({ active, onChange, badges = {}, course, onCourseChange, onAccount, onImport }) {
   return (
@@ -32,11 +33,9 @@ export default function DesktopSidebar({ active, onChange, badges = {}, course, 
           <span className="nav-icon" style={{ color: 'var(--color-spark-blue)' }}><Icon name="upload" size={30} /></span>
           <span className="label">Subir PDF</span>
         </button>
-        <button className="sidebar-link" onClick={onCourseChange} title={`Materia: ${course.shortName}`}>
-          <span className="course-flag" style={{ '--course': course.color, width: 32, height: 28, borderRadius: 8 }}>
-            <Icon name={course.icon} size={18} />
-          </span>
-          <span className="label">Materias</span>
+        <button className="sidebar-link" onClick={onCourseChange} title={`Cambiar de curso. Ahora: ${course.shortName}`}>
+          <CourseFlag course={course} size={18} style={{ width: 32, height: 28, borderRadius: 8 }} />
+          <span className="label">Cursos</span>
         </button>
       </div>
     </aside>

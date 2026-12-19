@@ -12,8 +12,8 @@ export default class ErrorScreen extends Component {
     if (!this.state.failed) return this.props.children;
     return <div className="empty-state" role="alert">
       <h2>Algo falló en esta pantalla</h2>
-      <p>Tu progreso está guardado. Vuelve a tus materias y continúa desde ahí.</p>
-      <button type="button" className="btn" onClick={() => window.location.assign('/')}>Volver a mis materias</button>
+      <p>Tu progreso está guardado. Vuelve al inicio y continúa desde ahí.</p>
+      <button type="button" className="btn" onClick={() => window.location.assign('/')}>Volver al inicio</button>
     </div>;
   }
 }

@@ -5,6 +5,7 @@ import Mascot from '../../components/Mascot';
 import { classError, classesApi } from '../../lib/classes';
 import ClassDetail from './ClassDetail';
 import NewClass from './NewClass';
+import CourseFlag from '../../components/CourseFlag';
 
 // Panel del profesor: lista de salones, creación y detalle. `classId` viene de la URL.
 export default function TeacherPanel({ user, teacherName, classId, onOpenClass, onExit, courses, onImport, importedId }) {
@@ -48,7 +49,7 @@ export default function TeacherPanel({ user, teacherName, classId, onOpenClass, 
 
         {classes?.length > 0 && <div className="class-grid">
           {classes.map((c) => <button key={c.id} className="class-card" style={{ '--course': c.color }} onClick={() => onOpenClass(c.id)}>
-            <span className="course-flag"><Icon name={c.icon} size={26} /></span>
+            <CourseFlag course={c} size={26} />
             <span className="class-card-body">
               <b>{c.name}</b>
               <span>{c.students} {c.students === 1 ? 'alumno' : 'alumnos'}</span>
