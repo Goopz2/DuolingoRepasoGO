@@ -202,7 +202,7 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
       {saving && <small>{saving}</small>}
       {!reviewed && <button className="btn btn-sm exam-reviewed" onClick={() => setMark({})}>✓ Ya lo revisé, está bien</button>}
     </div>
-    <p className="exam-small">Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b> y la nota cambia sola. En la pregunta 5 los niños escriben con sus palabras: la app acepta palabras parecidas (por ejemplo «triste» o «preocupado»), pero dale una mirada.</p>
+    <p className="exam-small">Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b> y la nota cambia sola. En la pregunta 5 los niños escriben con sus palabras: la app acepta la respuesta aunque tenga faltas (por ejemplo «silensio» o «susuro»), pero dale una mirada.</p>
 
     {template.sections.map((section, n) => {
       const items = itemsOf(template).filter((i) => i.section.id === section.id);
@@ -229,7 +229,7 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
                 <small>Respondió</small>
                 <b>{value || 'No respondió'}</b>
                 {section.kind !== 'open' && m === false && <small className="exam-right">Correcta: {item.answer}</small>}
-                {section.kind === 'open' && <small className="exam-right">Ideas: {item.ideas}</small>}
+                {section.kind === 'open' && <small className="exam-right">Respuesta: {item.ideas}</small>}
                 {auto && <small className="exam-auto">{m ? 'La app la puso bien' : 'La app la puso mal: revísala'}</small>}
               </span>
               <span className="exam-judge" role="group" aria-label="Calificar">

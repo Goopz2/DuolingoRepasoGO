@@ -249,3 +249,5 @@
 .exam-auto { display: block; margin-top: 4px; font-size: 12px; font-weight: 800; color: #b07d00; }
 .exam-gitems li.is-good .exam-auto { color: var(--color-eager-green, #58a700); }
 .exam-reviewed { margin-top: 8px; }
+
+.exam-open .exam-bank { justify-content: center; }

@@ -146,7 +146,7 @@ function sayOf(card) {
   if (section.kind === 'color') return `${section.title}. Toca la palabra que está bien escrita.`;
   if (section.kind === 'blank') return `Completa la oración. ${item.before} ... ${item.after}. Elige: ${section.words.join(', ')}.`;
   if (section.kind === 'story') return `${section.text} ... ${item.ask} ${item.options.join(', o ')}.`;
-  return `Mira el dibujo. ¿Qué tono de voz está usando? Escríbelo.`;
+  return `Mira el dibujo. ¿Qué tono de voz está usando? Escríbelo.${section.words ? ` Puede ser: ${section.words.join(', ')}.` : ''}`;
 }
 
 export function Listen({ text, label = 'Escuchar' }) {
@@ -241,6 +241,7 @@ function OpenCard({ card, answers, onAnswer }) {
   const item = card.items[0];
   const n = card.part + 1;
   return <label className="exam-card exam-solo exam-open">
+    {card.section.words && <span className="exam-bank" aria-label="Palabras para usar">{card.section.words.map((w) => <b key={w}>{w}</b>)}</span>}
     <ExamScene scene={item.scene} size={420} label={item.label} />
     <span className="exam-ask">Dibujo {n}: ¿qué tono de voz usa?</span>
     <input className="input" value={answers[item.id] || ''} onChange={(e) => onAnswer(item.id, e.target.value.slice(0, 60))} placeholder="Escribe aquí tu respuesta" maxLength={60} autoComplete="off" />
