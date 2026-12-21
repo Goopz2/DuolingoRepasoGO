@@ -334,9 +334,17 @@ const SCENES = {
   </> }
 };
 
+// Ilustraciones de la pregunta 5 (en public/aporte). Si una escena tiene imagen, se usa en vez del dibujo.
+const PHOTOS = { sad: 'tono-triste', hug: 'tono-papa', talk: 'tono-cajera', party: 'tono-fiesta', shout: 'tono-grito' };
+
 export function ExamScene({ scene, size = 220, label }) {
   const s = SCENES[scene];
   if (!s) return null;
+  if (PHOTOS[scene]) {
+    return <span className={`exam-scene is-photo${size < 160 ? ' is-still' : ''}`} style={{ '--scene': `${size}px`, background: `linear-gradient(${s.bg[0]}, ${s.bg[1]})` }} role="img" aria-label={label}>
+      <img src={`/aporte/${PHOTOS[scene]}.webp`} alt="" draggable="false" decoding="async" />
+    </span>;
+  }
   return <span className={`exam-scene${size < 160 ? ' is-still' : ''}`} style={{ '--scene': `${size}px`, background: `linear-gradient(${s.bg[0]}, ${s.bg[1]})` }} role="img" aria-label={label}>
     <svg viewBox="0 0 240 150" aria-hidden="true">{s.draw}</svg>
   </span>;
