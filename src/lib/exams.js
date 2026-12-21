@@ -1,6 +1,6 @@
 // Aportes (evaluaciones de un solo intento). El alumno entra con un enlace, escribe su nombre
 // completo y responde sin crear cuenta. El profesor ve y califica las respuestas.
-// Tablas, permisos y funciones: supabase/3_aportes.sql. En la demo se usa demoExams.js.
+// Tablas, permisos y funciones: supabase/3_aportes.sql. La demo sin cuenta no tiene aportes.
 import { supabase, supabaseConfigured } from './supabaseClient';
 import { demoMode } from './demo';
 import lengua3Unidad5 from '../data/exams/lengua3Unidad5';
@@ -31,12 +31,15 @@ const cloud = {
   removeSubmission: async (subId) => { unwrap(await supabase.from('exam_submissions').delete().eq('id', subId)); }
 };
 
-const demo = async () => (await import('./demoExams')).demoExamsApi;
+// En la demo sin cuenta no hay aportes: son solo de profes reales que entran con Google.
 export const examsApi = new Proxy({}, {
   get: (_, method) => async (...args) => {
-    if (!demoMode && !supabaseConfigured) throw new Error('NO_SERVER');
-    const api = demoMode ? await demo() : cloud;
-    return api[method](...args);
+    if (demoMode) {
+      if (method === 'mine') return [];
+      throw new Error('EXAM_NOT_FOUND');
+    }
+    if (!supabaseConfigured) throw new Error('NO_SERVER');
+    return cloud[method](...args);
   }
 });
 
