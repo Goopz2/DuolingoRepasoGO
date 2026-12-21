@@ -250,3 +250,4 @@
 .exam-gitems li.is-good .exam-auto { color: var(--color-eager-green, #58a700); }
 .exam-reviewed { margin-top: 8px; }
 
+.exam-open .exam-bank { justify-content: center; }
