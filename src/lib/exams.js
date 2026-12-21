@@ -40,7 +40,7 @@ export const examsApi = new Proxy({}, {
       if (method === 'mine') return [];
       throw new Error('EXAM_NOT_FOUND');
     }
-    if (!supabaseConfigured) throw new Error('NO_SERVER');
+    if (!supabaseConfigured && !student) throw new Error('NO_SERVER');
     return cloud[method](...args);
   }
 });
