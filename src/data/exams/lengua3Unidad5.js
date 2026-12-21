@@ -63,10 +63,9 @@ export default {
     {
       id: 's5',
       title: 'Escribe el tono de voz',
-      hint: 'Observa cada dibujo y escribe el tono de voz que están usando. Usa las palabras del recuadro.',
+      hint: 'Observa cada dibujo y escribe el tono de voz que están usando.',
       points: 2,
       kind: 'open',
-      words: ['silencio', 'susurro', 'voz baja', 'voz alta', 'grito'],
       items: [
         { id: 'tono1', scene: 'sad', label: 'Niño triste con las manos en la cara', ideas: 'silencio', accept: ['silenc', 'silens', 'cilenc', 'cilens', 'silen', 'callad', 'callar', 'calla', 'mudo', 'muda', 'quiet'] },
         { id: 'tono2', scene: 'hug', label: 'Papá le habla bajito a su hijo', ideas: 'susurro', accept: ['susurr', 'susur', 'suzur', 'zusur', 'zuzur', 'susu', 'secret', 'bajit'] },
