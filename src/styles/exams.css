@@ -222,7 +222,7 @@
   .exam-gitems li { grid-template-columns: 1fr; }
   .exam-judge button { flex: 1; }
   .exam-list button { grid-template-columns: auto 1fr; }
-  .exam-list .exam-chip { grid-column: 2; justify-self: start; }
+  .exam-list .exam-list-grade { grid-column: 2; justify-items: start; }
   .exam-list .exam-go { display: none; }
   .exam-stats b { font-size: 26px; }
   .exam-sentences .exam-options { grid-template-columns: 1fr 1fr 1fr; }
@@ -238,3 +238,11 @@
 .exam-banner-copy span { font-weight: 700; color: var(--text-body); }
 .exam-banner-go { pointer-events: none; }
 @media (max-width: 600px) { .exam-banner { grid-template-columns: auto 1fr; } .exam-banner-go { grid-column: 1 / -1; } }
+
+/* Nota automática */
+.exam-list-grade { display: grid; justify-items: end; gap: 2px; }
+.exam-list-grade small { font-size: 13px; font-weight: 700; color: var(--text-body); }
+.exam-list-grade small.is-ok { color: var(--color-eager-green, #58a700); }
+.exam-auto { display: block; margin-top: 4px; font-size: 12px; font-weight: 800; color: #b07d00; }
+.exam-gitems li.is-good .exam-auto { color: var(--color-eager-green, #58a700); }
+.exam-reviewed { margin-top: 8px; }

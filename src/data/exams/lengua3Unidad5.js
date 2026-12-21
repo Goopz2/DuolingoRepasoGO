@@ -1,6 +1,7 @@
 // Aporte de la 5.ª unidad · Lengua y Literatura · 3.er grado.
 // Cada sección vale 2 puntos (10 en total). `answer` es la respuesta correcta;
-// las preguntas `open` las califica el profesor a mano.
+// las preguntas `open` se califican solas con `accept` (comienzos de palabra que valen,
+// sin tildes ni mayúsculas) y el profesor puede cambiar la nota.
 export default {
   id: 'lengua-3-u5',
   title: 'Aporte 5.ª unidad · Lengua y Literatura',
@@ -66,11 +67,11 @@ export default {
       points: 2,
       kind: 'open',
       items: [
-        { id: 'tono1', scene: 'sad', label: 'Niño triste con las manos en la cara', ideas: 'triste, preocupado' },
-        { id: 'tono2', scene: 'hug', label: 'Papá le habla bajito a su hijo', ideas: 'cariñoso, suave, bajito' },
-        { id: 'tono3', scene: 'talk', label: 'Clientes conversan con la cajera', ideas: 'amable, normal, respetuoso' },
-        { id: 'tono4', scene: 'party', label: 'Niños en una fiesta', ideas: 'alegre, divertido' },
-        { id: 'tono5', scene: 'shout', label: 'Niña gritando con la boca abierta', ideas: 'fuerte, gritando, enojado' }
+        { id: 'tono1', scene: 'sad', label: 'Niño triste con las manos en la cara', ideas: 'triste, preocupado', accept: ['trist', 'preocup', 'llor', 'apenad', 'pena', 'desanim', 'angust', 'deprim', 'melancol', 'dolid', 'solloz', 'afligid', 'mal'] },
+        { id: 'tono2', scene: 'hug', label: 'Papá le habla bajito a su hijo', ideas: 'cariñoso, suave, bajito', accept: ['carin', 'suav', 'bajit', 'bajo', 'tiern', 'amor', 'dulc', 'tranquil', 'calm', 'susurr', 'despac', 'secret', 'baja'] },
+        { id: 'tono3', scene: 'talk', label: 'Clientes conversan con la cajera', ideas: 'amable, normal, respetuoso', accept: ['amabl', 'normal', 'respet', 'educad', 'cortes', 'tranquil', 'amist', 'calm', 'simpat', 'gentil', 'agrad', 'cordial', 'buen', 'alegr', 'feliz', 'content'] },
+        { id: 'tono4', scene: 'party', label: 'Niños en una fiesta', ideas: 'alegre, divertido', accept: ['alegr', 'divert', 'feliz', 'content', 'emocion', 'entusias', 'animad', 'festiv', 'jugueton', 'risa', 'rien', 'fiest'] },
+        { id: 'tono5', scene: 'shout', label: 'Niña gritando con la boca abierta', ideas: 'fuerte, gritando, enojado', accept: ['fuert', 'grit', 'enoj', 'enfad', 'molest', 'alto', 'alta', 'furi', 'furios', 'brav', 'rabi', 'alterad', 'desesper', 'asust', 'miedo', 'chill'] }
       ]
     }
   ]

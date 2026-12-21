@@ -93,12 +93,25 @@ export const itemsOf = (template) => template.sections.flatMap((s) => s.items.ma
 export const answered = (template, answers) => itemsOf(template).filter((i) => String(answers?.[i.id] ?? '').trim()).length;
 
 /** true / false si está bien o mal; null si falta que el profesor lo califique. */
+const plain = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// ¿La respuesta escrita tiene alguna palabra que vale? («Triste», «tristeza» y «esta triste» valen por «trist»).
+export function autoOpen(item, answer) {
+  const words = plain(answer).split(/[^a-z]+/).filter(Boolean);
+  if (!words.length) return false;
+  return (item.accept || []).some((stem) => words.some((w) => w.startsWith(plain(stem))));
+}
+
+// true/false. Lo que marcó la profe manda; si no tocó nada, la app califica sola.
 export function markOf(item, sub) {
   const set = sub.marks?.[item.id];
   if (set === true || set === false) return set;
-  if (item.section.kind === 'open') return String(sub.answers?.[item.id] ?? '').trim() ? null : false;
+  if (item.section.kind === 'open') return autoOpen(item, sub.answers?.[item.id]);
   return sub.answers?.[item.id] === item.answer;
 }
+
+// ¿Esta nota la puso la app (y conviene que la profe le eche un ojo)?
+export const isAuto = (item, sub) => typeof sub.marks?.[item.id] !== 'boolean';
 
 export function gradeOf(template, sub) {
   let score = 0;
@@ -122,7 +135,7 @@ export function gradesCsv(template, exam, subs) {
   const head = ['N.º', 'Alumno', ...template.sections.map((s, i) => `Pregunta ${i + 1} (/${s.points})`), `Nota (/${template.total})`, 'Estado', 'Enviado'];
   const rows = [...subs].sort((a, b) => a.student_name.localeCompare(b.student_name, 'es')).map((s, n) => {
     const g = gradeOf(template, s);
-    return [n + 1, s.student_name, ...template.sections.map((sec) => fmtScore(g.bySection[sec.id].score)), fmtScore(g.score), g.pending ? 'Falta calificar' : 'Calificado', new Date(s.created_at).toLocaleString('es')];
+    return [n + 1, s.student_name, ...template.sections.map((sec) => fmtScore(g.bySection[sec.id].score)), fmtScore(g.score), s.reviewed ? 'Revisado por la profe' : 'Calificado por la app', new Date(s.created_at).toLocaleString('es')];
   });
   // El BOM hace que Excel muestre bien las tildes; «;» es el separador que espera Excel en español.
   return `\uFEFF${[head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')}`;

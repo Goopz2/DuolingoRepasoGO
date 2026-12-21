@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Brand from '../../components/Brand';
 import Icon from '../../components/Icon';
 import Mascot from '../../components/Mascot';
-import { examError, examLink, examsApi, fmtScore, gradeOf, gradesCsv, itemsOf, markOf, templateOf } from '../../lib/exams';
+import { examError, examLink, examsApi, fmtScore, gradeOf, gradesCsv, isAuto, itemsOf, markOf, templateOf } from '../../lib/exams';
 import ExamPic, { ExamScene } from './ExamPic';
 import '../../styles/exams.css';
 
@@ -65,9 +65,8 @@ export default function ExamPanel({ examId, onExit }) {
 // ---------- 1 y 2: enlace y lista de alumnos ----------
 function List({ exam, template, subs, error, onRefresh, onOpen, onToggle }) {
   const grades = subs.map((s) => ({ s, g: gradeOf(template, s) }));
-  const pending = grades.filter((x) => x.g.pending).length;
-  const done = grades.filter((x) => !x.g.pending);
-  const avg = done.length ? done.reduce((a, x) => a + x.g.score, 0) / done.length : null;
+  const pending = subs.filter((s) => !s.reviewed).length;
+  const avg = grades.length ? grades.reduce((a, x) => a + x.g.score, 0) / grades.length : null;
 
   function download() {
     const blob = new Blob([gradesCsv(template, exam, subs)], { type: 'text/csv;charset=utf-8' });
@@ -96,11 +95,12 @@ function List({ exam, template, subs, error, onRefresh, onOpen, onToggle }) {
     </section>
 
     <section className="exam-step">
-      <h2><span>2</span> Revisa y califica</h2>
+      <h2><span>2</span> Mira las notas</h2>
+      <p className="exam-small">La app califica sola cada aporte apenas llega. Si quieres, entra a revisarlo y cambia lo que no te parezca.</p>
       {error && <div className="alert error">{error}</div>}
       <div className="exam-stats">
         <div><b>{subs.length}</b><span>{subs.length === 1 ? 'alumno envió' : 'alumnos enviaron'}</span></div>
-        <div className={pending ? 'is-warn' : ''}><b>{pending}</b><span>por calificar</span></div>
+        <div className={pending ? 'is-warn' : ''}><b>{pending}</b><span>sin revisar</span></div>
         <div><b>{avg == null ? '—' : fmtScore(Math.round(avg * 10) / 10)}</b><span>promedio de notas</span></div>
       </div>
 
@@ -111,10 +111,11 @@ function List({ exam, template, subs, error, onRefresh, onOpen, onToggle }) {
             <button onClick={() => onOpen(s)}>
               <span className="exam-num">{n + 1}</span>
               <span className="exam-list-name"><b>{s.student_name}</b><small>Envió {when(s.created_at)}</small></span>
-              {g.pending
-                ? <span className="exam-chip is-warn">Falta calificar</span>
-                : <span className="exam-chip is-done">Nota {fmtScore(g.score)} / {g.total}</span>}
-              <span className="exam-go">{g.pending ? 'Calificar' : 'Ver'} <Icon name="chevronRight" size={18} /></span>
+              <span className="exam-list-grade">
+                <span className="exam-chip is-done">Nota {fmtScore(g.score)} / {g.total}</span>
+                <small className={s.reviewed ? 'is-ok' : ''}>{s.reviewed ? '✓ Revisado' : 'Calificado por la app'}</small>
+              </span>
+              <span className="exam-go">Revisar <Icon name="chevronRight" size={18} /></span>
             </button>
           </li>)}
         </ol>}
@@ -162,18 +163,22 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
   const timer = useRef(null);
   const latest = useRef(marks); // toques seguidos antes de que React vuelva a dibujar
 
+  const [reviewed, setReviewed] = useState(Boolean(sub.reviewed));
+
+  // Cualquier cambio de la profe cuenta como revisado. `changes` vacío = «Ya lo revisé».
   function setMark(changes) {
     const nextMarks = { ...latest.current, ...changes };
     latest.current = nextMarks;
     setMarks(nextMarks);
+    setReviewed(true);
     const grade = gradeOf(template, { ...sub, marks: nextMarks });
-    const row = { ...sub, marks: nextMarks, score: grade.score, reviewed: grade.pending === 0 };
+    const row = { ...sub, marks: nextMarks, score: grade.score, reviewed: true };
     onSaved(row);
     setSaving('Guardando…');
     clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       try {
-        await examsApi.grade(sub.id, { marks: nextMarks, score: grade.score, reviewed: grade.pending === 0 });
+        await examsApi.grade(sub.id, { marks: nextMarks, score: grade.score, reviewed: true });
         setSaving('Guardado');
       } catch (e) {
         setSaving(`No se guardó: ${examError(e)}`);
@@ -191,12 +196,13 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
       </div>
     </div>
 
-    <div className={`exam-score ${g.pending ? 'is-warn' : 'is-done'}`} role="status">
+    <div className="exam-score is-done" role="status">
       <span className="exam-score-num">Nota: <b>{fmtScore(g.score)}</b> / {g.total}</span>
-      <span>{g.pending ? `Te falta calificar ${g.pending === 1 ? '1 respuesta' : `${g.pending} respuestas`} (en amarillo).` : '¡Listo! Este aporte ya está calificado.'}</span>
+      <span>{reviewed ? '✓ Ya revisaste este aporte.' : 'La app ya lo calificó sola. Revísalo si quieres.'}</span>
       {saving && <small>{saving}</small>}
+      {!reviewed && <button className="btn btn-sm exam-reviewed" onClick={() => setMark({})}>✓ Ya lo revisé, está bien</button>}
     </div>
-    <p className="exam-small">La app ya revisó las preguntas de opción. Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b>. Se guarda solo.</p>
+    <p className="exam-small">Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b> y la nota cambia sola. En la pregunta 5 los niños escriben con sus palabras: la app acepta palabras parecidas (por ejemplo «triste» o «preocupado»), pero dale una mirada.</p>
 
     {template.sections.map((section, n) => {
       const items = itemsOf(template).filter((i) => i.section.id === section.id);
@@ -212,7 +218,8 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
           {items.map((item) => {
             const value = String(sub.answers?.[item.id] ?? '').trim();
             const m = markOf(item, view);
-            return <li key={item.id} className={m === null ? 'is-pending' : m ? 'is-good' : 'is-bad'}>
+            const auto = section.kind === 'open' && value && isAuto(item, view);
+            return <li key={item.id} className={`${m ? 'is-good' : 'is-bad'}${auto && !m ? ' is-pending' : ''}`}>
               <span className="exam-gq">
                 {item.pic && <ExamPic pic={item.pic} size={34} label={item.label} />}
                 {item.scene && <ExamScene scene={item.scene} size={120} label={item.label} />}
@@ -223,6 +230,7 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
                 <b>{value || 'No respondió'}</b>
                 {section.kind !== 'open' && m === false && <small className="exam-right">Correcta: {item.answer}</small>}
                 {section.kind === 'open' && <small className="exam-right">Ideas: {item.ideas}</small>}
+                {auto && <small className="exam-auto">{m ? 'La app la puso bien' : 'La app la puso mal: revísala'}</small>}
               </span>
               <span className="exam-judge" role="group" aria-label="Calificar">
                 <button className={m === true ? 'is-on good' : 'good'} onClick={() => setMark({ [item.id]: true })} aria-pressed={m === true}>✓ Bien</button>
