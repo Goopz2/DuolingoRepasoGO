@@ -1,0 +1,124 @@
+// Aportes (evaluaciones de un solo intento). El alumno entra con un enlace, escribe su nombre
+// completo y responde sin crear cuenta. El profesor ve y califica las respuestas.
+// Tablas, permisos y funciones: supabase/3_aportes.sql. En la demo se usa demoExams.js.
+import { supabase, supabaseConfigured } from './supabaseClient';
+import { demoMode } from './demo';
+import lengua3Unidad5 from '../data/exams/lengua3Unidad5';
+
+export const TEMPLATES = { [lengua3Unidad5.id]: lengua3Unidad5 };
+export const templateOf = (exam) => TEMPLATES[exam?.template] || null;
+
+function unwrap({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+const EXAM_COLUMNS = 'id,code,title,template,teacher_label,open,created_at';
+const SUB_COLUMNS = 'id,exam_id,student_name,answers,marks,score,reviewed,created_at';
+
+const cloud = {
+  info: async (code) => unwrap(await supabase.rpc('exam_info', { p_code: code })),
+  check: async (code, device) => unwrap(await supabase.rpc('exam_check', { p_code: code, p_device: device })),
+  submit: async (code, name, device, answers) => unwrap(await supabase.rpc('exam_submit', { p_code: code, p_name: name, p_device: device, p_answers: answers })),
+  async mine() {
+    const rows = unwrap(await supabase.from('exams').select(`${EXAM_COLUMNS},exam_submissions(count)`).order('created_at', { ascending: false }));
+    return rows.map(({ exam_submissions: s, ...e }) => ({ ...e, sent: s?.[0]?.count || 0 }));
+  },
+  get: async (id) => unwrap(await supabase.from('exams').select(EXAM_COLUMNS).eq('id', id).single()),
+  submissions: async (id) => unwrap(await supabase.from('exam_submissions').select(SUB_COLUMNS).eq('exam_id', id).order('created_at')),
+  setOpen: async (id, open) => { unwrap(await supabase.from('exams').update({ open }).eq('id', id)); },
+  grade: async (subId, changes) => { unwrap(await supabase.from('exam_submissions').update(changes).eq('id', subId)); },
+  removeSubmission: async (subId) => { unwrap(await supabase.from('exam_submissions').delete().eq('id', subId)); }
+};
+
+const demo = async () => (await import('./demoExams')).demoExamsApi;
+export const examsApi = new Proxy({}, {
+  get: (_, method) => async (...args) => {
+    if (!demoMode && !supabaseConfigured) throw new Error('NO_SERVER');
+    const api = demoMode ? await demo() : cloud;
+    return api[method](...args);
+  }
+});
+
+export function examError(error) {
+  const text = `${error?.code || ''} ${error?.message || ''}`;
+  if (/EXAM_NOT_FOUND/.test(text)) return 'No encontramos este aporte. Revisa el enlace que te envió tu profe.';
+  if (/EXAM_CLOSED/.test(text)) return 'Tu profe ya cerró este aporte. Ya no se reciben respuestas.';
+  if (/ALREADY_SENT/.test(text)) return 'Ya hay un aporte enviado con ese nombre. Si es un error, avísale a tu profe.';
+  if (/EXAM_FULL/.test(text)) return 'Este aporte ya recibió el máximo de respuestas. Avísale a tu profe.';
+  if (/BAD_NAME/.test(text)) return 'Escribe tu nombre y tu apellido.';
+  if (/PGRST20[25]|42P01|42883/.test(text)) return 'Los aportes todavía no están activados en este servidor.';
+  if (/fetch|network|load failed/i.test(text)) return 'No hay conexión. Revisa tu internet e inténtalo otra vez.';
+  return 'No pudimos completar la acción. Inténtalo otra vez.';
+}
+
+// ---------- Nombre del alumno ----------
+export const cleanName = (value) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+export const nameWords = (value) => cleanName(value).split(' ').filter((w) => w.replace(/[^\p{L}]/gu, '').length >= 2);
+export const validName = (value) => nameWords(value).length >= 2;
+/** Mayúscula al inicio de cada palabra: «juan perez» → «Juan Perez». */
+export const prettyName = (value) => cleanName(value).toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+
+// ---------- Este dispositivo ----------
+export function deviceId() {
+  const KEY = 'repaso-go-device';
+  try {
+    let id = localStorage.getItem(KEY);
+    if (!id) {
+      id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    return `tmp-${Math.random().toString(36).slice(2, 14)}`;
+  }
+}
+const localKey = (code) => `repaso-go-aporte::${code}`;
+export function readLocal(code) {
+  try { return JSON.parse(localStorage.getItem(localKey(code)) || 'null'); } catch { return null; }
+}
+export function writeLocal(code, value) {
+  try { localStorage.setItem(localKey(code), JSON.stringify(value)); } catch { /* modo privado: se pierde al recargar */ }
+}
+export const cleanExamCode = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+export const examLink = (code) => `${window.location.origin}/?aporte=${code}`;
+
+// ---------- Calificación ----------
+export const itemsOf = (template) => template.sections.flatMap((s) => s.items.map((item) => ({ ...item, section: s, value: s.points / s.items.length })));
+export const answered = (template, answers) => itemsOf(template).filter((i) => String(answers?.[i.id] ?? '').trim()).length;
+
+/** true / false si está bien o mal; null si falta que el profesor lo califique. */
+export function markOf(item, sub) {
+  const set = sub.marks?.[item.id];
+  if (set === true || set === false) return set;
+  if (item.section.kind === 'open') return String(sub.answers?.[item.id] ?? '').trim() ? null : false;
+  return sub.answers?.[item.id] === item.answer;
+}
+
+export function gradeOf(template, sub) {
+  let score = 0;
+  let pending = 0;
+  const bySection = {};
+  for (const item of itemsOf(template)) {
+    const m = markOf(item, sub);
+    const sec = (bySection[item.section.id] ||= { score: 0, points: item.section.points, pending: 0 });
+    if (m === null) { pending += 1; sec.pending += 1; } else if (m) { score += item.value; sec.score += item.value; }
+  }
+  const round = (n) => Math.round(n * 100) / 100;
+  Object.values(bySection).forEach((s) => { s.score = round(s.score); });
+  return { score: round(score), pending, bySection, total: template.total };
+}
+
+const decimal = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+export const fmtScore = (n) => decimal.format(n);
+
+export function gradesCsv(template, exam, subs) {
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['N.º', 'Alumno', ...template.sections.map((s, i) => `Pregunta ${i + 1} (/${s.points})`), `Nota (/${template.total})`, 'Estado', 'Enviado'];
+  const rows = [...subs].sort((a, b) => a.student_name.localeCompare(b.student_name, 'es')).map((s, n) => {
+    const g = gradeOf(template, s);
+    return [n + 1, s.student_name, ...template.sections.map((sec) => fmtScore(g.bySection[sec.id].score)), fmtScore(g.score), g.pending ? 'Falta calificar' : 'Calificado', new Date(s.created_at).toLocaleString('es')];
+  });
+  // El BOM hace que Excel muestre bien las tildes; «;» es el separador que espera Excel en español.
+  return `\uFEFF${[head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')}`;
+}

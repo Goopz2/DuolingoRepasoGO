@@ -38,11 +38,14 @@ import DemoBar from './components/DemoBar';
 import JoinClass from './features/classes/JoinClass';
 import { classError, classesApi, clearPendingJoin, flushAnswers, logAnswer, pendingJoin } from './lib/classes';
 import { demoMode } from './lib/demo';
+import { cleanExamCode, examsApi } from './lib/exams';
 
 const Shop = lazy(() => import('./features/shop/Shop'));
 const GamesHub = lazy(() => import('./features/games/GamesHub'));
 const Game = lazy(() => import('./features/games/Game'));
 const TeacherPanel = lazy(() => import('./features/classes/TeacherPanel'));
+const ExamTake = lazy(() => import('./features/exams/ExamTake'));
+const ExamPanel = lazy(() => import('./features/exams/ExamPanel'));
 
 function courseFromUrl() {
   try {
@@ -62,10 +65,22 @@ function panelFromUrl() {
   }
 }
 
+// ?aporte=CODIGO   el alumno responde un aporte (sin cuenta)
+// ?calificar=<id>  el profesor revisa y califica un aporte
+const param = (name) => { try { return new URLSearchParams(window.location.search).get(name); } catch { return null; } };
+
 export default function App() {
+  const aporte = cleanExamCode(param('aporte'));
+  if (aporte) return <Suspense fallback={<SplashScreen />}><ExamTake code={aporte} /></Suspense>;
+  return <MainApp />;
+}
+
+function MainApp() {
   const { user, profile, loading: authLoading, authEvent } = useAuth();
   const { courses, courseList, addCourse, removeCourse, syncCourses, refreshClasses } = useCourses(user?.id);
   const [panel, setPanel] = useState(panelFromUrl);
+  const [grading, setGrading] = useState(() => param('calificar'));
+  const [myExams, setMyExams] = useState([]);
   const [importedId, setImportedId] = useState(null);
   const [joining, setJoining] = useState(() => Boolean(pendingJoin()));
   const closeJoin = () => { clearPendingJoin(); setJoining(false); };
@@ -76,7 +91,7 @@ export default function App() {
   useBackClose(importOpen, () => setImportOpen(false));
 
   useEffect(() => {
-    const onPop = () => { setSelectedCourseId(courseFromUrl()); setPanel(panelFromUrl()); };
+    const onPop = () => { setSelectedCourseId(courseFromUrl()); setPanel(panelFromUrl()); setGrading(param('calificar')); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -93,6 +108,12 @@ export default function App() {
     return () => { cancelled = true; };
   }, [user?.id]);
 
+  // Aportes que este profesor puede calificar (se asignan por correo en Supabase).
+  useEffect(() => {
+    if (!user) { setMyExams([]); return; }
+    examsApi.mine().then(setMyExams).catch(() => setMyExams([]));
+  }, [user?.id, grading]);
+
   // Respuestas de salones que quedaron sin enviar por falta de conexión.
   useEffect(() => {
     if (!user) return undefined;
@@ -102,15 +123,18 @@ export default function App() {
     return () => window.removeEventListener('online', send);
   }, [user?.id]);
 
-  function go({ course = null, panel: nextPanel = null }) {
+  function go({ course = null, panel: nextPanel = null, exam = null }) {
     const url = new URL(window.location.href);
     url.searchParams.delete('course');
     url.searchParams.delete('panel');
+    url.searchParams.delete('calificar');
     if (course) url.searchParams.set('course', course);
     if (nextPanel !== null) url.searchParams.set('panel', nextPanel);
+    if (exam) url.searchParams.set('calificar', exam);
     window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
     setSelectedCourseId(course);
     setPanel(nextPanel);
+    setGrading(exam);
     window.scrollTo({ top: 0 });
   }
   const selectCourse = (id) => go({ course: id });
@@ -158,6 +182,10 @@ export default function App() {
 
   const withWallet = (screen) => <WalletProvider userId={user.id} courseList={courseList}>{screen}</WalletProvider>;
 
+  if (grading) {
+    return <Suspense fallback={<SplashScreen />}><ExamPanel examId={grading} onExit={() => go({})} /></Suspense>;
+  }
+
   if (panel !== null) {
     return withWallet(<>
       {demoMode && <DemoBar role="profesor" />}
@@ -180,7 +208,7 @@ export default function App() {
   if (!course) {
     return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} />
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams} onOpenExam={(id) => go({ exam: id })} />
       {extras}
     </>);
   }
