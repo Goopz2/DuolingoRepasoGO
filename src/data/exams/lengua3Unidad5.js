@@ -57,7 +57,7 @@ export default {
       kind: 'story',
       text: 'El hada mayor dijo que colocaría las estrellas en el firmamento y haría que todos los planetas fueran girando y girando alrededor del sol. La hermana mediana dijo que ella conseguiría que no hubiese personas solas en el mundo y haría que el amor uniera a las almas gemelas.',
       items: [
-        { id: 'cuento', ask: 'Este texto es del cuento…', options: ['El hada de los dientes', 'La ratita blanca'], answer: 'La ratita blanca' }
+        { id: 'cuento', ask: 'Este texto es del cuento…', options: ['El hada de los dientes', 'La ratita blanca'], answer: 'El hada de los dientes' }
       ]
     },
     {
