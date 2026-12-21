@@ -34,7 +34,9 @@ const cloud = {
 // En la demo sin cuenta no hay aportes: son solo de profes reales que entran con Google.
 export const examsApi = new Proxy({}, {
   get: (_, method) => async (...args) => {
-    if (demoMode) {
+    // El enlace del alumno (info, check, submit) siempre usa el aporte real, aunque antes se haya abierto la demo.
+    const student = ['info', 'check', 'submit'].includes(method);
+    if (demoMode && !student) {
       if (method === 'mine') return [];
       throw new Error('EXAM_NOT_FOUND');
     }
