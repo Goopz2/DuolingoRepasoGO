@@ -17,11 +17,6 @@ for (let i = 0; i <= 12; i++) {
   CURLS.push([Math.cos(a) * 27, Math.sin(a) * 27 - 2, 11 + (i % 2) * 1.6]);
 }
 CURLS.push([-31, 22, 11], [31, 22, 11], [-28, 34, 10], [28, 34, 10]);
-const AFRO = [];
-for (let i = 0; i <= 8; i++) {
-  const a = ((192 + i * 19.5) * Math.PI) / 180;
-  AFRO.push([+(Math.cos(a) * 20.5).toFixed(1), +(Math.sin(a) * 20 - 3).toFixed(1)]);
-}
 const shine = (d) => <path d={d} stroke="#fff" strokeOpacity=".3" strokeWidth="3" strokeLinecap="round" fill="none" />;
 
 function HairBack({ style, color }) {
@@ -39,11 +34,6 @@ function HairBack({ style, color }) {
 function HairFront({ style, color }) {
   switch (style) {
     case 'boy': return <><path d="M-21 -1c-3-15 7-26 21-26c14 0 24 10 21 25c-3-6-7-9-12-10c-3 4-9 6-16 5c-5 1-11 3-14 6Z" fill={color} />{shine('M-12 -19q8-5 17-3')}</>;
-    case 'afro': return <g fill={color}>
-      {AFRO.map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="5.4" />)}
-      <path d="M-20.5 2c-1-5 0-8 2.6-10.5c4-3.4 10-4.6 17.9-4.6s13.9 1.2 17.9 4.6c2.6 2.5 3.6 5.5 2.6 10.5l2-8l-3-12l-10-7h-18l-10 7l-4 12Z" />
-      {shine('M-10 -22q8-4 16-2')}
-    </g>;
     case 'dad': return <><path d="M-21 -4c-2-14 8-23 21-23c13 0 23 8 21 22c-2-6-6-9-10-10c-6 3-14 3-22 0c-5 2-8 6-10 11Z" fill={color} />{shine('M-11 -19q8-4 16-2')}</>;
     case 'pony': return <><path d="M-21 0c-3-16 7-26 21-26c14 0 24 10 21 26c-3-8-8-12-14-13c-1 3-4 5-8 6c1-3 1-5 0-7c-6 2-14 6-20 14Z" fill={color} />{shine('M-12 -18q7-5 15-4')}</>;
     case 'wavy': return <><path d="M-21 3c-3-16 8-28 22-28c13 0 23 10 21 25c-4-7-10-11-17-12c-5 6-14 9-26 15Z" fill={color} />{shine('M-11 -18q8-5 16-3')}</>;
@@ -60,7 +50,7 @@ const BROWS = {
 };
 
 function Eyes({ mood, skin, lashes }) {
-  if (mood === 'shout' || mood === 'happy' || mood === 'whisper' || mood === 'yawn') {
+  if (mood === 'shout' || mood === 'happy' || mood === 'whisper') {
     return <g fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
       {mood === 'shout'
         ? <><path d="M-12 -2l7 3.4l-7 3.4" /><path d="M12 -2l-7 3.4l7 3.4" /></>
@@ -88,9 +78,6 @@ function Mouth({ mood }) {
     case 'sad': return line('M-5.5 16q2.7-3.2 5.5-2t5.5 2');
     case 'talk': return <g className="xa-talk"><path d="M-4.5 11.5h9q0 5-4.5 5t-4.5-5Z" fill={LIP} /></g>;
     case 'whisper': return <g className="xa-talk"><ellipse cx="1.5" cy="13" rx="2.6" ry="2.2" fill={LIP} /></g>;
-    case 'chew': return <g className="xa-talk"><ellipse cx="0" cy="12.5" rx="4.2" ry="3.2" fill={LIP} /></g>;
-    case 'yawn': return <><ellipse cx="0" cy="13" rx="5" ry="5.6" fill={LIP} /><ellipse cx="0" cy="16.4" rx="3.2" ry="1.8" fill="#FF7A8A" /></>;
-    case 'joy':
     case 'happy': return <><path d="M-6.5 10.5h13q0 8.5-6.5 8.5t-6.5-8.5Z" fill={LIP} /><path d="M-3.5 16.5q3.5-3 7 0q-1.5 2.5-3.5 2.5t-3.5-2.5Z" fill="#FF7A8A" /><path d="M-5.5 10.5h11v1.6h-11Z" fill="#fff" /></>;
     case 'shout': return <g className="xa-yell"><ellipse cx="0" cy="12.5" rx="8.4" ry="9" fill="#6B1F1F" /><path d="M-6.4 7.2h12.8a7.4 3.2 0 0 1-12.8 0Z" fill="#fff" /><ellipse cx="0" cy="18" rx="5.2" ry="3.2" fill="#FF6B81" /></g>;
     case 'listen': return <><path d="M-5 11.5q5 5.5 10 0Z" fill={LIP} /><path d="M-4 11.6h8v1.3h-8Z" fill="#fff" /></>;
