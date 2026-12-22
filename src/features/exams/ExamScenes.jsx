@@ -5,7 +5,7 @@ const INK = '#3A2A22';
 const LIP = '#8A3B2E';
 export const SKIN = { light: ['#FFD9C2', '#F2B596'], tan: ['#F5BC92', '#DE9A6C'], brown: ['#C98A5E', '#A86E45'] };
 
-export function darken(hex, k = 0.18) {
+function darken(hex, k = 0.18) {
   const n = parseInt(hex.slice(1), 16);
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - k)).toString(16).padStart(2, '0')).join('')}`;
 }

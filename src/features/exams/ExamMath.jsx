@@ -1,69 +1,11 @@
-// Dibujos del aporte de Matemática. El dinero, el sol y la luna son SVG; los niños son las ilustraciones
-// que eligió la familia (public/aporte/mate-*.webp), sobre un fondo dibujado que da la pista de cada escena.
-import { darken } from './ExamScenes';
-
-const FONT = "Nunito, 'Arial Rounded MT Bold', sans-serif";
-
-/* ---------- Dinero ---------- */
-// Radios en proporción a las monedas reales: la de 5 es más grande que la de 10.
-const COINS = {
-  dollar: { r: 29, c: '#FFC93C', text: '$1' },
-  c25: { r: 25.5, c: '#B4BEC9', text: '25' },
-  c5: { r: 22.5, c: '#CBD4DC', text: '5' },
-  c10: { r: 19, c: '#B4BEC9', text: '10' },
-  c1: { r: 19.5, c: '#CF8A4B', text: '1' }
-};
-
-function Coin({ x, y, kind }) {
-  const { r, c, text } = COINS[kind];
-  const ink = darken(c, 0.52);
-  const cents = kind !== 'dollar';
-  return <g transform={`translate(${x} ${y})`}>
-    <ellipse cx="1" cy={r * 0.16 + 2} rx={r} ry={r} fill="rgba(20,60,90,.14)" />
-    <circle r={r} fill={darken(c, 0.2)} />
-    <circle r={r} cy="-1.6" fill={c} />
-    <circle r={r * 0.8} cy="-1.6" fill={darken(c, 0.07)} />
-    <path d={`M${-r * 0.8} -1.6a${r * 0.8} ${r * 0.8} 0 0 1 ${r * 1.6} 0a${r * 0.8} ${r * 0.72} 0 0 0 ${-r * 1.6} 0Z`} fill={darken(c, 0.2)} opacity=".55" />
-    {!cents && Array.from({ length: 16 }, (_, i) => {
-      const a = (i * Math.PI) / 8;
-      return <circle key={i} cx={Math.cos(a) * r * 0.9} cy={Math.sin(a) * r * 0.9 - 1.6} r="1.1" fill={darken(c, 0.25)} />;
-    })}
-    <text y={cents ? r * 0.2 : r * 0.26} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize={cents ? r * 0.92 : r * 0.86} fill="#fff" opacity=".55" dy="1.2">{text}</text>
-    <text y={cents ? r * 0.2 : r * 0.26} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize={cents ? r * 0.92 : r * 0.86} fill={ink}>{text}</text>
-    {cents && <text y={r * 0.57} textAnchor="middle" fontFamily={FONT} fontWeight="800" fontSize={r * 0.3} fill={ink}>{text === '1' ? 'centavo' : 'centavos'}</text>}
-    <path d={`M${-r * 0.72} ${-r * 0.55}A${r * 0.9} ${r * 0.9} 0 0 1 ${-r * 0.12} ${-r * 0.95}`} stroke="#fff" strokeOpacity=".75" strokeWidth={r * 0.1} strokeLinecap="round" fill="none" />
-  </g>;
-}
-
-function Bill({ x, y }) {
-  const one = (cx, cy) => <g key={`${cx}${cy}`}><ellipse cx={cx} cy={cy} rx="11" ry="9" fill="#E9F3DC" /><text x={cx} y={cy + 5.4} textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="15.5" fill="#2F6B4A">1</text></g>;
-  return <g transform={`translate(${x} ${y})`}>
-    <rect x="2" y="5" width="190" height="84" rx="5" fill="rgba(20,60,90,.14)" />
-    <rect width="190" height="84" rx="5" fill="#EAF2DA" />
-    <rect x="5" y="5" width="180" height="74" rx="4" fill="#4E8D68" />
-    <path d="M17 14h156q-2 8 6 9v38q-8 1-6 9h-156q2-8-6-9v-38q8-1 6-9Z" fill="#DDEBC8" />
-    {one(18, 17)}{one(172, 17)}{one(18, 67)}{one(172, 67)}
-    <circle cx="47" cy="42" r="11.5" fill="#9DB79A" /><circle cx="47" cy="42" r="8" fill="#DDEBC8" /><path d="M47 35.5l1.9 4.3l4.6.4l-3.5 3l1.1 4.5l-4.1-2.4l-4.1 2.4l1.1-4.5l-3.5-3l4.6-.4Z" fill="#7C9C7C" />
-    <circle cx="143" cy="42" r="12" fill="#2EA567" /><circle cx="143" cy="42" r="8.5" fill="none" stroke="#DDEBC8" strokeWidth="1.5" /><path d="M138 42l3.6 3.8l6.6-7.4" stroke="#DDEBC8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    <ellipse cx="95" cy="42" rx="23" ry="29" fill="#2F6B4A" />
-    <clipPath id="exam-bill"><ellipse cx="95" cy="42" rx="20" ry="26" /></clipPath>
-    <g clipPath="url(#exam-bill)">
-      <rect x="70" y="10" width="50" height="64" fill="#7FAE8C" />
-      <path d="M71 78c0-15 10-21 24-21s24 6 24 21Z" fill="#2F6B4A" /><path d="M89 56h12l-3 12h-6Z" fill="#F4F8EA" />
-      <ellipse cx="82" cy="44" rx="7" ry="9" fill="#F4F8EA" /><ellipse cx="108" cy="44" rx="7" ry="9" fill="#F4F8EA" />
-      <ellipse cx="95" cy="40" rx="11" ry="14.5" fill="#DDEBC8" />
-      <path d="M81 40c-2-14 5-22 14-22s16 8 14 22c-2-7-5-11-14-11s-12 4-14 11Z" fill="#F4F8EA" />
-      <circle cx="91" cy="40" r="1.5" fill="#2F6B4A" /><circle cx="99" cy="40" r="1.5" fill="#2F6B4A" /><path d="M91.5 47.5q3.5 1.8 7 0" stroke="#2F6B4A" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-    </g>
-    <rect x="58" y="69" width="74" height="12" rx="6" fill="#2F6B4A" /><text x="95" y="78.3" textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="9" letterSpacing="1" fill="#EAF2DA">UN DÓLAR</text>
-  </g>;
-}
+// Dibujos del aporte de Matemática. El sol y la luna son SVG; el dinero y los niños son las imágenes que
+// eligió la familia (public/aporte/mate-*.webp), sobre un fondo dibujado que da la pista de cada escena.
 
 const twinkle = (x, y, k, c, delay = 0) => <g key={`${x}-${y}`} className="xa-twinkle" style={{ animationDelay: `${delay}s` }}>
   <path transform={`translate(${x} ${y}) scale(${k})`} d="M0-6Q1-1 6 0Q1 1 0 6Q-1 1-6 0Q-1-1 0-6Z" fill={c} />
 </g>;
 
-const Photo = ({ name, x, y, w, h, align = 'xMidYMax' }) => <image className="xa-photo" href={`/aporte/mate-${name}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio={`${align} meet`} />;
+const Photo = ({ name, x, y, w, h, still }) => <image className={still ? undefined : 'xa-photo'} href={`/aporte/mate-${name}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" />;
 
 /* ---------- Lienzos ---------- */
 const MARCO = '0 0 240 180';
@@ -71,23 +13,9 @@ const TILE = '0 0 160 120';
 
 const ART = {
   // 1a. Billete de $1, moneda de $1, 25, 10, 10 y 5 centavos = $2,50
-  money1: { box: '0 0 320 200', bg: ['#EAF6FF', '#D3ECFF'], draw: <>
-    <path d="M22 120c-14-40 30-88 104-98c70-10 160-14 178 40c12 40 0 100-60 112c-70 14-200 18-222-54Z" fill="#BFE3FB" />
-    <Bill x={20} y={18} />
-    <Coin x={264} y={62} kind="dollar" />
-    <Coin x={66} y={154} kind="c25" /><Coin x={132} y={156} kind="c10" /><Coin x={190} y={156} kind="c10" /><Coin x={252} y={154} kind="c5" />
-    {twinkle(289, 33, 1.3, '#fff')}{twinkle(90, 130, 0.9, '#fff', 1.2)}
-  </> },
+  money1: { box: '0 0 320 190', bg: ['#EAF6FF', '#D3ECFF'], draw: <Photo name="dinero1" x={8} y={8} w={304} h={174} still /> },
   // 1b. Dos monedas de $1, diez de 1 centavo, 25, 5 y 10 centavos = $2,50
-  money2: { box: '0 0 320 200', bg: ['#F4FBE9', '#E1F4C8'], draw: <>
-    <path d="M16 116c-12-50 30-96 110-102c80-6 176-10 184 50c6 50-6 108-70 116c-80 10-206 14-224-64Z" fill="#CDEBA8" />
-    <Coin x={50} y={42} kind="dollar" /><Coin x={118} y={42} kind="dollar" />
-    {[178, 226, 274].map((x) => <Coin key={x} x={x} y={44} kind="c1" />)}
-    {[42, 98, 154, 210, 266].map((x) => <Coin key={x} x={x} y={100} kind="c1" />)}
-    {[42, 92].map((x) => <Coin key={x} x={x} y={156} kind="c1" />)}
-    <Coin x={148} y={155} kind="c25" /><Coin x={210} y={156} kind="c5" /><Coin x={266} y={156} kind="c10" />
-    {twinkle(74, 16, 1.3, '#fff')}{twinkle(143, 17, 1.1, '#fff', 1)}
-  </> },
+  money2: { box: '0 0 320 220', bg: ['#F4FBE9', '#E1F4C8'], draw: <Photo name="dinero2" x={8} y={8} w={304} h={204} still /> },
 
   // 2. Las tardes de Marco
   tarea: { box: MARCO, bg: ['#EAF6FF', '#CFEAFC'], draw: <Photo name="tarea" x={10} y={8} w={220} h={166} /> },
