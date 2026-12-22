@@ -49,16 +49,16 @@
 .picker-hero > :not(.banner), .profile-top > :not(.banner), .shop-hero > :not(.banner) { position: relative; z-index: 1; }
 
 /* ---------- Avatares exclusivos ---------- */
-.avatar .av-art { width: 94%; height: 94%; overflow: visible; }
-.av-blink { transform-box: fill-box; transform-origin: center; animation: av-blink 4.6s infinite; }
-@keyframes av-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+.av-face.is-still * { animation: none; }
+.av-prop { transform-box: fill-box; transform-origin: 50% 50%; animation: av-prop .5s linear infinite; }
+@keyframes av-prop { 50% { transform: scaleX(.12); } }
 .av-led { animation: av-led 1.6s ease-in-out infinite; }
 @keyframes av-led { 50% { opacity: .45; } }
 .av-shine { animation: av-led 2.8s ease-in-out infinite; }
-.av-antenna { transform-origin: 50px 24px; animation: av-sway 2.4s ease-in-out infinite; }
-.av-ribbon { transform-origin: 78px 38px; animation: av-sway 1.3s ease-in-out infinite; }
+.av-antenna { transform-origin: 100px 48px; animation: av-sway 2.4s ease-in-out infinite; }
+.av-ribbon { transform-origin: 152px 76px; animation: av-sway 1.3s ease-in-out infinite; }
 @keyframes av-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-.av-fire { transform-origin: 50px 78px; animation: av-fire 2.2s ease-in-out infinite; }
+.av-fire { transform-origin: 100px 156px; animation: av-fire 2.2s ease-in-out infinite; }
 @keyframes av-fire { 0%, 40%, 100% { transform: scale(0); } 55% { transform: scale(1.25, 1.5); } 65% { transform: scale(1.1, 1.2); } 78% { transform: scale(.2); } }
 
 .banner-view { position: relative; display: block; width: 100%; height: 112px; border-radius: 14px; overflow: hidden; }

@@ -58,7 +58,7 @@ export function AvatarPicker({ avatarKey, setAvatarKey, avatarBg, setAvatarBg, e
       <span>Elige tu avatar</span>
       <div className="avatar-grid">
         {[...extra, ...avatarOptions].map((key) => <button type="button" key={key} className={`avatar-option ${avatarKey === key ? 'is-selected' : ''}`} onClick={() => setAvatarKey(key)} aria-label={avatarLabel(key)}>
-          <Avatar avatarKey={key} avatarBg={avatarBg} size={52} />
+          <Avatar avatarKey={key} avatarBg={avatarBg} size={56} />
           {avatarKey === key && <i><Icon name="check" size={12} /></i>}
         </button>)}
       </div>

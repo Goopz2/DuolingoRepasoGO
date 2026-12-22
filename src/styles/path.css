@@ -119,7 +119,10 @@
 .node.is-locked { --node: var(--swan); --node-dark: var(--hare-lip); color: var(--hare); }
 .node.is-done { --node: var(--unit); }
 .node.is-mastery.is-done { --node: var(--gold); --node-dark: var(--gold-lip); }
-.node.is-jump { --node: var(--swan); --node-dark: var(--hare-lip); outline: 3px dashed color-mix(in srgb, var(--unit) 55%, #fff); outline-offset: 6px; }
+.node.is-jump { --node: var(--swan); --node-dark: var(--hare-lip); }
+/* El aro rodea el botón completo, con su borde inferior de 8px incluido */
+.node.is-jump::after { content: ''; position: absolute; inset: -11px -11px -19px; border: 3px dashed color-mix(in srgb, var(--unit) 55%, #fff); border-radius: 50%; pointer-events: none; }
+.node.is-jump:active::after { transform: translateY(-8px); }
 
 /* Globo "EMPEZAR" */
 .node-bubble {

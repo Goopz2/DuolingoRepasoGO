@@ -70,14 +70,17 @@ export const RETIRED = {
   straw: 600, ninja: 700, slayer: 750, sorcerer: 800, golden: 900, eclipse: 1200
 };
 
+// Medallas: se ganan por nivel. El dibujo de cada una está en features/medals/art.jsx
 export const BADGES = [
-  { id: 'start', name: 'Primeros pasos', level: 3, emblem: 'step', tone: '#58cc02' },
-  { id: 'curious', name: 'Mente curiosa', level: 7, emblem: 'bulb', tone: '#1cb0f6' },
-  { id: 'steady', name: 'Imparable', level: 10, emblem: 'flame', tone: '#ff9600' },
-  { id: 'sharp', name: 'Mente brillante', level: 14, emblem: 'brain', tone: '#ce52e8' },
-  { id: 'master', name: 'Maestro', level: 18, emblem: 'cap', tone: '#2b70c9' },
-  { id: 'legend', name: 'Leyenda', level: 22, emblem: 'crown', tone: '#e5a400' },
-  { id: 'diamond', name: 'Diamante', level: 30, emblem: 'gem', tone: '#00b8d9' }
+  { id: 'start', name: 'Primeros pasos', level: 3, tone: '#58cc02', text: 'Rompiste el cascarón. Ahora nadie te para.' },
+  { id: 'curious', name: 'Mente curiosa', level: 7, tone: '#1cb0f6', text: 'Lo miras todo con lupa y preguntas de más.' },
+  { id: 'steady', name: 'Imparable', level: 10, tone: '#ff9600', text: 'Ni un meteorito te quita las ganas de estudiar.' },
+  { id: 'sharp', name: 'Mente brillante', level: 14, tone: '#ce52e8', text: 'Ocho brazos y una idea para cada uno.' },
+  { id: 'turbo', name: 'Turbo', level: 16, tone: '#ff4b7d', text: 'Paso a paso llegas lejos. Con cohete, más.' },
+  { id: 'master', name: 'Maestro', level: 18, tone: '#2b70c9', text: 'Memoria de elefante: no se te olvida nada.' },
+  { id: 'legend', name: 'Leyenda', level: 22, tone: '#e5a400', text: 'Rey de la selva y de los exámenes.' },
+  { id: 'cosmic', name: 'Cósmico', level: 26, tone: '#5b46e0', text: 'Tus notas ya no son de este planeta.' },
+  { id: 'diamond', name: 'Diamante', level: 30, tone: '#00b8d9', text: 'Rareza máxima: muy pocos llegan hasta aquí.' }
 ].map((b) => ({ ...b, kind: 'badge' }));
 
 // Cada nivel da algo: un objeto exclusivo o gemas.

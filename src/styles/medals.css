@@ -1,0 +1,137 @@
+/* =========================================================
+   Medallas-calcomanía: personajes, sala de medallas y vuelo al avatar
+   ========================================================= */
+.medal { display: block; flex: none; overflow: visible; }
+.md-rim :is(path, ellipse, circle) { fill: #dcdfe6; stroke: #dcdfe6; stroke-width: 22; stroke-linejoin: round; stroke-linecap: round; }
+.md-cut :is(path, ellipse, circle) { fill: #fff; stroke: #fff; stroke-width: 19; stroke-linejoin: round; stroke-linecap: round; }
+.md-look { transform: translate(calc(var(--gx, .15) * var(--mx)), calc(var(--gy, .1) * var(--my))); transition: transform .18s ease-out; }
+.md-eye { animation: md-blink 4.8s var(--late) infinite; }
+@keyframes md-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.06); } }
+.md-shine { animation: md-shine 6.5s var(--late) ease-in-out infinite; }
+@keyframes md-shine { 0%, 72% { transform: translateX(0); } 92%, 100% { transform: translateX(390px); } }
+/* Cada personaje tiene su gesto */
+.md-flap, .md-hat, .md-lens, .md-bulb, .md-ear, .md-tail, .md-tassel, .md-wind, .md-pen, .md-horn { transform-box: fill-box; animation: md-flap 2.6s var(--late) ease-in-out infinite; }
+.md-flap { transform-origin: 80% 20%; }
+.md-flap.is-right { transform-origin: 20% 20%; animation-name: md-flap-r; }
+@keyframes md-flap { 0%, 70%, 100% { transform: rotate(0); } 78%, 90% { transform: rotate(16deg); } 84% { transform: rotate(-8deg); } }
+@keyframes md-flap-r { 0%, 70%, 100% { transform: rotate(0); } 78%, 90% { transform: rotate(-16deg); } 84% { transform: rotate(8deg); } }
+.md-hat { transform-origin: 50% 100%; animation: md-hop 3.4s var(--late) ease-in-out infinite; }
+@keyframes md-hop { 0%, 62%, 100% { transform: none; } 70% { transform: translateY(-7px) rotate(-3deg); } 78% { transform: translateY(1px) scaleY(.95); } }
+.md-lens { transform-origin: 60% 60%; animation: md-lens 4.2s var(--late) ease-in-out infinite; }
+@keyframes md-lens { 0%, 40%, 100% { transform: none; } 52%, 80% { transform: translate(-5px, 3px) scale(1.06) rotate(-4deg); } }
+.md-bulb { transform-origin: 50% 100%; animation: md-bulb 2.8s var(--late) ease-in-out infinite; }
+@keyframes md-bulb { 0%, 55%, 100% { transform: none; opacity: 1; } 62% { opacity: .55; } 68% { opacity: 1; transform: scale(1.14); } 74% { opacity: .7; } 82% { opacity: 1; transform: scale(1.08); } }
+.md-ear { transform-origin: 100% 50%; animation: md-ear 3s var(--late) ease-in-out infinite; }
+.md-ear.is-right { transform-origin: 0 50%; }
+@keyframes md-ear { 0%, 60%, 100% { transform: scaleX(1); } 68%, 82% { transform: scaleX(.8); } 75% { transform: scaleX(1.06); } }
+.md-tail { transform-origin: 0 90%; }
+.md-tassel { transform-origin: 0 0; animation: md-sway 2.2s ease-in-out infinite; }
+.md-pen { transform-origin: 50% 90%; animation: md-sway 1.7s ease-in-out infinite; }
+.md-wind { transform-origin: 0 50%; animation: md-sway .9s ease-in-out infinite; }
+.md-horn { animation: none; }
+@keyframes md-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(7deg); } }
+.medal:is(.is-off, .is-still) * { animation: none; }
+.md-back-small { fill: #fff; font: 900 22px var(--font-feather); letter-spacing: 2px; }
+.md-back-big { fill: #fff; font: 900 72px var(--font-feather); }
+
+/* ---------- Tira del perfil ---------- */
+:where(.medal-strip, .medals, .podium) button:where(:not(.btn)) { border: 0; padding: 0; background: none; }
+.medal-strip { padding: 16px 0 14px; margin-bottom: 28px; overflow: hidden; }
+.medal-strip-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 18px; text-align: left; }
+.medal-strip-head h2 { flex: 1; font-weight: 900; font-size: var(--text-subheading); color: var(--text-strong); }
+.medal-strip-head span { color: var(--text-body); font-weight: 800; font-size: var(--text-small); }
+.medal-strip-head em { padding: 3px 10px; border-radius: 99px; background: var(--gold); color: #5c3b00; font-style: normal; font-weight: 900; font-size: var(--text-caption); }
+.medal-strip-row { display: flex; gap: 10px; padding: 10px 18px 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 18px; mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.medal-strip-row::-webkit-scrollbar { display: none; }
+.medal-strip-row button { flex: none; scroll-snap-align: start; border-radius: 24px; transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+.medal-strip-row button:active { transform: scale(.9); }
+.medal-strip-row button.is-ready { animation: medal-call 1.6s ease-in-out infinite; }
+@media (hover: hover) { .medal-strip-row button:hover { transform: translateY(-4px) rotate(-3deg); } }
+@keyframes medal-call { 0%, 60%, 100% { transform: none; } 68%, 84% { transform: rotate(-6deg) scale(1.05); } 76%, 92% { transform: rotate(6deg) scale(1.05); } }
+@supports (animation-timeline: view(inline)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .medal-strip-row .medal { animation: medal-enter linear both, medal-exit linear both; animation-timeline: view(inline); animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+    @keyframes medal-enter { from { transform: scale(.5) rotate(14deg); } }
+    @keyframes medal-exit { to { transform: scale(.5) rotate(-14deg); } }
+  }
+}
+
+/* ---------- Medalla puesta en el avatar ---------- */
+.profile-face { width: max-content; }
+.pinned { position: relative; display: inline-grid; flex: none; }
+.avatar-pin { position: absolute; right: -5%; top: -3%; z-index: 2; transform: rotate(9deg); }
+
+/* ---------- Sala ---------- */
+.medals { position: fixed; inset: 0; z-index: 400; display: grid; align-items: end; justify-items: center; }
+.medals-veil { position: absolute; inset: 0; background: rgba(20, 20, 32, .42); backdrop-filter: blur(5px); animation: medals-veil .25s ease both; }
+.medals-sheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 640px; height: calc(var(--dvh, 1vh) * 91); max-height: 860px; padding-bottom: calc(18px + var(--safe-bottom)); border-radius: 34px 34px 0 0; background: #fff; animation: medals-in .48s cubic-bezier(.22, 1.25, .36, 1) both; }
+.medals-sheet::after { content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 80px; background: #fff; }
+.medals-sheet > header { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; }
+.medals-sheet > header > :first-child { margin-top: -34px; }
+.medals-sheet > header > div { flex: 1; min-width: 0; }
+.medals-sheet h2 { font-weight: 900; font-size: var(--text-subheading); line-height: 1.15; color: var(--text-strong); }
+.medals-sheet header p { color: var(--text-body); font-weight: 700; font-size: var(--text-small); }
+.medals-tool { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--polar); color: var(--text-strong); transition: transform .12s ease, background .12s ease; }
+.medals-tool:active { transform: scale(.9); }
+.medals-tool circle { transition: transform .5s cubic-bezier(.3, 1.4, .4, 1); }
+.medals-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.medals-stage:active { cursor: grabbing; }
+.medals-item { position: absolute; left: 50%; top: 50%; width: min(66vw, 62%, 300px); aspect-ratio: 1; will-change: transform; cursor: inherit; border-radius: 40%; }
+.medals-item:focus-visible { outline: 4px solid var(--color-spark-blue); outline-offset: -6px; }
+.medals-text { display: grid; justify-items: center; gap: 6px; padding: 0 28px; min-height: 126px; text-align: center; }
+.medals-text h3 { font-weight: 900; font-size: var(--text-heading-sm); line-height: 1.1; color: var(--text-strong); }
+.medals-text p { color: var(--text-body); font-weight: 700; line-height: 1.35; }
+.medals-text small { color: var(--text-strong); font-weight: 800; font-size: var(--text-small); }
+.medals-text .progress { width: 190px; margin-top: 6px; }
+.medals-sheet > footer { display: flex; align-items: center; gap: 12px; padding: 14px 18px 0; }
+.medals-sheet > footer .btn { flex: 1; }
+.medals-hint { padding: 4px 12px 0; text-align: center; color: var(--text-body); font-weight: 700; font-size: var(--text-small); }
+.medals.is-leaving .medals-sheet { animation: medals-out .23s cubic-bezier(.5, 0, .9, .4) both; }
+.medals.is-leaving .medals-veil { animation: medals-veil .23s ease reverse both; }
+@keyframes medals-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes medals-out { to { transform: translateY(104%); } }
+@keyframes medals-veil { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 768px) and (min-height: 700px) { .medals { align-items: center; } .medals-sheet { height: calc(var(--dvh, 1vh) * 88); border-radius: 34px; } .medals-sheet::after { display: none; } .medals-sheet > header { padding: 20px 24px 0; } .medals-sheet > header > :first-child { margin-top: 0; } }
+@media (max-height: 640px) { .medals-text { min-height: 104px; gap: 2px; } }
+
+/* ---------- Vuelo ---------- */
+.medal-fly { position: fixed; left: 0; top: 0; z-index: 420; pointer-events: none; will-change: transform; }
+.medal-coin { width: 100%; height: 100%; transform-style: preserve-3d; }
+.medal-coin > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.medal-coin > .is-flip { transform: rotateY(180deg); }
+.medal-ring { position: fixed; z-index: 419; width: 0; height: 0; pointer-events: none; }
+.medal-ring::before, .medal-ring::after { content: ''; position: absolute; left: -45px; top: -45px; width: 90px; height: 90px; border: 5px solid var(--gold); border-radius: 50%; animation: medal-ring .7s ease-out both; }
+.medal-ring::after { border-color: var(--color-spark-blue); animation-delay: .09s; }
+@keyframes medal-ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; border-width: 1px; } }
+
+/* ---------- Camino de niveles: podio ---------- */
+.podium { position: relative; min-width: 0; margin: 0 -24px -14px; border-radius: 0 0 var(--radius-card) var(--radius-card); overflow: hidden; background: radial-gradient(46px 20px at 18% 22%, #fff 96%, transparent), radial-gradient(34px 22px at 24% 19%, #fff 96%, transparent), radial-gradient(52px 20px at 80% 32%, #fff 96%, transparent), radial-gradient(34px 22px at 75% 29%, #fff 96%, transparent), linear-gradient(#d9f2ff, #fff 82%); }
+.podium-track { --w: 122px; --rise: 22px; --pos: 0; display: flex; height: 352px; margin: 0; padding: 0 calc(50% - var(--w) / 2); list-style: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+.podium-track::-webkit-scrollbar { display: none; }
+.podium-track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.podium-track:focus-visible { outline: 4px solid var(--color-spark-blue); outline-offset: -4px; }
+.podium-track li { --gap: calc(var(--pos) - var(--i)); --far: max(var(--gap), -1 * var(--gap)); --near: max(0, 1 - var(--far)); position: relative; flex: 0 0 var(--w); scroll-snap-align: center; z-index: 1; }
+.podium-step { position: absolute; inset: 0 5px -60px; transform: translateY(calc(max(-54px, min(var(--gap) * var(--rise), 120px)) + 26px)); }
+.podium-top { display: grid; place-items: end center; height: 104px; padding-bottom: 6px; transform-origin: 50% 100%; transform: scale(calc(.8 + var(--near) * .28)); color: var(--tone); }
+.podium-top .banner-view { width: 104px; }
+li[aria-current] .podium-top { padding-bottom: 18px; }
+.is-locked .podium-top > :not(.medal) { opacity: .62; }
+.podium-bar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; height: calc(100% - 104px); padding: 20px 6px 0; border-radius: 30px 30px 0 0; text-align: center; }
+.podium-bar::before, .podium-bar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--tone) 26%, #fff); mask-image: linear-gradient(#000 48%, transparent 84%); }
+.podium-bar::after { background: var(--tone); opacity: var(--near); }
+.podium-bar > * { position: relative; z-index: 1; }
+.podium-bar strong { font-weight: 900; font-size: 44px; line-height: 1; color: color-mix(in srgb, var(--tone) calc(86% - var(--near) * 34%), #000); }
+.podium-bar b { min-height: 2.3em; display: grid; place-items: center; font-weight: 800; font-size: 15px; line-height: 1.15; color: #2b2b33; }
+.podium-bar > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 14px; color: #2b2b33; }
+.podium-bar .btn { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+.podium-bar em { position: absolute; top: -13px; padding: 3px 14px; border-radius: 99px; background: #24182b; color: #fff; font-style: normal; font-weight: 900; font-size: 14px; }
+.podium .podium-arrow { display: none; }
+@media (hover: hover) and (min-width: 768px) {
+  .podium .podium-arrow { display: grid; position: absolute; z-index: 3; left: 14px; bottom: 18px; background: #fff; box-shadow: 0 2px 10px rgba(30, 60, 90, .18); }
+  .podium .podium-arrow.is-next { left: auto; right: 14px; }
+}
+@media (min-width: 768px) { .podium-track { --w: 138px; --rise: 17px; height: 376px; } }
+.lvl-prize .medal { margin: -14px 0 -6px; }
+
+/* Lo que no se ve o va en movimiento no gasta batería en gestos */
+.medals-stage.is-busy .medal *, .medal-strip.is-behind .medal * { animation-play-state: paused; }

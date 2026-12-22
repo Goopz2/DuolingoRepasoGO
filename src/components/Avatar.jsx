@@ -1,46 +1,29 @@
 import { useAuth } from '../contexts/AuthContext';
 import { useWallet } from '../contexts/WalletContext';
 import { Frame } from '../features/shop/frames';
-import { ExclusiveArt, isExclusive } from '../features/shop/art';
+import { FACES, Face } from '../features/avatars/faces';
 import { AVATARS as EXCLUSIVE } from '../features/shop/catalog';
-import lion from '../assets/profile/avatars/lion.svg';
-import panda from '../assets/profile/avatars/panda.svg';
-import elephant from '../assets/profile/avatars/elephant.svg';
-import tiger from '../assets/profile/avatars/tiger.svg';
-import giraffe from '../assets/profile/avatars/giraffe.svg';
-import penguin from '../assets/profile/avatars/penguin.svg';
-import monkey from '../assets/profile/avatars/monkey.svg';
-import fox from '../assets/profile/avatars/fox.svg';
-import owl from '../assets/profile/avatars/owl.svg';
-import lamb from '../assets/profile/avatars/lamb.svg';
-import cow from '../assets/profile/avatars/cow.svg';
-import rooster from '../assets/profile/avatars/rooster.svg';
-import pig from '../assets/profile/avatars/pig.svg';
-import dog from '../assets/profile/avatars/dog.svg';
-import cat from '../assets/profile/avatars/cat.svg';
-import rabbit from '../assets/profile/avatars/rabbit.svg';
-import bear from '../assets/profile/avatars/bear.svg';
-import boar from '../assets/profile/avatars/boar.svg';
+import { Medal } from '../features/medals/Medal';
 
 const AVATARS = [
-  { key:'lion', label:'León', src:lion },
-  { key:'panda', label:'Panda', src:panda },
-  { key:'elephant', label:'Elefante', src:elephant },
-  { key:'tiger', label:'Tigre', src:tiger },
-  { key:'giraffe', label:'Jirafa', src:giraffe },
-  { key:'penguin', label:'Pingüino', src:penguin },
-  { key:'monkey', label:'Mono', src:monkey },
-  { key:'fox', label:'Zorro', src:fox },
-  { key:'owl', label:'Búho', src:owl },
-  { key:'lamb', label:'Cordero', src:lamb },
-  { key:'cow', label:'Vaca', src:cow },
-  { key:'rooster', label:'Gallo', src:rooster },
-  { key:'pig', label:'Cerdito', src:pig },
-  { key:'dog', label:'Perro', src:dog },
-  { key:'cat', label:'Gato', src:cat },
-  { key:'rabbit', label:'Conejo', src:rabbit },
-  { key:'bear', label:'Oso', src:bear },
-  { key:'boar', label:'Jabalí', src:boar }
+  { key:'lion', label:'León' },
+  { key:'panda', label:'Panda' },
+  { key:'elephant', label:'Elefante' },
+  { key:'tiger', label:'Tigre' },
+  { key:'giraffe', label:'Jirafa' },
+  { key:'penguin', label:'Pingüino' },
+  { key:'monkey', label:'Mono' },
+  { key:'fox', label:'Zorro' },
+  { key:'owl', label:'Búho' },
+  { key:'lamb', label:'Cordero' },
+  { key:'cow', label:'Vaca' },
+  { key:'rooster', label:'Gallo' },
+  { key:'pig', label:'Cerdito' },
+  { key:'dog', label:'Perro' },
+  { key:'cat', label:'Gato' },
+  { key:'rabbit', label:'Conejo' },
+  { key:'bear', label:'Oso' },
+  { key:'boar', label:'Jabalí' }
 ];
 
 const LEGACY = {orbit:'lion',wave:'panda',violet:'elephant',ember:'tiger',coral:'giraffe',aqua:'penguin',night:'monkey',sun:'fox'};
@@ -51,24 +34,30 @@ export function avatarLabel(key){return AVATARS.find(a=>a.key===normalizeAvatarK
 
 function cleanHex(value){return /^#[0-9a-f]{6}$/i.test(value||'')?value.toUpperCase():'#74A7D6';}
 
-export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className='',label,frame}){
+export function Avatar({avatarKey='lion',avatarBg='#74A7D6',size=48,className='',label,frame,bare}){
   // Marco comprado en la tienda: rodea al avatar sin cambiar el tamaño total.
   if(frame) return <Frame id={frame} size={size}><Avatar avatarKey={avatarKey} avatarBg={avatarBg} size={Math.round(size*.72)} className={className} label={label}/></Frame>;
-  const item=AVATARS.find(a=>a.key===normalizeAvatarKey(avatarKey))||AVATARS[0];
+  // Calcomanía sobre un disco de color. En tamaños pequeños no parpadea.
+  const id=FACES[avatarKey]?avatarKey:normalizeAvatarKey(avatarKey);
   return <span
-    className={`avatar ${className}`}
+    className={`avatar ${bare?'is-bare':''} ${className}`}
     style={{width:size,height:size,'--avatar-bg':cleanHex(avatarBg)}}
     role={label?'img':undefined}
     aria-label={label||undefined}
     aria-hidden={label?undefined:true}
   >
-    {isExclusive(avatarKey)?<ExclusiveArt id={avatarKey}/>:<img src={item.src} alt="" draggable="false" />}
+    <Face id={id} still={size<64}/>
   </span>;
 }
-// El avatar de quien tiene la sesión abierta, con su marco.
+// El avatar de quien tiene la sesión abierta, con su marco y la medalla que lleva puesta.
+// En tamaños mínimos (menús) la medalla no se distingue, así que no se dibuja.
 export function MyAvatar(props){
   const {profile}=useAuth();
   const wallet=useWallet();
-  return <Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} frame={wallet?.equip.frame} {...props}/>;
+  const {size=48}=props;
+  const pin=wallet?.equip.badge;
+  const face=<Avatar avatarKey={profile?.avatar_key} avatarBg={profile?.avatar_bg} frame={wallet?.equip.frame} {...props}/>;
+  if(!pin||size<44) return face;
+  return <span className="pinned">{face}<Medal id={pin} size={Math.round(size*.46)} still={size<90} className="avatar-pin"/></span>;
 }
 export default Avatar;

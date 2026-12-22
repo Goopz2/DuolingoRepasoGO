@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import { MyAvatar, avatarLabel, normalizeAvatarKey } from './Avatar';
 import { Banner } from '../features/shop/art';
-import { Badge } from '../features/shop/LevelPath';
-import { BADGES } from '../features/shop/catalog';
+import MedalStrip from '../features/medals/MedalStrip';
 import { useWallet } from '../contexts/WalletContext';
 import { AvatarPicker } from './Login';
 import { useAuth } from '../contexts/AuthContext';
@@ -33,6 +32,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
   const [avatarBg, setAvatarBg] = useState(profile?.avatar_bg || '#74A7D6');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const face = useRef(null); // adonde vuela la medalla al ponérsela
 
   useEffect(() => {
     if (!supabaseConfigured || !user?.id) return undefined;
@@ -100,7 +100,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
     <main className="layer-body">
       <section className={`profile-top ${wallet.equip.banner ? 'has-banner' : ''}`}>
         <Banner id={wallet.equip.banner} />
-        <MyAvatar size={124} label={avatarLabel(profile?.avatar_key)} />
+        <div ref={face} className="profile-face"><MyAvatar size={124} label={avatarLabel(profile?.avatar_key)} /></div>
         <div>
           <h1>{profile?.display_name || user.email}</h1>
           <p>@{profile?.username || user.email?.split('@')[0]}</p>
@@ -123,10 +123,7 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
         <div><Icon name="check" size={28} /><b>{stats.completed}</b><span>Lecciones</span></div>
       </section>
 
-      <h2 className="section-label">Insignias</h2>
-      <section className="badge-row">
-        {BADGES.map((b) => <div key={b.id}><Badge id={b.id} size={72} off={!wallet.levels.includes(b.level)} /><span>{b.name}<small>Nivel {b.level}</small></span></div>)}
-      </section>
+      <MedalStrip sound={sound} target={() => face.current} onStudy={onClose} />
 
       <h2 className="section-label">Tu progreso por curso</h2>
       <section className="course-progress-list">

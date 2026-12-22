@@ -1,5 +1,5 @@
 /* =========================================================
-   Gemas, niveles, insignias, marcos y banners de lujo
+   Gemas, niveles, marcos y banners de lujo
    ========================================================= */
 .gem { display: inline-block; object-fit: contain; flex: none; vertical-align: middle; }
 
@@ -41,18 +41,6 @@
 /* En tamaños mínimos (menú) el movimiento se queda solo en lo esencial */
 .nav-avatar .frame-art .fr-ember, .nav-avatar .frame-art .fr-petal { display: none; }
 
-/* ---------- Insignias ---------- */
-.badge-art { flex: none; }
-.b-ribbon { fill: color-mix(in srgb, var(--tone) 68%, #000); }
-.b-edge { fill: color-mix(in srgb, var(--tone) 55%, #fff); stroke: color-mix(in srgb, var(--tone) 80%, #000); stroke-width: 2; stroke-linejoin: round; }
-.b-face { fill: var(--tone); stroke: color-mix(in srgb, var(--tone) 75%, #000); stroke-width: 2; }
-.b-shine { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; opacity: .5; }
-.b-emblem { fill: none; stroke: #fff; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-.badge-art.is-off { filter: grayscale(1); opacity: .35; }
-.badge-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; margin-bottom: 28px; }
-.badge-row > div { display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--text-strong); font-weight: 800; font-size: var(--text-caption); line-height: 1.25; }
-.badge-row small { display: block; color: var(--text-body); font-weight: 700; }
-
 /* ---------- Camino de niveles ---------- */
 .level-path { display: grid; gap: 16px; padding-bottom: 14px; min-width: 0; }
 .level-path-head { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: center; }
@@ -62,17 +50,6 @@
 .level-path-head .btn { grid-column: 1 / -1; }
 .level-shield { display: grid; place-items: center; width: 64px; height: 70px; background: var(--gold); color: #6b4300; clip-path: polygon(50% 0, 96% 16%, 96% 62%, 50% 100%, 4% 62%, 4% 16%); }
 .level-shield b { font-weight: 900; font-size: 28px; line-height: 1; }
-.level-track { display: flex; gap: 12px; margin: 0 -8px; padding: 6px 8px 12px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; }
-.level-track li { flex: 0 0 132px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px; border: 2px solid var(--swan); border-radius: var(--radius-card); background: #fff; text-align: center; }
-.level-track li.is-special { background: #f7f0ff; border-color: #dcc2f7; }
-.level-track li.is-open { border-color: var(--gold); background: #fff8dc; }
-.level-track li.is-locked .prize-art { opacity: .6; }
-.level-track small { color: var(--text-body); font-weight: 800; font-size: 13px; }
-.level-track b { color: var(--text-strong); font-weight: 800; font-size: 15px; line-height: 1.2; }
-.level-track .btn { min-height: 38px; padding: 6px 12px; margin-top: auto; font-size: 13px; }
-.prize-art { display: grid; place-items: center; width: 100%; height: 82px; }
-.prize-state { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: var(--text-body); font-weight: 800; font-size: 13px; }
-.is-taken .prize-state { color: #3d7300; }
 .banner-view.is-mini { height: 62px; border-radius: 10px; }
 
 /* ---------- Cómo ganar gemas ---------- */
@@ -107,7 +84,6 @@
 @media (min-width: 768px) {
   .level-path-head { grid-template-columns: auto 1fr auto; }
   .level-path-head .btn { grid-column: auto; }
-  .level-track li { flex-basis: 148px; }
   .shop-item.is-outfit .mascot { height: 220px; }
   .shop-grid.is-outfits { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .stat-boxes:has(.gems) { grid-template-columns: repeat(4, 1fr); }

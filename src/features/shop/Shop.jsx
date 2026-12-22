@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
-import Avatar from '../../components/Avatar';
+import Avatar, { MyAvatar } from '../../components/Avatar';
 import Gem from '../../components/Gem';
 import Mascot from '../../components/Mascot';
 import LevelPath from './LevelPath';
@@ -77,7 +77,7 @@ export default function Shop({ sound }) {
         <h1 className="balance"><Gem size={44} />{wallet.gems.toLocaleString('es')} <small>gemas</small></h1>
         <p>Las gemas se gastan aquí. Tu XP nunca se gasta: sirve para subir de nivel.</p>
       </div>
-      <Avatar {...me} frame={wallet.equip.frame} size={108} />
+      <MyAvatar size={108} />
     </header>
     {note && <p className="alert error" role="alert">{note}</p>}
 
