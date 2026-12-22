@@ -7,6 +7,7 @@ export default {
   title: 'Aporte 5.ª unidad · Lengua y Literatura',
   grade: '3.er grado',
   total: 10,
+  note: 'En la pregunta 5 los niños escriben: la app acepta la respuesta aunque tenga faltas (por ejemplo «silensio» o «susuro»), pero dale una mirada.',
   sections: [
     {
       id: 's1',

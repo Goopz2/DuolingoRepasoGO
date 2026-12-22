@@ -5,6 +5,7 @@ import { TEMPLATES, answered, cleanName, deviceId, examError, examsApi, itemsOf,
 import Icon from '../../components/Icon';
 import { canSpeak, speak } from '../../lib/speech';
 import ExamPic, { ExamScene } from './ExamPic';
+import { MATH_CARDS, WHOLE, saysMath } from './ExamMathCards';
 import '../../styles/exams.css';
 
 // El alumno responde el aporte: escribe su nombre, contesta una sección por pantalla y lo envía una sola vez.
@@ -131,7 +132,7 @@ export function cardsOf(template) {
   template.sections.forEach((section, s) => {
     let groups;
     if (section.kind === 'choice') groups = [...new Set(section.items.map((i) => i.pic))].map((pic) => section.items.filter((i) => i.pic === pic));
-    else if (section.kind === 'story') groups = [section.items];
+    else if (section.kind === 'story' || WHOLE.includes(section.kind)) groups = [section.items];
     else groups = section.items.map((i) => [i]);
     groups.forEach((items, part) => cards.push({ key: `${section.id}-${part}`, section, s, items, part, parts: groups.length }));
   });
@@ -146,6 +147,7 @@ function sayOf(card) {
   if (section.kind === 'color') return `${section.title}. Toca la palabra que está bien escrita.`;
   if (section.kind === 'blank') return `Completa la oración. ${item.before} ... ${item.after}. Elige: ${section.words.join(', ')}.`;
   if (section.kind === 'story') return `${section.text} ... ${item.ask} ${item.options.join(', o ')}.`;
+  if (section.kind in MATH_CARDS) return saysMath(card);
   return `Mira el dibujo. ¿Qué tono de voz está usando? Escríbelo.${section.words ? ` Puede ser: ${section.words.join(', ')}.` : ''}`;
 }
 
@@ -164,6 +166,7 @@ function Quiz({ template, cards, state, onAnswer, onStep, onSend }) {
   const ready = isDone(card, state.answers);
   const doneCount = cards.filter((c) => isDone(c, state.answers)).length;
   const props = { card, answers: state.answers, onAnswer };
+  const MathCard = MATH_CARDS[section.kind];
   return <section className="exam-quiz">
     <div className="exam-bar" aria-label={`Llevas ${doneCount} de ${cards.length}`}><span style={{ width: `${Math.max(4, (doneCount / cards.length) * 100)}%` }} /></div>
     <div className="exam-progress">
@@ -182,6 +185,7 @@ function Quiz({ template, cards, state, onAnswer, onStep, onSend }) {
       {section.kind === 'blank' && <BlankCard {...props} />}
       {section.kind === 'story' && <StoryCard {...props} />}
       {section.kind === 'open' && <OpenCard {...props} />}
+      {MathCard && <MathCard {...props} />}
     </div>
     <div className="exam-nav">
       {step > 0 ? <button className="btn btn-outline" onClick={() => onStep(step - 1)}>← Atrás</button> : <span />}

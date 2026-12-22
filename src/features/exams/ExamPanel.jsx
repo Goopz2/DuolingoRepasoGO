@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Brand from '../../components/Brand';
 import Icon from '../../components/Icon';
 import Mascot from '../../components/Mascot';
-import { examError, examLink, examsApi, fmtScore, gradeOf, gradesCsv, isAuto, itemsOf, markOf, templateOf } from '../../lib/exams';
+import { examError, examLink, examsApi, fmtScore, gradeOf, gradesCsv, isAuto, isTyped, itemsOf, markOf, templateOf } from '../../lib/exams';
 import ExamPic, { ExamScene } from './ExamPic';
+import MathArt from './ExamMath';
 import '../../styles/exams.css';
 
 // Panel del aporte para el profesor, pensado para quien no usa mucho la computadora:
@@ -202,7 +203,7 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
       {saving && <small>{saving}</small>}
       {!reviewed && <button className="btn btn-sm exam-reviewed" onClick={() => setMark({})}>✓ Ya lo revisé, está bien</button>}
     </div>
-    <p className="exam-small">Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b> y la nota cambia sola. En la pregunta 5 los niños escriben con sus palabras: la app acepta la respuesta aunque tenga faltas (por ejemplo «silensio» o «susuro»), pero dale una mirada.</p>
+    <p className="exam-small">Si quieres cambiar algo, toca <b>Bien</b> o <b>Mal</b> y la nota cambia sola. {template.note}</p>
 
     {template.sections.map((section, n) => {
       const items = itemsOf(template).filter((i) => i.section.id === section.id);
@@ -218,18 +219,19 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
           {items.map((item) => {
             const value = String(sub.answers?.[item.id] ?? '').trim();
             const m = markOf(item, view);
-            const auto = section.kind === 'open' && value && isAuto(item, view);
+            const auto = isTyped(section) && value && isAuto(item, view);
             return <li key={item.id} className={`${m ? 'is-good' : 'is-bad'}${auto && !m ? ' is-pending' : ''}`}>
               <span className="exam-gq">
                 {item.pic && <ExamPic pic={item.pic} size={34} label={item.label} />}
                 {item.scene && <ExamScene scene={item.scene} size={120} label={item.label} />}
+                {item.art && <MathArt art={item.art} size={section.kind === 'match' ? 84 : 132} label={item.label} still />}
                 <span>{questionLabel(item)}</span>
               </span>
               <span className="exam-ga">
                 <small>Respondió</small>
-                <b>{value || 'No respondió'}</b>
-                {section.kind !== 'open' && m === false && <small className="exam-right">Correcta: {item.answer}</small>}
-                {section.kind === 'open' && <small className="exam-right">Respuesta: {item.ideas}</small>}
+                <b>{value ? `${section.kind === 'money' && !value.includes('$') ? '$ ' : ''}${value}` : 'No respondió'}</b>
+                {!isTyped(section) && m === false && <small className="exam-right">Correcta: {item.answer}</small>}
+                {isTyped(section) && <small className="exam-right">Respuesta: {item.ideas}</small>}
                 {auto && <small className="exam-auto">{m ? 'La app la puso bien' : 'La app la puso mal: revísala'}</small>}
               </span>
               <span className="exam-judge" role="group" aria-label="Calificar">
@@ -258,5 +260,6 @@ function questionLabel(item) {
   if (s.kind === 'color') return `Palabra bien escrita (${item.label})`;
   if (s.kind === 'blank') return `${item.before} ___ ${item.after}`;
   if (s.kind === 'story') return 'Cuento al que pertenece';
+  if (s.kind === 'fill') return `${item.before} ___ ${item.after}`.trim();
   return item.label;
 }

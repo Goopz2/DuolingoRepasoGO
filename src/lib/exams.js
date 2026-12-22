@@ -4,8 +4,9 @@
 import { supabase, supabaseConfigured } from './supabaseClient';
 import { demoMode } from './demo';
 import lengua3Unidad5 from '../data/exams/lengua3Unidad5';
+import mate3Unidad5 from '../data/exams/mate3Unidad5';
 
-export const TEMPLATES = { [lengua3Unidad5.id]: lengua3Unidad5 };
+export const TEMPLATES = { [lengua3Unidad5.id]: lengua3Unidad5, [mate3Unidad5.id]: mate3Unidad5 };
 export const templateOf = (exam) => TEMPLATES[exam?.template] || null;
 
 function unwrap({ data, error }) {
@@ -102,11 +103,40 @@ export function autoOpen(item, answer) {
   return (item.accept || []).some((stem) => words.some((w) => w.startsWith(plain(stem))));
 }
 
+// Secciones donde el niño escribe: la app acepta varias formas de decir lo mismo y la profe puede revisar.
+export const isTyped = (section) => ['open', 'money', 'ordinal', 'fill'].includes(section.kind);
+
+const NUMBER_WORDS = { un: 1, uno: 1, una: 1, dos: 2, cinco: 5, diez: 10, veinte: 20, cincuenta: 50, sincuenta: 50, cien: 100, doscientos: 200 };
+/** Centavos que representa lo que escribió: «2,50», «$2.5», «2 dólares con 50 centavos», «250 centavos»… */
+export function centsOf(answer) {
+  const text = plain(answer).replace(/doscientos\s+(cincuenta|sincuenta)/g, '250').replace(/y\s+medio/g, 'con 50').replace(/[a-z]+/g, (w) => NUMBER_WORDS[w] ?? w);
+  const m = text.match(/\d+/g);
+  if (!m || m.length > 2) return NaN;
+  if (m.length === 1) return Number(m[0]) * (/c(en|t)/.test(text) && !/dol/.test(text) ? 1 : 100);
+  const oneDecimal = /\d\s*[.,]\s*\d(?!\d)/.test(text); // «2,5» son 2 dólares con 50
+  return Number(m[0]) * 100 + Number(m[1]) * (oneDecimal ? 10 : 1);
+}
+
+const ORDINAL_STEMS = { 1: ['prim', 'prin'], 2: ['segu', 'cegu'], 3: ['terc', 'ters'] };
+
+export function autoTyped(item, answer) {
+  const text = plain(answer).trim();
+  if (!text) return false;
+  const digits = text.match(/\d+/g) || [];
+  const only = (n) => digits.length === 1 && Number(digits[0]) === n;
+  switch (item.section.kind) {
+    case 'money': return centsOf(text) === item.cents;
+    case 'ordinal': return digits.length ? only(item.order) : ORDINAL_STEMS[item.order].some((stem) => text.split(/[^a-z]+/).some((w) => w.startsWith(stem)));
+    case 'fill': return digits.length ? only(item.number) : item.words.test(text);
+    default: return autoOpen(item, answer);
+  }
+}
+
 // true/false. Lo que marcó la profe manda; si no tocó nada, la app califica sola.
 export function markOf(item, sub) {
   const set = sub.marks?.[item.id];
   if (set === true || set === false) return set;
-  if (item.section.kind === 'open') return autoOpen(item, sub.answers?.[item.id]);
+  if (isTyped(item.section)) return autoTyped(item, sub.answers?.[item.id]);
   return sub.answers?.[item.id] === item.answer;
 }
 
