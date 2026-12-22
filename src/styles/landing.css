@@ -1,0 +1,55 @@
+/* =========================================================
+   Portada animada (features/landing/HeroShow.jsx). El movimiento lo pone el reloj del componente.
+   ========================================================= */
+.show { display: grid; gap: 12px; width: min(100%, 560px); }
+.show-box { position: relative; aspect-ratio: 520 / 540; border-radius: 40px; overflow: hidden; background: radial-gradient(60px 24px at 20% 13%, #fff 97%, transparent), radial-gradient(40px 26px at 26% 10%, #fff 97%, transparent), radial-gradient(56px 22px at 86% 22%, #fff 97%, transparent), radial-gradient(38px 26px at 80% 19%, #fff 97%, transparent), radial-gradient(75% 24% at 16% 100%, var(--color-fresh-leaf) 99%, transparent), radial-gradient(85% 19% at 92% 100%, #8fe04f 99%, transparent), linear-gradient(#d5f1ff, #eefaff 62%, var(--color-storybook-green)); }
+.show-stage { position: absolute; left: 0; top: 0; width: 520px; height: 540px; transform: scale(var(--k, 1)); transform-origin: 0 0; user-select: none; -webkit-user-select: none; text-align: left; }
+.show-stage > * { position: absolute; left: 0; top: 0; }
+.show-phone { z-index: 2; width: 290px; height: 600px; padding: 10px; border-radius: 46px; background: #24182b; box-shadow: 0 18px 40px rgba(20, 60, 90, .2); transform-origin: 50% 0; }
+.show-screen { position: relative; height: 100%; border-radius: 37px; overflow: hidden; background: #fff; }
+.show-track { display: flex; height: 100%; }
+.show-page { position: relative; flex: 0 0 100%; height: 100%; padding: 22px 16px 0; }
+.show-top { display: flex; align-items: center; gap: 8px; color: var(--hare); }
+.show-top .progress { flex: 1; }
+.show-top b, .show-top > svg:last-of-type { color: var(--red); }
+.show-top b { font-weight: 900; font-size: 17px; }
+.show-page h4 { margin-top: 16px; font-weight: 800; font-size: 17.5px; letter-spacing: -.2px; color: var(--text-strong); }
+.show-page h4.is-center { margin-top: 6px; text-align: center; font-size: 21px; }
+.show-ask { margin: 12px 0 14px; font-weight: 900; font-size: 25px; line-height: 1.2; color: var(--text-strong); }
+.show-choices { display: grid; gap: 10px; }
+.show-choices .choice { min-height: 50px; padding: 8px 12px; gap: 12px; font-size: 20px; font-weight: 800; }
+.show-choices .choice-key { width: 30px; height: 30px; font-size: 15px; }
+.show-foot { position: absolute; left: 0; right: 0; top: 356px; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 0; border-top: 2px solid var(--line); background: #fff; }
+.show-foot.is-correct { top: 322px; border-color: transparent; background: var(--success-wash); }
+.show-foot strong { display: flex; align-items: center; gap: 6px; color: var(--green-ink); font-weight: 900; font-size: 21px; }
+.show-foot .btn { flex: none; width: 100%; min-height: 50px; font-size: 17px; pointer-events: none; }
+.show-foot .btn.is-off { --btn-bg: var(--swan); --btn-lip: var(--swan); --btn-fg: var(--hare); }
+.show-medal { position: absolute; }
+.show-medal > * { position: absolute; inset: 0; }
+.show-rays { width: 100%; height: 100%; overflow: visible; }
+.show-name { position: absolute; left: 0; right: 0; top: 304px; text-align: center; font-weight: 900; font-size: 24px; color: var(--text-strong); }
+.show-hero { position: absolute; inset: 0 0 auto; height: 216px; background: radial-gradient(90% 60% at 80% 110%, #bfe8ff 99%, transparent), #ddf4ff; }
+.show-face { position: absolute; left: 67px; top: 68px; width: 136px; height: 136px; transform-origin: 50% 90%; }
+.show-pin { position: absolute; left: 84px; top: 9px; transform: rotate(9deg); }
+.show-ring { position: absolute; left: 85px; top: 10px; width: 60px; height: 60px; border: 5px solid var(--gold); border-radius: 50%; }
+.is-profile .show-name { top: 222px; }
+.show-pick { position: absolute; left: 16px; top: 266px; font-weight: 800; font-size: 16px; color: var(--text-strong); }
+.show-grid { position: absolute; left: 16px; right: 16px; top: 294px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.show-grid > span { display: grid; place-items: center; height: 74px; border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
+.show-grid .is-on { border-color: var(--blue-edge); background: var(--blue-wash); box-shadow: 0 3px 0 var(--blue-edge); }
+.show-finger { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(36, 24, 43, .34); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .55); }
+.show-stage > .show-xp { z-index: 5; padding: 6px 16px; border-radius: 99px; background: var(--gold); color: #5c3b00; font-weight: 900; font-size: 27px; box-shadow: 0 4px 0 var(--gold-lip); }
+.show-stage > .show-punch { z-index: 4; left: auto; right: -8px; top: auto; bottom: -10px; width: 206px; transform-origin: 80% 100%; }
+.show-punch .mascot { display: block; width: 100%; height: auto; overflow: visible; }
+.show-stage > .show-fly { z-index: 6; pointer-events: none; will-change: transform; }
+.show-head { cursor: pointer; will-change: transform; }
+.show-head > span { display: block; transform-origin: 50% 90%; }
+/* Botones de escena: se llenan como historias */
+.show-parts { display: grid; grid-template-columns: repeat(3, 1fr) 40px; gap: 10px; align-items: start; }
+.show-parts button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text-body); font-weight: 800; font-size: 14px; line-height: 1.15; text-align: center; }
+.show-parts button[aria-pressed="true"] { color: var(--green-ink); }
+.show-parts i { display: block; height: 6px; margin-bottom: 8px; border-radius: 99px; background: var(--swan); overflow: hidden; }
+.show-parts i b { display: block; height: 100%; border-radius: inherit; background: var(--color-eager-green); transform: scaleX(0); transform-origin: 0 50%; }
+.show-parts .show-pause { display: grid; place-items: center; width: 40px; border-radius: 50%; color: var(--hare); }
+.show-parts button:focus-visible { outline: 3px solid var(--color-spark-blue); outline-offset: 3px; border-radius: 10px; }
+@media (max-width: 767px) { .landing-hero:has(.show) { padding-top: 20px; gap: 22px; } .show-box { border-radius: 30px; } }

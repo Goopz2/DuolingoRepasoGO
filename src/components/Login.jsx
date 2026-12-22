@@ -4,6 +4,7 @@ import Brand from './Brand';
 import Mascot from './Mascot';
 import panelShot from '../assets/panel.webp';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
+import HeroShow from '../features/landing/HeroShow';
 import { useAuth } from '../contexts/AuthContext';
 
 function friendlyError(error) {
@@ -20,10 +21,6 @@ function friendlyError(error) {
   if (m.includes('rate limit')) return 'Hiciste varios intentos seguidos. Espera un momento y vuelve a probar.';
   if (m.includes('database error')) return 'No pudimos crear tu perfil. Revisa el trigger y las tablas de Supabase.';
   return error?.message || 'No se pudo completar la operación. Inténtalo nuevamente.';
-}
-
-function StudyHeroArt() {
-  return <div className="hero-art" aria-hidden="true"><Mascot clip="wave" /></div>;
 }
 
 function AuthField({ label, type = 'text', value, onChange, placeholder, autoComplete, minLength, maxLength, hint }) {
@@ -212,7 +209,7 @@ export default function Login() {
       </header>
       <main>
         <section className="landing-hero">
-          <StudyHeroArt />
+          <HeroShow />
           <div style={{ display: 'grid', gap: 16, justifyItems: 'inherit' }}>
             <h1>¡La forma divertida, efectiva y gratis de aprender y repasar!</h1>
             <div className="actions">

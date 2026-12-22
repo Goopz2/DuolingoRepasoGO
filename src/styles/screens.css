@@ -55,8 +55,6 @@
   justify-items: center;
   text-align: center;
 }
-.hero-art { position: relative; width: min(100%, 520px); padding: 6% 12% 0; border-radius: 40px; overflow: hidden; background: radial-gradient(75% 26% at 20% 100%, var(--color-fresh-leaf) 98%, transparent) no-repeat, radial-gradient(85% 20% at 90% 100%, #8fe04f 98%, transparent) no-repeat, var(--color-storybook-green); }
-.hero-art .mascot { width: 100%; height: auto; margin-bottom: -5%; }
 .landing-hero h1 { font-weight: 800; font-size: 30px; line-height: 1.25; color: var(--text-strong); max-width: 480px; }
 .landing-hero .actions { width: 100%; max-width: 330px; display: grid; gap: 12px; margin-top: 8px; }
 .landing-section {
