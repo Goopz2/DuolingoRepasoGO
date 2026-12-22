@@ -1,11 +1,11 @@
-// Aporte de la 5.ª unidad · Lengua y Literatura · 3.er grado.
+// Aporte de la 5ta unidad · Lengua y Literatura · 3er grado.
 // Cada sección vale 2 puntos (10 en total). `answer` es la respuesta correcta;
 // las preguntas `open` se califican solas con `accept` (comienzos de palabra que valen,
 // sin tildes ni mayúsculas) y el profesor puede cambiar la nota.
 export default {
   id: 'lengua-3-u5',
-  title: 'Aporte 5.ª unidad · Lengua y Literatura',
-  grade: '3.er grado',
+  title: 'Aporte 5ta unidad · Lengua y Literatura',
+  grade: '3er grado',
   total: 10,
   note: 'En la pregunta 5 los niños escriben: la app acepta la respuesta aunque tenga faltas (por ejemplo «silensio» o «susuro»), pero dale una mirada.',
   sections: [

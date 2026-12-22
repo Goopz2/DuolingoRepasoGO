@@ -9,7 +9,7 @@
 --   correo usando Google (así el correo está comprobado).
 -- · Para crear un aporte para un profesor, ejecuta aparte (cambia el correo):
 --     insert into public.exams (owner_email, template, title, teacher_label)
---     values ('correo@gmail.com', 'lengua-3-u5', 'Aporte 5.ª unidad · Lengua y Literatura', 'Nombre de la profe');
+--     values ('correo@gmail.com', 'lengua-3-u5', 'Aporte 5ta unidad · Lengua y Literatura', 'Nombre de la profe');
 -- ============================================================================
 
 create or replace function public.new_class_code()

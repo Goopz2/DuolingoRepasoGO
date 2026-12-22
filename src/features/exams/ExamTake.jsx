@@ -126,7 +126,7 @@ function Start({ exam, template, name, onName, onStart }) {
   </form>;
 }
 
-// Cada pantalla tiene una sola cosa que responder: más fácil para niños de 3.er grado.
+// Cada pantalla tiene una sola cosa que responder: más fácil para niños de 3er grado.
 export function cardsOf(template) {
   const cards = [];
   template.sections.forEach((section, s) => {

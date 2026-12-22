@@ -1,10 +1,10 @@
-// Aporte de la 5.ª unidad · Matemática · 3.er grado. Cada sección vale 2 puntos (10 en total).
+// Aporte de la 5ta unidad · Matemática · 3er grado. Cada sección vale 2 puntos (10 en total).
 // Todo se califica solo; en lo que el niño escribe se aceptan varias formas (ver autoTyped en lib/exams.js).
 // `ideas` es la respuesta que ve la profe en su panel.
 export default {
   id: 'mate-3-u5',
-  title: 'Aporte 5.ª unidad · Matemática',
-  grade: '3.er grado',
+  title: 'Aporte 5ta unidad · Matemática',
+  grade: '3er grado',
   total: 10,
   note: 'En las preguntas 1, 2 y 5 los niños escriben: la app acepta varias formas (por ejemplo «2,50», «2.5» o «2 dólares con 50 centavos»; «1.º», «1» o «primero»), pero dale una mirada.',
   sections: [
