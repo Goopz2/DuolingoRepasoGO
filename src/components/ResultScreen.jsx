@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from './Icon';
-import Mascot from './Mascot';
+import Punch from './Punch';
 import Gem from './Gem';
 import { deal } from '../mascot/cast';
 import { levelInfo } from '../lib/level';
@@ -10,7 +10,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
   const mode = result.meta?.mode;
   const passed = pct >= 70;
   const level = levelInfo(xpTotal);
-  const [clips] = useState(() => [deal(passed ? 'passed' : 'failed'), deal('level')]);
+  const [levelClip] = useState(() => deal('level'));
   const title = mode === 'exam' ? 'Simulacro terminado' : passed ? '¡Lección completada!' : '¡Buen intento!';
   const tone = mode === 'exam' ? (passed ? 'is-good' : 'is-low') : passed ? '' : 'is-low';
   const hasCombo = result.combo != null;
@@ -24,7 +24,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
 
   return <div className="result">
     <main className="result-main">
-      <Mascot clip={clips[0]} />
+      <Punch scene={pct === 100 ? 'perfect' : passed ? 'passed' : 'failed'} />
       <h1 className={`result-title ${tone}`}>{title}</h1>
       <p className="result-sub">{passed ? 'Sigue así: cada repaso fortalece tu memoria.' : hasMistakes ? 'Los retos que fallaste quedaron guardados para repasarlos.' : 'Repite la lección: la segunda vez se te quedará mejor.'}</p>
       <div className="stat-boxes">
@@ -37,7 +37,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
         </div>
       </div>
       <div className="level-row">
-        <Mascot clip={clips[1]} />
+        <Punch clip={levelClip} />
         <div>
           <b>Nivel {level.level}</b>
           <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>

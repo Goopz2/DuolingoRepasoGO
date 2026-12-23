@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import { countLessons, normalizeCourseData } from '../../lib/courseSchema';
 import { classError, classesApi, joinLink } from '../../lib/classes';
-import { STATUS, answerText, questionText, studentsCsv, summarize } from '../../lib/classReport';
+import { STATUS, studentsCsv, summarize } from '../../lib/classReport';
 import CourseEditor from './CourseEditor';
+import Summary from './Summary';
 
 const TABS = [['summary', 'Resumen'], ['students', 'Alumnos'], ['content', 'Preguntas'], ['settings', 'Ajustes']];
 const ago = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
@@ -12,7 +13,6 @@ function when(iso) {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   return days < 1 ? 'Hoy' : ago.format(-days, 'day').replace(/^./, (c) => c.toUpperCase());
 }
-const tone = (p) => (p == null ? 'mute' : p < 60 ? 'bad' : p < 75 ? 'warn' : 'good');
 
 export default function ClassDetail({ classId, onBack }) {
   const [info, setInfo] = useState(null);
@@ -67,7 +67,7 @@ export default function ClassDetail({ classId, onBack }) {
       {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => tab !== id && leave(() => setTab(id))}>{label}</button>)}
     </div>
 
-    {tab === 'summary' && <Summary sum={sum} published={info.published} onRefresh={load} />}
+    {tab === 'summary' && <Summary sum={sum} published={info.published} onRefresh={load} onStudents={() => setTab('students')} />}
     {tab === 'students' && <Students sum={sum} total={countLessons(info.data)} name={info.name} onRemove={async (s) => { await classesApi.removeMember(classId, s.id); await load(); }} />}
     {tab === 'content' && <CourseEditor data={info.data} draft={!info.published} onDirty={setDirty} onSave={(data) => change({ data })} />}
     {tab === 'settings' && <Settings info={info} onChange={change} onDelete={async () => { await classesApi.remove(classId); onBack(); }} />}
@@ -104,59 +104,6 @@ function Publish({ onPublish, disabled }) {
     <button className="btn" disabled={disabled || state === 'busy'} onClick={open}>Abrir el salón</button>
     {disabled && <small>Guarda tus cambios primero.</small>}
     {state && state !== 'busy' && <small className="bad">{state}</small>}
-  </div>;
-}
-
-function Summary({ sum, published, onRefresh }) {
-  if (!sum.answers) return <section className="panel-empty">
-    <h2>Todavía no hay respuestas</h2>
-    <p>{published ? 'Comparte el código. Cuando tus alumnos practiquen, aquí verás qué temas les cuestan.' : 'Revisa las preguntas y abre el salón para que tus alumnos puedan entrar.'}</p>
-    <button className="btn btn-outline" onClick={onRefresh}>Actualizar</button>
-  </section>;
-  const support = sum.students.filter((s) => s.status === 'support');
-  const focus = sum.weakest[0];
-  return <div className="summary">
-    {focus && focus.accuracy < 75 && <section className="focus">
-      <h2>Refuerza «{focus.title}»</h2>
-      <p>Es el tema con menos aciertos del grupo: {focus.accuracy}% en {focus.answers} respuestas.</p>
-    </section>}
-
-    <dl className="figures">
-      <div><dt>Aciertos del grupo</dt><dd>{sum.accuracy}%</dd></div>
-      <div><dt>Practicaron esta semana</dt><dd>{sum.activeWeek} <small>de {sum.students.length}</small></dd></div>
-      <div><dt>Respuestas</dt><dd>{sum.answers.toLocaleString('es')}</dd></div>
-    </dl>
-
-    <section className="panel">
-      <h2>Aciertos por tema</h2>
-      <ul className="bars">
-        {sum.modules.map((m) => <li key={m.id}>
-          <span>{m.title}</span>
-          <b>{m.accuracy == null ? 'Sin datos' : `${m.accuracy}%`}</b>
-          <div className={`progress sm tone-${tone(m.accuracy)} ${m.accuracy ? '' : 'is-empty'}`}><i style={{ width: `${m.accuracy || 0}%` }} /></div>
-        </li>)}
-      </ul>
-    </section>
-
-    <section className="panel">
-      <h2>Preguntas más falladas</h2>
-      {sum.questions.length ? <ol className="hard">
-        {sum.questions.slice(0, 6).map((q) => <li key={q.id}>
-          <b>{q.failed}%</b>
-          <div>
-            <p>{questionText(q.item)}</p>
-            <small>Respuesta: {answerText(q.item)}</small>
-            <small>Fallada {q.answers - q.correct} de {q.answers} veces</small>
-          </div>
-        </li>)}
-      </ol> : <p className="note">Aparecerán cuando una pregunta tenga al menos 3 respuestas y algún fallo.</p>}
-    </section>
-
-    {support.length > 0 && <section className="panel">
-      <h2>Alumnos que necesitan apoyo</h2>
-      <p className="note">Menos de 60% de aciertos con 10 respuestas o más.</p>
-      <ul className="names">{support.map((s) => <li key={s.id}>{s.name} <b>{s.accuracy}%</b></li>)}</ul>
-    </section>}
   </div>;
 }
 

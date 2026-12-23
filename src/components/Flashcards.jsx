@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
-import Mascot from './Mascot';
+import Punch from './Punch';
 import { shuffle } from '../utils/questions';
 import { playSound } from '../utils/audio';
 
@@ -52,9 +52,9 @@ export default function Flashcards({ cards, sound, onXp, onClose }) {
     </header>
     <main className="lesson-main">
       <div className="lesson-stage flash-stage">
-        {!total && <div className="flash-end"><Mascot clip="toyThink" /><h2>Sin tarjetas</h2><p>Todavía no hay tarjetas para esta materia.</p></div>}
+        {!total && <div className="flash-end"><Punch clip="toyThink" /><h2>Sin tarjetas</h2><p>Todavía no hay tarjetas para esta materia.</p></div>}
         {done && <div className="flash-end" role="status">
-          <Mascot clip="toySpin" />
+          <Punch clip="toySpin" />
           <h2>¡Mazo completado!</h2>
           <p>Repasaste {total} {total === 1 ? 'tarjeta' : 'tarjetas'}{repeats ? ` y repetiste ${repeats}` : ' sin repetir ninguna'}. Ganaste {total} XP.</p>
         </div>}

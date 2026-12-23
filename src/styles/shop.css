@@ -78,4 +78,9 @@
   .track-icons > span { font-size: 14px; }
 }
 @media (max-width: 519px) { .site-head .brand-word { display: none; } .site-head .head-actions { gap: 8px; } }
-@media (max-width: 359px) { .site-head .head-actions .avatar, .site-head .head-actions .pinned, .site-head .head-actions .framed { display: none; } }
+.me-btn { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: transform .16s ease-out; -webkit-tap-highlight-color: transparent; }
+.me-btn:active { transform: scale(.92); }
+.me-btn:focus-visible { outline: 3px solid var(--color-spark-blue); outline-offset: 3px; }
+@media (hover: hover) { .me-btn:hover { transform: scale(1.06); } }
+@media (max-width: 420px) { .site-head .head-actions { gap: 4px; } .site-head .stat-chip { padding-inline: 4px; gap: 4px; } .site-head .btn-sm { padding-inline: 11px; } }
+@media (max-width: 359px) { .site-head .head-actions .stat-chip { display: none; } }

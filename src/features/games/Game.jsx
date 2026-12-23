@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
-import Mascot from '../../components/Mascot';
+import Punch from '../../components/Punch';
 import Gem from '../../components/Gem';
 import Rich, { Code, Words } from '../../components/Rich';
 import Board from '../../components/challenges/Board';
@@ -193,7 +193,7 @@ export default function Game({ id, course, sound, onFinish, onClose }) {
       <div className="titles"><h2>{info.name}</h2></div>
     </header>
     {end ? <main className="game-end">
-      <Mascot clip={end.sad ? 'hug' : end.record ? 'celebrate' : 'clap'} />
+      <Punch clip={end.sad ? 'hug' : end.record ? 'celebrate' : 'clap'} />
       <h1 className="result-title">{end.title || (end.record ? '¡Nuevo récord!' : '¡Bien jugado!')}</h1>
       <div className="stat-boxes">
         <div className="stat-box"><span>XP</span><div><Icon name="bolt" size={22} />{end.xp}</div></div>

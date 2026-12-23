@@ -9,6 +9,7 @@ const COMMON = {
   flr: 0, frr: 0,
   eo: 1, ea: 1, ex: 0, ey: 0, es: 0, pu: 1, // ojos: apertura, arco al cerrar, mirada, estrellas, pupila
   br: 0, ba: 0, mw: 1, ms: 1, mo: 0, // cejas y boca (ancho, sonrisa, apertura)
+  eh: 0, ed: 0, ec: 0, wk: 0, bl: 0, tg: 0, // ojos de corazón, mareo, bizco, guiño (1 derecho, -1 izquierdo), rubor y lengua afuera
   zl: 1, zr: 1, zleg: 0
 };
 export const PUNCH_POSE = {
@@ -22,7 +23,8 @@ export const TOY_POSE = {
 };
 export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1,
   py: 0, pr: 0, pa: 0, pb: 0, // objeto: altura, giro y ángulo de lo que va en cada mano
-  gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0 // dedos que sujetan, ojo ampliado, malabares, planta
+  gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0, // dedos que sujetan, ojo ampliado, malabares, planta
+  fx: 1 // fuerza (o avance) del efecto que acompaña: corazones, estrellas, foco…
 };
 export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6, cap: 7, laptop: 8, guitar: 9, dumbbell: 10, lens: 11, mug: 12, juggle: 13, balloon: 14, skate: 15, can: 16, tbook: 17 };
 

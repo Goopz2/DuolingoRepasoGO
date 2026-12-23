@@ -117,3 +117,50 @@
   .is-flat .story-room { height: auto; }
 }
 @media (max-width: 767px) { .story:not(.is-flat) .story-stage { top: 46%; } }
+
+/* =========================================================
+   Portada para profes (features/landing/TeacherShow.jsx): el salón en cuatro escenas
+   ========================================================= */
+.landing-section.class-show { gap: 20px; }
+.class-box { position: relative; width: min(100%, 560px); aspect-ratio: 1; overflow: hidden; border-radius: 32px; background: #101a5c; }
+.class-stage { position: absolute; left: 0; top: 0; width: 540px; height: 540px; transform: scale(var(--k, 1)); transform-origin: 0 0; user-select: none; -webkit-user-select: none; text-align: left; }
+.class-stage > * { position: absolute; left: 0; top: 0; }
+.class-ticket { z-index: 3; display: grid; justify-items: center; width: 330px; padding: 18px 16px 20px; border-radius: 26px; background: #fff; box-shadow: 0 6px 0 #b9c4ea; text-align: center; }
+.class-ticket small { font-weight: 800; font-size: 19px; color: var(--text-body); }
+.landing-teacher .class-ticket b { font-weight: 900; font-size: 62px; line-height: 1.1; letter-spacing: .06em; color: var(--text-strong); }
+.class-ticket span { margin-top: 8px; padding: 5px 18px; border-radius: 99px; background: var(--success-wash); color: #3f7a00; font-weight: 900; font-size: 20px; }
+.class-kid { width: 108px; height: 108px; will-change: transform; }
+.class-mark { position: absolute; right: -14px; top: -20px; transform: scale(0); transform-origin: 20% 90%; }
+.class-mark i { display: grid; place-items: center; width: 50px; height: 50px; border: 4px solid #fff; border-radius: 50%; background: var(--red); color: #fff; }
+.class-mark .is-ok { background: var(--color-eager-green); }
+.class-kid em { position: absolute; left: 50%; top: 104px; transform: scale(0); padding: 3px 13px; border-radius: 99px; background: #fff; color: var(--text-strong); font-style: normal; font-weight: 900; font-size: 15px; white-space: nowrap; }
+.class-stage > .class-pill { left: 50%; top: 44px; z-index: 5; padding: 10px 26px; border-radius: 99px; background: var(--color-spark-blue); color: #fff; font-weight: 900; font-size: 27px; white-space: nowrap; box-shadow: 0 5px 0 var(--blue-lip); }
+.class-stage > .is-2 { top: 350px; margin-left: -84px; background: var(--red); box-shadow: 0 5px 0 var(--red-lip); font-size: 25px; }
+.class-stage > .is-3 { top: 62px; background: var(--gold); color: #5c3b00; box-shadow: 0 5px 0 var(--gold-lip); }
+.class-ring { width: 160px; text-align: center; }
+.class-ring .ring { display: grid; }
+.class-ring .ring-arc { animation: none; }
+.landing-teacher .class-ring .ring b { font-size: 36px; color: var(--text-strong); }
+.class-ring > b { display: block; margin-top: 8px; font-weight: 900; font-size: 24px; }
+.class-punch { z-index: 6; width: 164px; }
+.landing-section .class-punch .mascot { display: block; width: 100%; height: auto; overflow: visible; }
+.class-side { display: grid; gap: 20px; width: 100%; max-width: 480px; }
+.class-side ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.class-side li button { position: relative; display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 10px 14px; border: 0; border-radius: 14px; background: none; color: #c9cbe0; font-weight: 700; font-size: 18px; line-height: 1.25; text-align: left; overflow: hidden; transition: background-color .2s ease-out, color .2s ease-out; }
+.class-side li button[aria-pressed="true"] { background: #101a5c; color: #fff; }
+.class-side li [aria-pressed="true"] svg { color: var(--gold); }
+.class-side li i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; opacity: 0; background: rgba(255, 255, 255, .14); }
+.class-side li [aria-pressed="true"] i { opacity: 1; }
+.class-side li i b { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
+.class-side button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.class-go { display: flex; align-items: center; gap: 12px; }
+.class-go .btn { flex: 1; }
+.class-pause { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #101a5c; color: #c9cbe0; }
+@media (min-width: 768px) {
+  .landing-section.class-show { grid-template: auto auto / 1fr 1fr; align-content: center; gap: 24px 64px; }
+  .class-show > .display { align-self: end; }
+  .class-box { grid-area: 1 / 2 / 3 / 3; justify-self: end; }
+  .class-side { align-self: start; }
+  .class-side li button { font-size: 20px; }
+  .class-go .btn { flex: 0 1 260px; }
+}

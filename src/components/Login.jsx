@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import Icon from './Icon';
 import Brand from './Brand';
-import Mascot from './Mascot';
-import panelShot from '../assets/panel.webp';
+import Punch from './Punch';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import HeroShow from '../features/landing/HeroShow';
+import TeacherShow from '../features/landing/TeacherShow';
 import ScrollStory from '../features/landing/ScrollStory';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -226,47 +226,36 @@ export default function Login() {
             <h2 className="display">o usa cursos ya listos</h2>
             <p>Programación (Python, JavaScript, HTML y CSS, SQL), matemáticas, ajedrez e inglés, desde cero. En programación escribes código de verdad en cada lección: lees una explicación corta, ejecutas y revisas los casos de prueba.</p>
           </div>
-          <Mascot clip="laptop" />
+          <Punch clip="laptop" />
         </section>
         <div className="landing-teacher">
-          <section className="landing-section">
-            <div style={{ display: 'grid', gap: 20 }}>
-              <h2 className="display">¿eres profe? mira qué no se entendió</h2>
-              <ul>
-                <li>Crea un salón y comparte un código.</li>
-                <li>Revisa y corrige cada pregunta antes de abrirlo.</li>
-                <li>Ve los aciertos por tema, las preguntas más falladas y quién necesita apoyo.</li>
-              </ul>
-              <a className="btn" href="/?demo=profesor">Ver un ejemplo</a>
-            </div>
-            <img className="landing-shot" src={panelShot} width="1240" height="860" alt="Panel del profesor con el tema por reforzar, los aciertos por tema y las preguntas más falladas" loading="lazy" />
-          </section>
+          <TeacherShow />
         </div>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">respaldado por la práctica</h2>
             <p>Recuperación activa, repetición de errores y repaso adaptativo: cada sesión se enfoca en los temas que más te cuestan.</p>
           </div>
-          <Mascot clip="exam" />
+          <Punch clip="exam" />
         </section>
         <section className="landing-section">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">mantén la motivación</h2>
             <p>Gana XP, sube de nivel, cuida tu racha diaria y llega al examen con un simulacro completo y un diagnóstico por tema.</p>
           </div>
-          <Mascot clip="celebrate" outfit="grad" />
+          <Punch clip="celebrate" outfit="grad" />
         </section>
         <section className="landing-section flip">
           <div style={{ display: 'grid', gap: 16 }}>
             <h2 className="display">en honor a punch</h2>
             <p>Nuestra mascota está inspirada en Punch (2025–2026), el macaco bebé de Japón que encontró consuelo abrazado a su orangután de peluche. Nos recuerda que se puede seguir adelante, un abrazo a la vez.</p>
           </div>
-          <Mascot clip="hug" title="Un monito abrazando a su peluche de orangután" />
+          <Punch clip="hug" label="Un monito abrazando a su peluche de orangután. Tócalo para saludarlo" />
         </section>
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
-          <Mascot className="site-foot-toy" clip="toySkate" outfit="street" />
+          <Punch className="site-foot-toy" clip="toySkate" outfit="street" />
           <h2 className="display">repasa con repaso go</h2>
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>

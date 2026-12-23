@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Mascot from './Mascot';
+import Punch from './Punch';
 
 // Pregunta antes de borrar una materia propia. Usa el mismo aspecto que QuitDialog.
 export default function RemoveCourseDialog({ course, onKeep, onRemove }) {
@@ -12,7 +12,7 @@ export default function RemoveCourseDialog({ course, onKeep, onRemove }) {
   }, [onKeep]);
   return <div className="quit" role="alertdialog" aria-modal="true" aria-labelledby="remove-title" onClick={onKeep}>
     <div className="quit-card" onClick={(e) => e.stopPropagation()}>
-      <Mascot clip="sad" />
+      <Punch scene="quit" />
       <h2 id="remove-title">¿Eliminar «{course.name}»?</h2>
       <p>Se borran sus lecciones y tarjetas en todos tus dispositivos. La XP que ganaste se queda. No se puede deshacer.</p>
       <button ref={keep} type="button" className="btn btn-wide" onClick={onKeep}>Mantenerla</button>

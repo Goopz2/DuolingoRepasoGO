@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import Mascot from './Mascot';
+import Punch from './Punch';
 
 // Pregunta antes de abandonar una lección a medias.
 export default function QuitDialog({ onStay, onQuit }) {
@@ -16,7 +16,7 @@ export default function QuitDialog({ onStay, onQuit }) {
   }, [onStay]);
   return <div className="quit" role="alertdialog" aria-modal="true" aria-label="¿Salir de la lección?" onClick={onStay}>
     <div className="quit-card" onClick={(e) => e.stopPropagation()}>
-      <Mascot clip="sad" />
+      <Punch scene="quit" />
       <h2>¿Ya te vas?</h2>
       <p>Si sales ahora, esta lección no contará como completada.</p>
       <button ref={stay} type="button" className="btn btn-wide" onClick={onStay}>Seguir aprendiendo</button>

@@ -1,7 +1,7 @@
 import Icon from './Icon';
 import { StatChips } from './TopBar';
 import Quests from '../features/shop/Quests';
-import Mascot from './Mascot';
+import Punch from './Punch';
 import { levelInfo } from '../lib/level';
 import { useWallet } from '../contexts/WalletContext';
 
@@ -18,7 +18,7 @@ export default function RightRail({ state, course, weak, moduleTitle, onCourseCh
 
       <section className="card rail-card">
         <div className="level-row">
-          <Mascot clip="toyClap" />
+          <Punch clip="toyClap" />
           <div>
             <b>Nivel {level.level}</b>
             <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>
@@ -47,7 +47,7 @@ export default function RightRail({ state, course, weak, moduleTitle, onCourseCh
             <h3>Repasa tus propias diapositivas</h3>
             <p>Sube el PDF de tu clase y Repaso GO arma las lecciones por ti.</p>
           </div>
-          <Mascot clip="laptop" />
+          <Punch clip="laptop" />
         </div>
         <button className="btn btn-secondary btn-wide" onClick={onImport}><Icon name="upload" size={18} /> Subir PDF</button>
       </section>

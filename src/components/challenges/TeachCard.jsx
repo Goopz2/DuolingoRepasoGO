@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { Chess } from 'chess.js';
 import Icon from '../Icon';
-import Mascot from '../Mascot';
+import Punch from '../Punch';
 import Rich, { Code } from '../Rich';
 import Board from './Board';
 import { Output, Preview } from './CodeQuestion';
 import Plot from './Plot';
-import { deal } from '../../mascot/cast';
 import { canSpeak, speak } from '../../lib/speech';
 
 // Tarjeta de teoría corta. Con `steps` el ejemplo se resuelve paso a paso.
 export default function TeachCard({ item, shown }) {
-  const [clip] = useState(() => deal('learn'));
   const [value, setValue] = useState(null);
   // Cada palabra se enlaza una sola vez por tarjeta; `cache` evita contarla dos veces al volver a dibujar.
   const [used] = useState(() => ({ done: new Set(), cache: new Map() }));
@@ -27,7 +25,7 @@ export default function TeachCard({ item, shown }) {
     {item.fen && <ExploreBoard item={item} />}
     {item.plot && <div><Plot plot={item.plot} value={value} onChange={setValue} /><p className="teach-tip">Mueve la bolita y mira qué cambia.</p></div>}
     {item.code && <RunnableExample item={item} />}
-    {!visual && <Mascot className="teach-mascot" clip={clip} />}
+    {!visual && <Punch className="teach-mascot" scene="learn" />}
   </div>;
 }
 

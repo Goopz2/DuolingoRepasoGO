@@ -151,10 +151,11 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
         <div><b>Novedades</b><p>Lo último que llegó a Repaso GO.</p></div>
         <button className="btn btn-outline btn-sm" onClick={onNews}>Ver</button>
       </div>
-      <div className="settings-row">
+      {/* El sonido se guarda en cada curso: desde la página inicial no hay uno que cambiar */}
+      {onToggleSound && <div className="settings-row">
         <div><b>Efectos de sonido</b><p>Sonidos al acertar, fallar y terminar.</p></div>
         <button className={`btn btn-sm ${sound ? '' : 'btn-outline is-muted'}`} onClick={onToggleSound}>{sound ? 'Activado' : 'Apagado'}</button>
-      </div>
+      </div>}
       <div className="settings-row">
         <div><b>Contraseña</b><p>Te enviamos un enlace seguro para cambiarla.</p></div>
         <button className="btn btn-outline btn-sm" onClick={resetPassword}>Cambiar</button>

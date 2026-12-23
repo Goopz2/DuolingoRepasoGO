@@ -2,6 +2,7 @@
 // No dibuja nada: entrega una pose numérica que rig.js convierte en esqueleto y dibujo.
 import { PUNCH_POSE, TOY_POSE, SCENE_POSE, solve } from './rig.js';
 import { CLIPS } from './clips.js';
+import { newLife, enliven } from './life.js';
 
 const DEFAULTS = {};
 for (const [prefix, pose] of [['p', PUNCH_POSE], ['t', TOY_POSE], ['s', SCENE_POSE]]) {
@@ -58,7 +59,7 @@ function compile(name, clip) {
       if (first.t > 0) keys.unshift({ t: last.t - clip.dur, v: last.v });
     }
     // Tangentes monótonas: frena en los extremos y fluye por las claves intermedias.
-    if (k.endsWith('.eo')) snapEyes(keys);
+    if (k.endsWith('.eo') || k.endsWith('.wk')) snapEyes(keys);
     const n = keys.length;
     const slope = (i) => (keys[i + 1].v - keys[i].v) / Math.max(1e-6, keys[i + 1].t - keys[i].t);
     keys.forEach((key, i) => {
@@ -75,8 +76,9 @@ function compile(name, clip) {
 const cache = new Map();
 const get = (name) => {
   if (!cache.has(name)) {
-    if (!CLIPS[name]) throw new Error(`Animación desconocida: ${name}`);
-    cache.set(name, compile(name, CLIPS[name]));
+    const clip = CLIPS[name];
+    if (!clip) throw new Error(`Animación desconocida: ${name}`);
+    cache.set(name, compile(name, clip));
   }
   return cache.get(name);
 };
@@ -185,32 +187,51 @@ function easeElbows(sim, skeleton) {
 const STEP = 1 / 60;
 const BLEND = 0.22;
 
+// Con `live`, además mira hacia donde le señalen (look), hace gestos sueltos, descansa un momento entre
+// vuelta y vuelta (clip.calm) y al terminar una reacción vuelve a lo suyo (onEnd).
 export class Player {
-  constructor(name) {
+  constructor(name, { live = false } = {}) {
     this.sim = newSim();
+    this.life = live ? newLife() : null;
+    this.look = null; // punto del dibujo al que mira
+    this.onEnd = null; // al terminar cada vuelta: devuelve a cuál pasar, o nada para seguir con la misma
     this.clock = 0;
     this.left = 0;
     this.set(name);
   }
 
   // Cambia de animación mezclando desde la pose actual, sin saltos.
-  set(name) {
-    this.from = this.pose || null;
+  set(name, blend = BLEND) {
+    this.from = this.pose ? { ...this.pose } : null;
+    // Si lo interrumpen a media voltereta, termina el giro por el lado corto
+    if (this.from) for (const k of ['p.jr', 't.jr']) if (Math.abs(this.from[k]) > 180) this.from[k] = wrap(this.from[k]);
     this.mixT = 0;
+    this.blend = blend;
+    this.name = name;
     this.clip = get(name);
+    // Cambiar de los brazos al suelo (o al revés) se ve como un saltito
+    this.leap = this.life && this.from && Math.abs(this.from['t.c'] - this.clip.base['t.c']) > 0.5 ? 70 : 0;
     this.t = 0;
+    this.pause = 0;
     this.advance(0);
   }
 
   advance(dt) {
     this.clock += dt;
-    this.t += dt;
+    if (this.pause > 0) this.pause -= dt;
+    else this.t += dt * (this.life?.rate || 1);
     if (this.t >= this.clip.dur) {
-      if (this.clip.loop) this.t %= this.clip.dur;
+      const follow = !this.clip.next && this.onEnd?.(this.name);
+      if (follow) { this.set(follow, 0.4); return; }
+      if (this.clip.loop) {
+        this.t %= this.clip.dur;
+        if (this.life && this.clip.calm) { this.t = 0; this.pause = 2.5 + Math.random() * 2; }
+      }
       else if (this.clip.next) {
         const extra = this.t - this.clip.dur;
         this.from = this.pose;
         this.mixT = 0;
+        this.name = this.clip.next;
         this.clip = get(this.clip.next);
         this.t = extra;
       } else this.t = this.clip.dur;
@@ -218,13 +239,14 @@ export class Player {
     const pose = evaluate(this.clip, this.t, this.clock);
     if (this.from) {
       this.mixT += dt;
-      const k = clamp(this.mixT / BLEND, 0, 1);
+      const k = clamp(this.mixT / this.blend, 0, 1);
       const w = k * k * (3 - 2 * k);
       for (const name of Object.keys(pose)) if (!isStep(name)) pose[name] = this.from[name] + (pose[name] - this.from[name]) * w;
+      if (this.leap) pose['t.jy'] -= Math.sin(k * Math.PI) * this.leap;
       if (k >= 1) this.from = null;
     }
     this.pose = pose;
-    this.skeleton = solve(pose, this.sim, this.clock);
+    this.skeleton = solve(this.life ? enliven(this, { ...pose }, dt) : pose, this.sim, this.clock);
     if (dt > 0) {
       easeElbows(this.sim, this.skeleton);
       simulate(this.sim, this.skeleton, dt);

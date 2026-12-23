@@ -14,6 +14,7 @@ function random(seed) {
 
 function sampleClass() {
   const rnd = random(42);
+  const joined = new Date(Date.now() - 24 * DAY).toISOString(); // la misma para todos: el orden no cambia entre visitas
   const full = normalizeCourseData(courses.python.data);
   const modules = full.modules.slice(0, 8);
   const keep = new Set(modules.map((m) => m.id));
@@ -34,7 +35,7 @@ function sampleClass() {
       }
     }
     if (reached) answers.push({ ...answers.at(-1), at: Date.now() - last * DAY });
-    return { id, name, joinedAt: new Date(Date.now() - 24 * DAY).toISOString(), lessons: Math.max(0, reached * 3 - Math.floor(rnd() * 3)), xp: reached * 85 };
+    return { id, name, joinedAt: joined, lessons: Math.max(0, reached * 3 - Math.floor(rnd() * 3)), xp: reached * 85 };
   });
   return { id: 'demo-class', name: 'Programación · 2.º semestre B', teacher_name: 'Prof. Andrea Vega', code: 'PUNCH7', icon: 'python', color: '#3776ab', published: true, created_at: new Date(Date.now() - 25 * DAY).toISOString(), data, members, answers };
 }

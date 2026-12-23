@@ -30,7 +30,7 @@ import { bestKey } from './features/games/list';
 import { GEMS, REWARDS } from './features/shop/catalog';
 import Icon from './components/Icon';
 import PdfImport from './features/pdf-import/PdfImport';
-import Mascot from './components/Mascot';
+import Punch from './components/Punch';
 import { Look, deal } from './mascot/cast';
 import QuitDialog from './components/QuitDialog';
 import { useBackClose } from './hooks/useBackClose';
@@ -79,7 +79,7 @@ export default function App() {
 }
 
 function MainApp() {
-  const { user, profile, loading: authLoading, authEvent } = useAuth();
+  const { user, profile, loading: authLoading, authEvent, signOut } = useAuth();
   const { courses, courseList, addCourse, removeCourse, syncCourses, refreshClasses } = useCourses(user?.id);
   const [panel, setPanel] = useState(panelFromUrl);
   const [grading, setGrading] = useState(() => param('calificar'));
@@ -220,7 +220,7 @@ function MainApp() {
   if (!course) {
     return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams || []} onOpenExam={(id) => go({ exam: id })} news={canCreateAportes && <NewsCard user={user} onOpen={() => go({ news: true })} />} />
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams || []} onOpenExam={(id) => go({ exam: id })} news={canCreateAportes && <NewsCard user={user} onOpen={() => go({ news: true })} />} onNews={() => go({ news: true })} onLeaveClass={leaveClass} onSignOut={signOut} />
       {extras}
     </>);
   }
@@ -492,7 +492,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Centro de práctica</h1>
               <p>Repasar en el momento justo es lo que hace que no se te olvide.</p>
             </div>
-            <Mascot clip="lift" outfit={wallet.equip.outfit || 'sport'} />
+            <Punch scene="gym" outfit={wallet.equip.outfit || 'sport'} />
           </header>
           <div className="hub-list">
             <HubCard feature tone="var(--color-eager-green)" icon="clock" title="Repaso de hoy" text={due.length ? `${due.length} ${due.length === 1 ? 'reto está' : 'retos están'} a punto de olvidarse. Repásalos ahora.` : 'Estás al día. Los retos vuelven aquí a los 1, 3, 7, 16 y 35 días.'} onClick={due.length ? review : adaptive} />
@@ -516,7 +516,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>{state.mistakes.length ? 'Convierte errores en aciertos' : 'Sin errores pendientes'}</h1>
               <p>{state.mistakes.length ? 'Cada respuesta incorrecta se queda aquí hasta que la resuelvas bien.' : 'Sigue practicando. Cuando falles algo, aparecerá aquí para repetirlo.'}</p>
             </div>
-            <Mascot clip={state.mistakes.length ? 'search' : 'toyDance'} />
+            <Punch clip={state.mistakes.length ? 'search' : 'toyDance'} />
           </header>
           {mistakesByTopic.length > 0 && <section className="card">
             <h3 className="subheading" style={{ marginBottom: 14 }}>Temas que más te cuestan</h3>
@@ -540,7 +540,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
               <h1>Examen completo sin pistas</h1>
               <p>{examCount} retos de los {modules.length} módulos. Las correcciones aparecen al final.</p>
             </div>
-            <Mascot clip="exam" outfit="scholar" />
+            <Punch clip="exam" outfit="scholar" />
           </header>
           <div className="exam-facts">
             <div><strong>{examCount}</strong><span>retos</span></div>
@@ -583,7 +583,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       {layer.type === 'words' && <WordBook glossary={glossary} seen={state.seen._w} voice={voice} onClose={closeLayer} onFlash={() => setLayer({ type: 'flash' })} />}
       {layer.type === 'game' && <Suspense fallback={<p className="teacher-wait">Preparando el juego…</p>}><Game id={layer.id} course={course} sound={state.sound} onFinish={onGameEnd} onClose={quit} /></Suspense>}
       {layer.type === 'emptyErrors' && <div className="empty-state">
-        <Mascot clip="toyBanana" />
+        <Punch clip="toyBanana" />
         <h2>No tienes errores pendientes</h2>
         <p>Cuando una pregunta te cueste, se guardará aquí automáticamente.</p>
         <button className="btn" onClick={() => { closeLayer(); adaptive(); }}>Practicar ahora</button>

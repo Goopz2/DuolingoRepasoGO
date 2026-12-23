@@ -95,14 +95,14 @@ const HEADS = {
   t: { eye: [-18, 18, -9], rx: 18, ry: 18, inner: 1, pr: [11, 12], look: [5.5, 5], par: 6, arc: [10, 11], hl: [4, -4.5, 4.2, -4, 5, 2], mouth: [0, 20, 13, 0.5], mpar: 8 }
 };
 
-function face(out, id, q) {
+function face(out, id, q, clock) {
   const H = HEADS[id];
   const [left, right, ey] = H.eye;
   const y = ey + q.ty * H.par * 0.6;
   for (const [side, cx0, dir] of [['L', left, 1], ['R', right, -1]]) {
     const far = Math.max(0, dir > 0 ? -q.tx : q.tx);
     const cx = cx0 + q.tx * H.par;
-    const open = clamp(q.eo, 0, 1.15);
+    const open = clamp(q.eo * (1 - clamp(-dir * q.wk, 0, 1)), 0, 1.15);
     const closed = open < 0.14;
     const rx = H.rx * (1 - 0.16 * far);
     const ry = H.ry * Math.max(1, open);
@@ -118,6 +118,11 @@ function face(out, id, q) {
     out[`${id}.ball${side}`] = ball;
     out[`${id}.clip${side}`] = ball;
     out[`${id}.pupil${side}`] = { transform: place([cx + dir * H.inner + q.ex * H.look[0], y + 2 + q.ey * H.look[1]], 0, q.pu) };
+    if (q.ec) out[`${id}.pupil${side}`].transform = place([cx + dir * (H.inner + q.ec * H.look[0]) + q.ex * H.look[0] * (1 - q.ec), y + 2 + q.ey * H.look[1]], 0, q.pu);
+    const love = q.eh > 0.5 && !closed;
+    const whirl = !love && q.ed > 0.5 && !closed;
+    out[`${id}.love${side}`] = { ...show(love), transform: place([cx, y], 0, (H.rx / 39) * (1 + 0.09 * Math.sin(clock * 7))) };
+    out[`${id}.whirl${side}`] = { ...show(whirl), transform: place([cx, y], (clock * 300 * dir) % 360, H.rx / 39) };
     out[`${id}.star${side}`] = show(q.es > 0.5);
     out[`${id}.spark${side}`] = show(q.es <= 0.5);
     const [aw, ah] = H.arc;
@@ -133,6 +138,8 @@ function face(out, id, q) {
   out[`${id}.mask`] = { transform: place([q.tx * H.par * 0.55, q.ty * H.par * 0.35]) };
   out[`${id}.nose`] = { transform: place([q.tx * H.mpar, q.ty * H.mpar * 0.5]) };
   out[`${id}.nostrils`] = out[`${id}.nose`];
+  out[`${id}.blush`] = { transform: out[`${id}.mask`].transform, opacity: n1(clamp(q.bl, 0, 1)) };
+  out[`${id}.lick`] = { ...show(q.tg > 0.05), transform: `${place([at[0], at[1] + (2 + q.ms * 4) * unit], Math.sin(clock * 9) * 4 * q.tg)} scale(${unit} ${Math.round(clamp(q.tg, 0, 1) * unit * 100) / 100})` };
 }
 
 // Ropa pegada al cuerpo: se calcula en cada cuadro para que se doble con él
@@ -161,7 +168,7 @@ function clothes(out, id, S, k, sk, wear, sway) {
   }
 }
 
-function limbs(out, id, S, k, sk) {
+function limbs(out, id, S, k, sk, clock) {
   const { q } = sk;
   out[`${id}.torso`] = { d: hull(sk.sp, TORSO, k) };
   out[`${id}.belly`] = { d: hull(sk.sp, BELLY, k, q.tx * 8 * k) };
@@ -175,7 +182,7 @@ function limbs(out, id, S, k, sk) {
     out[`${id}.foot${s}`] = { transform: place(leg.end, dir * q[`f${lo}r`]) };
   }
   out[`${id}.head`] = { transform: place(sk.head, sk.headAng, S.head || 1) };
-  face(out, id, q);
+  face(out, id, q, clock);
 }
 
 function capePath(sk, clock, part, z = 1) {
@@ -194,12 +201,36 @@ function capePath(sk, clock, part, z = 1) {
   return smooth([...left, ...right]);
 }
 
+// Efectos que acompañan una actuación. Van pegados a la cabeza de Punch (P) o del peluche (T); `fx` los hace aparecer.
+const EFFECT = /^(hearts|orbit|spark|conf|bang|bulb|dots|sweat|ask|kiss|achu)[PT]$/;
+const WAVE = (v) => Math.sin(v * Math.PI);
+function effects(out, { punch, toy, scene, clock }, extra) {
+  const fx = clamp(scene.fx, 0, 1);
+  const who = extra.endsWith('T') ? toy : punch;
+  const name = extra.slice(0, -1);
+  out['s.fx'] = { transform: place(who.headW), opacity: name === 'kiss' || name === 'achu' ? 1 : n1(fx) };
+  const loop = (i, speed, n) => (clock * speed + i / n) % 1;
+  if (name === 'hearts') for (const i of [0, 1, 2, 3]) { const k = loop(i, 0.42, 4); out[`s.fx${i}`] = { transform: place([Math.sin(k * 6 + i * 2) * 12, -k * 96], Math.sin(k * 5 + i) * 14, 0.45 + 0.55 * WAVE(Math.min(1, k * 1.2))), opacity: n1(k < 0.15 ? k / 0.15 : 1 - ((k - 0.15) / 0.85) ** 2) }; }
+  if (name === 'orbit') for (const i of [0, 1, 2, 3]) { const a = clock * 4.2 + (i * Math.PI) / 2; out[`s.fx${i}`] = { transform: place([Math.cos(a) * 120, Math.sin(a) * 24], clock * 160 + i * 40, 0.8 + 0.25 * Math.sin(a)), opacity: Math.sin(a) < -0.2 ? 0.35 : 1 }; }
+  if (name === 'spark') for (const i of [0, 1, 2, 3, 4]) { const k = loop(i, 0.7, 5); out[`s.fx${i}`] = { transform: place([0, 0], k * 60, 0.05 + WAVE(k)), opacity: n1(WAVE(k)) }; }
+  if (name === 'conf') for (let i = 0; i < 12; i += 1) { const k = (clock * (0.34 + (i % 4) * 0.05) + i * 0.137) % 1; out[`s.fx${i}`] = { transform: `translate(${n1(((i * 83) % 330) - 165 + Math.sin(k * 9 + i) * 14)} ${n1(-150 + k * 420)}) rotate(${n1(k * 720 + i * 50)}) scale(1 ${Math.round(100 * (0.62 + 0.38 * Math.cos(clock * 7 + i * 2))) / 100})`, opacity: n1(k < 0.1 ? k * 10 : k > 0.8 ? (1 - k) * 5 : 1) }; }
+  if (name === 'bang') out['s.fx0'] = { transform: place([0, -8 * Math.abs(Math.sin(clock * 9))], Math.sin(clock * 16) * 5, 0.3 + 0.7 * fx) };
+  if (name === 'bulb') { out['s.fx0'] = { transform: place([0, Math.sin(clock * 3) * 4], Math.sin(clock * 2.4) * 5, 0.2 + 0.8 * fx) }; out['s.fx1'] = { opacity: n1(0.5 + 0.5 * Math.sin(clock * 8)) }; }
+  if (name === 'dots') for (const i of [0, 1, 2]) out[`s.fx${i}`] = { transform: place([0, -7 * Math.max(0, Math.sin(clock * 4.4 - i * 0.8))]) };
+  if (name === 'sweat') for (const i of [0, 1]) { const k = loop(i, 0.9, 2); out[`s.fx${i}`] = { transform: place([(i ? 1 : -1) * k * 26, -k * 30 + k * k * 46], (i ? 1 : -1) * (30 + k * 30), 0.6 + 0.4 * WAVE(k)), opacity: n1(WAVE(k)) }; }
+  if (name === 'ask') out['s.fx0'] = { transform: place([0, Math.sin(clock * 3) * 6], Math.sin(clock * 2.2) * 9) };
+  if (name === 'kiss') out['s.fx0'] = { ...show(fx > 0.02 && fx < 0.99), transform: place([fx * 74, -fx * 66 + Math.sin(fx * 9) * 8], Math.sin(fx * 8) * 14, 0.35 + fx * 1.15), opacity: n1(fx < 0.7 ? 1 : (1 - fx) / 0.3) };
+  if (name === 'achu') for (const i of [0, 1, 2, 3, 4]) out[`s.fx${i}`] = { ...show(fx > 0.02 && fx < 0.99), transform: place([(i - 2) * (22 + fx * 46), fx * (34 + (i % 2) * 26)], 0, (0.5 + fx * 1.05) * (1 - (i % 2) * 0.35)), opacity: n1((1 - fx) * 0.95) };
+}
+
 const P_GROUPS = ['gCape', 'gArmL', 'gArmR', 'gForeL', 'gForeR', 'gLegs', 'gTorso', 'gHead'];
 
 // cast: 'both', 'punch' o 'toy'
 // wear: ropa puesta, ver wear.js
-export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
+export function paint(skeleton, cast, wear = {}, extra = '') {
+  const { punch, toy, scene, sim, clock } = skeleton;
   const out = {};
+  if (EFFECT.test(extra)) effects(out, skeleton, extra);
   const withP = cast !== 'toy';
   const withT = cast !== 'punch';
   const pq = punch.q;
@@ -209,7 +240,7 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
   if (withP) {
     const root = { transform: place([punch.root.x, punch.root.y], punch.root.a) };
     for (const g of P_GROUPS) out[`p.${g}`] = root;
-    limbs(out, 'p', PUNCH, 1, punch);
+    limbs(out, 'p', PUNCH, 1, punch, clock);
     clothes(out, 'p', PUNCH, 1, punch, wear.p || {}, sim.pTuft.v);
     if (wear.p?.cape) out['p.cape'] = { d: capePath(punch, clock * 0.55, 1, 1.5) };
     const ear = (v, x) => ({ transform: `translate(${n1(-pq.tx * 9)} ${n1(-pq.ty * 7)}) rotate(${n1(v)} ${x} 160)` });
@@ -260,7 +291,7 @@ export function paint({ punch, toy, scene, sim, clock }, cast, wear = {}) {
   }
   if (withT) {
     out['t.root'] = { transform: place([toy.root.x, toy.root.y], toy.root.a, tq.k) };
-    limbs(out, 't', TOY, 0.5, toy);
+    limbs(out, 't', TOY, 0.5, toy, clock);
     clothes(out, 't', TOY, 0.5, toy, wear.t || {}, sim.tTuft.v);
     out['t.ears'] = { transform: place([-tq.tx * 4, -tq.ty * 3]) };
     out['t.sockets'] = { transform: place([tq.tx * HEADS.t.par, tq.ty * HEADS.t.par * 0.6]) };
@@ -364,6 +395,7 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
     return `<clipPath id="${uid}${id}${s}">${N('ellipse', `${id}.clip${s}`)}</clipPath>
       ${G(`${id}.eye${s}`, `${N('ellipse', `${id}.ball${s}`, `fill="${white}"`)}<g clip-path="url(#${uid}${id}${s})">${G(`${id}.pupil${s}`, `
         ${el(0, 0, H.pr[0], H.pr[1], C.ink)}${G(`${id}.spark${s}`, el(hx, hy, hr, hr * 1.1, C.white) + el(sx, sy, sr, sr, C.white))}${G(`${id}.star${s}`, star(0, -1, H.pr[0] * 0.66, C.white))}`)}${N('path', `${id}.lid${s}`, `fill="${id === 'p' ? '#F6B8A2' : '#FFCF94'}"`)}${N('path', `${id}.lash${s}`, pen(id === 'p' ? C.ink : '#8A4310', id === 'p' ? 7 : 2.8))}</g>`)}
+      ${G(`${id}.love${s}`, `${el(0, 0, 39, 42, white)}${path('M0 -14C-9 -34 -37 -28 -34 -5C-31 14 -12 22 0 36C12 22 31 14 34 -5C37 -28 9 -34 0 -14Z', C.red)}${line('M-22 -9Q-21 -17 -14 -18', C.white, 5, 'opacity=".8"')}`)}${G(`${id}.whirl${s}`, `${el(0, 0, 39, 39, white)}${line('M0 0C6 -8 16 0 10 9C3 19 -15 15 -17 1C-19 -17 4 -27 19 -16C34 -4 30 22 8 29', C.ink, 6.5)}`)}
       ${N('path', `${id}.arc${s}`, pen(C.ink, id === 'p' ? 12.5 : 6))}`;
   }).join('');
   const mouthArt = (id) => {
@@ -434,7 +466,8 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
       ${eyes('p', C.white)}
       ${G('p.browL', line('M-22 4Q0 -9 22 2', C.furDark, 11))}${G('p.browR', line('M22 4Q0 -9 -22 2', C.furDark, 11))}${hat('p')}
       ${G('p.nose', el(200, 212, 60, 33, C.muzzle))}${G('p.nostrils', line('M190 194Q193 190 196 194M204 194Q207 190 210 194', C.ink, 6))}
-      ${mouthArt('p')}
+      ${G('p.blush', el(114, 194, 25, 16, C.red, 'opacity=".34"') + el(286, 194, 25, 16, C.red, 'opacity=".34"') + line('M104 200l6 -11M116 202l6 -11M276 202l6 -11M288 200l6 -11', C.red, 3.5, 'opacity=".5"'))}
+      ${mouthArt('p')}${G('p.lick', path('M-15 0H15V20A15 15 0 0 1 -15 20Z', C.red) + line('M0 4V18', C.redDark, 4))}
       ${G('p.tear', path('M286 178C296 192 298 198 298 204A11 11 0 0 1 276 204C276 198 279 190 286 178Z', C.tear))}
       ${worn.p.face ? G('p.face', faceArt[worn.p.face]) : ''}${G('p.shades', path('M84 116H316V130H84Z', C.ink) + path('M94 118H192Q196 180 146 184Q96 182 94 118ZM208 118H306Q304 182 254 184Q204 180 208 118Z', C.ink, `stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"`) + path('M112 130H136L118 164Q109 148 112 130ZM226 130H250L232 164Q223 148 226 130Z', C.white, 'opacity=".32"'))}
     </g>`)),
@@ -461,13 +494,32 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
       ${el(0, 0, 50, 45, C.plush)}${path('M-50 2C-48 34 -24 45 0 45C24 45 48 34 50 2C44 26 24 35 0 35C-24 35 -44 26 -50 2Z', C.plushDark, 'opacity=".5"')}
       ${G('t.mask', el(-36, 14, 7, 5, C.pink, 'opacity=".8"') + el(36, 14, 7, 5, C.pink, 'opacity=".8"'))}
       ${G('t.sockets', el(-18, -9, 18, 18, C.cream) + el(18, -9, 18, 18, C.cream))}${G('t.nose', el(0, 18, 31, 21, C.cream))}
-      ${eyes('t', C.cream)}${G('t.nostrils', line('M-5 9v1M5 9v1', C.ink, 5))}${mouthArt('t')}
+      ${eyes('t', C.cream)}${G('t.nostrils', line('M-5 9v1M5 9v1', C.ink, 5))}${G('t.blush', el(-36, 14, 10, 7, C.red, 'opacity=".45"') + el(36, 14, 10, 7, C.red, 'opacity=".45"'))}${mouthArt('t')}${G('t.lick', path('M-15 0H15V20A15 15 0 0 1 -15 20Z', C.red) + line('M0 4V18', C.redDark, 4))}
       ${hat('t')}${G('t.cap', `${path('M-44 -20C-40 -58 0 -72 30 -52C40 -44 44 -32 43 -20Z', C.blue)}${G('t.capTip', path('M4 -64C34 -70 70 -58 84 -26C62 -42 46 -40 34 -34Z', C.blue) + path('M30 -52C54 -56 74 -44 84 -26C66 -38 50 -40 38 -36Z', C.blueDark) + el(85, -22, 11, 11, C.sky))}${line('M-43 -20Q0 -36 43 -20', C.sky, 14)}`)}
     </g>`)}</g>`
   };
   const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
   const zeta = (i) => G(`s.z${i}`, line('M-12 -15h24l-24 30h24', C.blue, 8));
   const note = (i) => G(`s.note${i}`, i % 2 ? line('M0 0V-30L22 -36V-6', [C.blue, C.green, C.gold][i], 5) + el(-6, 1, 8, 6, C.green) + el(16, -5, 8, 6, C.green) : line('M0 0V-32Q14 -28 14 -14', i ? C.gold : C.blue, 5) + el(-6, 1, 8, 6.5, i ? C.gold : C.blue));
+  // Efectos pegados a la cabeza: los coloca effects(). x, y desde el centro del cuello, s es el tamaño
+  const T = extra.endsWith('T');
+  const near = (list, art) => list.map(([x, y, s = 1], i) => at(x * (T ? 0.6 : 1), y * (T ? 0.5 : 1), s * (T ? 0.52 : 1), G(`s.fx${i}`, art(i)))).join('');
+  const heart = (c, s = 1) => path('M0 -8C-5 -19 -21 -16 -19 -3C-17 8 -7 13 0 20C7 13 17 8 19 -3C21 -16 5 -19 0 -8Z', c, `transform="scale(${s})"`);
+  const twinkle = (c) => path('M0 -17Q2 -2 17 0Q2 2 0 17Q-2 2 -17 0Q-2 -2 0 -17Z', c);
+  const TINT = [C.blue, C.gold, C.green, C.pink, '#CE82FF', C.red];
+  const effect = {
+    hearts: () => near([[-128, -70], [122, -96, 1.15], [142, -30, 0.8], [-104, -140, 0.75]], (i) => heart(i % 2 ? C.pink : C.red)),
+    orbit: () => near([0, 1, 2, 3].map(() => [0, -168]), (i) => star(0, 0, 14, i % 2 ? C.blue : C.gold)),
+    spark: () => near([[-138, -110, 1.2], [134, -132, 1.4], [150, -40], [-146, -20, 0.9], [96, -186]], (i) => twinkle(i % 2 ? C.blue : C.gold)),
+    conf: () => near(Array.from({ length: 12 }, () => [0, 0]), (i) => (i % 3 ? `<rect x="-10" y="-7" width="20" height="14" rx="3" fill="${TINT[i % 6]}"/>` : el(0, 0, 8, 8, TINT[i % 6]))),
+    bang: () => near([[116, -150, 1.2]], () => line('M0 -26L0 4', C.red, 13) + el(0, 24, 7.5, 7.5, C.red)),
+    bulb: () => `<g transform="translate(${T ? 68 : 112} ${T ? -74 : -170}) scale(${T ? 0.5 : 1})">${G('s.fx0', `${G('s.fx1', line('M0 -46V-58M-34 -30L-44 -39M34 -30L44 -39M-44 2H-57M44 2H57', C.gold, 6))}${path('M0 -34C20 -34 31 -19 31 -3C31 12 19 17 16 30H-16C-19 17 -31 12 -31 -3C-31 -19 -20 -34 0 -34Z', C.gold)}${line('M-16 -12Q-12 -21 -3 -22', C.white, 6, 'opacity=".8"')}${line('M-7 26V10L0 16L7 10V26', C.goldDark, 4)}<rect x="-14" y="30" width="28" height="18" rx="6" fill="#8F9DAB"/>${line('M-13 39H13', '#6B7885', 3)}`)}</g>`,
+    dots: () => near([[96, -140], [126, -158, 1.2], [160, -172, 1.45]], () => el(0, 0, 8.5, 8.5, C.blue)),
+    sweat: () => near([[-104, -140], [104, -140]], () => path('M0 -16C8 -4 11 2 11 7A11 11 0 0 1 -11 7C-11 2 -8 -4 0 -16Z', C.tear)),
+    ask: () => near([[118, -160, 1.3]], () => line('M-11 -10Q-9 -26 5 -24Q19 -20 13 -6Q5 2 5 12', C.blue, 8) + el(5, 27, 5, 5, C.blue)),
+    kiss: () => near([[52, -40, 1.5]], () => heart(C.red) + line('M-12 -5Q-11 -10 -7 -11', C.white, 3.5, 'opacity=".8"')),
+    achu: () => near([0, 1, 2, 3, 4].map(() => [0, -14]), () => el(0, 0, 24, 21, '#C4E8FA') + el(-14, 6, 14, 13, '#C4E8FA') + el(15, 5, 15, 13, '#C4E8FA'))
+  };
   const extras = {
     zPunch: () => at(122, -330, 1.15, zeta(0)) + at(152, -336, 0.8, zeta(1)),
     zToy: () => at(54, -186, 0.6, zeta(0)) + at(72, -190, 0.42, zeta(1)),
@@ -479,5 +531,5 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
   return `<defs><linearGradient id="${uid}fur" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furDark}"/></linearGradient></defs>
     ${out['s.shadeP'] ? N('ellipse', 's.shadeP', 'cy="0" ry="10" fill="#000"') : ''}${out['s.shadeT'] ? N('ellipse', 's.shadeT', 'cy="0" ry="6" fill="#000"') : ''}
     ${out['s.skate'] ? G('s.skate', `${G('s.wheel0', ART.wheel)}${G('s.wheel1', ART.wheel)}${ART.deck}`) : ''}
-    ${extra === 'wind' ? extras.wind() : ''}<g data-k="cast">${order.map((k) => parts[k]()).join('')}</g>${out['s.ball0'] ? [0, 1, 2].map((i) => G(`s.ball${i}`, ART.banana)).join('') : ''}${out['s.plant'] ? G('s.plant', `${G('s.stem', `${line('M0 0V-60', C.greenDark, 6)}${path('M0 -14C-22 -18 -28 -32 -28 -38C-12 -38 -2 -30 0 -14ZM0 -28C20 -30 26 -42 26 -50C12 -50 2 -42 0 -28Z', C.green)}`)}${G('s.flower', `${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-14" rx="9" ry="12" fill="${C.pink}" transform="rotate(${i * 72})"/>`).join('')}${el(0, 0, 8, 8, C.gold)}`)}${ART.pot}`) : ''}${extra === 'wind' ? '' : extras[extra]?.() || ''}`.replace(/\n\s*/g, '');
+    ${extra === 'wind' ? extras.wind() : ''}<g data-k="cast">${order.map((k) => parts[k]()).join('')}</g>${out['s.ball0'] ? [0, 1, 2].map((i) => G(`s.ball${i}`, ART.banana)).join('') : ''}${out['s.plant'] ? G('s.plant', `${G('s.stem', `${line('M0 0V-60', C.greenDark, 6)}${path('M0 -14C-22 -18 -28 -32 -28 -38C-12 -38 -2 -30 0 -14ZM0 -28C20 -30 26 -42 26 -50C12 -50 2 -42 0 -28Z', C.green)}`)}${G('s.flower', `${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-14" rx="9" ry="12" fill="${C.pink}" transform="rotate(${i * 72})"/>`).join('')}${el(0, 0, 8, 8, C.gold)}`)}${ART.pot}`) : ''}${extra === 'wind' ? '' : out['s.fx'] ? G('s.fx', effect[extra.slice(0, -1)]?.() || '') : extras[extra]?.() || ''}`.replace(/\n\s*/g, '');
 }

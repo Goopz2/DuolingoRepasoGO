@@ -105,32 +105,39 @@
 @keyframes medal-ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.7); opacity: 0; border-width: 1px; } }
 
 /* ---------- Camino de niveles: podio ---------- */
-.podium { position: relative; min-width: 0; margin: 0 -24px -14px; border-radius: 0 0 var(--radius-card) var(--radius-card); overflow: hidden; background: radial-gradient(46px 20px at 18% 22%, #fff 96%, transparent), radial-gradient(34px 22px at 24% 19%, #fff 96%, transparent), radial-gradient(52px 20px at 80% 32%, #fff 96%, transparent), radial-gradient(34px 22px at 75% 29%, #fff 96%, transparent), linear-gradient(#d9f2ff, #fff 82%); }
-.podium-track { --w: 122px; --rise: 22px; --pos: 0; display: flex; height: 352px; margin: 0; padding: 0 calc(50% - var(--w) / 2); list-style: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
-.podium-track::-webkit-scrollbar { display: none; }
-.podium-track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.podium { position: relative; min-width: 0; margin: 0 -24px -14px; border-radius: 0 0 var(--radius-card) var(--radius-card); overflow: hidden; overflow: clip; background: linear-gradient(#d3efff, #f3fbff 70%); }
+/* El paisaje y la neblina de abajo. glide.js mueve las nubes y las lomas más lento que los escalones */
+.podium-clouds, .podium-hills { position: absolute; left: -480px; right: -480px; pointer-events: none; background: repeat-x; }
+.podium-clouds { top: 10px; height: 120px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='120'%3E%3Cg fill='%23fff'%3E%3Cellipse cx='92' cy='52' rx='46' ry='17'/%3E%3Ccircle cx='82' cy='40' r='19'/%3E%3Ccircle cx='106' cy='44' r='14'/%3E%3Cellipse cx='336' cy='78' rx='52' ry='18'/%3E%3Ccircle cx='322' cy='64' r='20'/%3E%3Ccircle cx='350' cy='66' r='17'/%3E%3C/g%3E%3C/svg%3E"); }
+.podium-hills { top: 172px; height: 200px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='200'%3E%3Cpath fill='%23c9ecd0' d='M0 62C70 30 130 30 200 58S340 92 400 66 460 52 480 62V200H0Z'/%3E%3Cg fill='%23aadfb6'%3E%3Ccircle cx='84' cy='34' r='15'/%3E%3Ccircle cx='110' cy='40' r='11'/%3E%3Ccircle cx='330' cy='66' r='14'/%3E%3Ccircle cx='356' cy='62' r='19'/%3E%3Ccircle cx='222' cy='58' r='9'/%3E%3Cpath d='M82 40h4v20h-4zM108 44h4v18h-4zM328 70h4v20h-4zM354 70h4v22h-4zM220 60h4v14h-4z'/%3E%3C/g%3E%3Cpath fill='%23dcf4e0' d='M0 122C90 86 170 92 250 118S400 138 480 122V200H0Z'/%3E%3C/svg%3E"); }
+.podium-mist { position: absolute; inset: auto 0 0; height: 112px; pointer-events: none; background: linear-gradient(rgba(255, 255, 255, 0), #fff 86%); }
+.podium-track { --w: 104px; --top: 146px; position: relative; height: 398px; margin: 0; padding: 0; list-style: none; overflow: hidden; overflow: clip; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.is-moving .podium-track { cursor: grabbing; }
 .podium-track:focus-visible { outline: 4px solid var(--color-spark-blue); outline-offset: -4px; }
-.podium-track li { --gap: calc(var(--pos) - var(--i)); --far: max(var(--gap), -1 * var(--gap)); --near: max(0, 1 - var(--far)); position: relative; flex: 0 0 var(--w); scroll-snap-align: center; z-index: 1; }
-.podium-step { position: absolute; inset: 0 5px -60px; transform: translateY(calc(max(-54px, min(var(--gap) * var(--rise), 120px)) + 26px)); }
-.podium-top { display: grid; place-items: end center; height: 104px; padding-bottom: 6px; transform-origin: 50% 100%; transform: scale(calc(.8 + var(--near) * .28)); color: var(--tone); }
-.podium-top .banner-view { width: 104px; }
-li[aria-current] .podium-top { padding-bottom: 18px; }
+/* Cada escalón crece desde la orilla de arriba de su barra */
+.podium-track li { position: absolute; left: 50%; top: 0; width: var(--w); margin-left: calc(var(--w) / -2); transform-origin: 50% var(--top); }
+.podium-top { display: grid; place-items: end center; height: var(--top); padding-bottom: 5px; transform-origin: 50% 96%; color: var(--tone); }
+.is-moving :is(li, .podium-top, .podium-clouds, .podium-hills) { will-change: transform; }
+.is-moving :is(.podium-glow, .podium-num) { will-change: opacity; }
+.podium-track img { -webkit-user-drag: none; }
+.podium-top .banner-view { width: 98px; }
+li[aria-current] .podium-top { padding-bottom: 17px; }
 .is-locked .podium-top > :not(.medal) { opacity: .62; }
-.podium-bar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; height: calc(100% - 104px); padding: 20px 6px 0; border-radius: 30px 30px 0 0; text-align: center; }
-.podium-bar::before, .podium-bar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--tone) 26%, #fff); mask-image: linear-gradient(#000 48%, transparent 84%); }
-.podium-bar::after { background: var(--tone); opacity: var(--near); }
-.podium-bar > * { position: relative; z-index: 1; }
-.podium-bar strong { font-weight: 900; font-size: 44px; line-height: 1; color: color-mix(in srgb, var(--tone) calc(86% - var(--near) * 34%), #000); }
+.podium-bar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 460px; padding: 20px 3px 0; border-radius: 30px 30px 0 0; text-align: center; background: color-mix(in srgb, var(--tone) 26%, #fff); }
+.podium-glow { position: absolute; inset: 0; border-radius: inherit; background: var(--tone); opacity: 0; }
+.podium-bar > :where(:not(.podium-glow)) { position: relative; z-index: 1; }
+.podium-bar strong { font-weight: 900; font-size: 44px; line-height: 1; color: color-mix(in srgb, var(--tone) 86%, #000); }
+.podium-num { position: absolute; inset: 0; color: color-mix(in srgb, var(--tone) 52%, #000); opacity: 0; }
 .podium-bar b { min-height: 2.3em; display: grid; place-items: center; font-weight: 800; font-size: 15px; line-height: 1.15; color: #2b2b33; }
 .podium-bar > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 14px; color: #2b2b33; }
-.podium-bar .btn { min-height: 44px; padding: 6px 12px; font-size: 14px; }
-.podium-bar em { position: absolute; top: -13px; padding: 3px 14px; border-radius: 99px; background: #24182b; color: #fff; font-style: normal; font-weight: 900; font-size: 14px; }
+.podium-bar .btn { min-height: 44px; padding: 6px 8px; font-size: 14px; }
+.podium-bar > em { position: absolute; top: -13px; padding: 3px 14px; border-radius: 99px; background: #24182b; color: #fff; font-style: normal; font-weight: 900; font-size: 14px; }
 .podium .podium-arrow { display: none; }
 @media (hover: hover) and (min-width: 768px) {
   .podium .podium-arrow { display: grid; position: absolute; z-index: 3; left: 14px; bottom: 18px; background: #fff; box-shadow: 0 2px 10px rgba(30, 60, 90, .18); }
   .podium .podium-arrow.is-next { left: auto; right: 14px; }
 }
-@media (min-width: 768px) { .podium-track { --w: 138px; --rise: 17px; height: 376px; } }
+@media (min-width: 768px) { .podium-track { --top: 156px; height: 412px; } .podium-hills { top: 190px; } }
 .lvl-prize .medal { margin: -14px 0 -6px; }
 
 /* Lo que no se ve o va en movimiento no gasta batería en gestos */

@@ -1,5 +1,5 @@
 import Icon from './Icon';
-import PokeMascot from './PokeMascot';
+import Punch from './Punch';
 import { unitCast } from '../mascot/cast';
 
 // Zigzag del camino: las unidades pares van a la izquierda y las impares a la derecha.
@@ -85,7 +85,7 @@ export default function CourseUnit({ module, index, seed, lessons, done, mastery
             </button>
           </div>
         </div>
-        <PokeMascot className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} {...mascot} phrases={asleep ? NAP_PHRASES : undefined} />
+        <Punch label="Saludar a la mascota" className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} {...mascot} phrases={asleep ? NAP_PHRASES : undefined} />
       </div>
     </section>
   );

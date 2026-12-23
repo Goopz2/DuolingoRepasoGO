@@ -4,6 +4,9 @@ import { paint, markup } from '../mascot/draw';
 import { CLIPS } from '../mascot/clips';
 import { dress } from '../mascot/wear';
 import { Look } from '../mascot/cast';
+import { Sparks } from '../mascot/sparks';
+import { partAt } from '../mascot/play';
+import { follow as followPointer, pointer, watching } from '../mascot/pointer';
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,23 +28,35 @@ function start(step) {
 
 // Dibuja la plantilla una vez y después solo toca los atributos que cambian.
 class Stage {
-  constructor(svg, clip, uid, outfit) {
+  constructor(svg, clip, uid, outfit, alive) {
     this.svg = svg;
     this.outfit = outfit;
     this.uid = uid;
-    this.player = new Player(clip);
+    this.home = clip;
+    this.player = new Player(clip, { live: alive });
+    this.alive = alive;
+    this.reacting = null;
     this.build(clip);
+    if (alive) {
+      this.sparks = new Sparks(svg);
+      this.player.onEnd = (name) => {
+        if (this.reacting?.hold) return null;
+        this.reacting = null;
+        return name === this.home ? null : this.home;
+      };
+    }
   }
 
   build(clip) {
     const { cast = 'both', extra = '', still: at, wear: needs } = CLIPS[clip];
     const wear = dress(this.outfit, needs);
+    this.now = clip;
     this.wear = wear;
     this.worn = JSON.stringify(wear);
     this.cast = cast;
     this.extra = extra;
     if (still()) this.player.seek(this.player.clock + (at || 0));
-    const view = paint(this.player.skeleton, cast, wear);
+    const view = paint(this.player.skeleton, cast, wear, extra);
     this.svg.innerHTML = markup(view, this.uid, extra, wear);
     this.nodes = new Map();
     this.svg.querySelectorAll('[data-k]').forEach((n) => {
@@ -51,17 +66,78 @@ class Stage {
     });
     this.values = {};
     this.order = `${view.order}|${view.toyOrder}`;
+    this.sparks?.attach();
+  }
+
+  // Vuelve a dibujar la plantilla solo si la actuación nueva usa otra ropa, otro personaje u otros efectos.
+  adapt(clip) {
+    const { cast = 'both', extra = '', wear } = CLIPS[clip];
+    this.now = clip;
+    if (still() || cast !== this.cast || extra !== this.extra || JSON.stringify(dress(this.outfit, wear)) !== this.worn) this.build(clip);
   }
 
   play(clip, outfit) {
-    const { cast = 'both', extra = '', wear } = CLIPS[clip];
     this.outfit = outfit;
+    this.home = clip;
+    this.reacting = null;
     this.player.set(clip);
-    if (still() || cast !== this.cast || extra !== this.extra || JSON.stringify(dress(outfit, wear)) !== this.worn) this.build(clip);
+    this.adapt(clip);
+  }
+
+  // Reacción a un toque. Con hold se queda haciéndola hasta release().
+  react(clip, hold = false) {
+    this.reacting = { hold };
+    this.player.set(clip, 0.16);
+    this.adapt(clip);
+    if (!still()) return;
+    clearTimeout(this.back);
+    this.back = setTimeout(() => { this.reacting = null; this.player.set(this.home); this.build(this.home); }, 2200);
+  }
+
+  release() { if (this.reacting) this.reacting.hold = false; }
+
+  // De la pantalla al dibujo
+  point(x, y) {
+    const m = this.svg.getScreenCTM();
+    if (!m) return [0, 0];
+    const p = new DOMPoint(x, y).matrixTransform(m.inverse());
+    return [p.x, p.y];
+  }
+
+  partAt(x, y) { return partAt(this.player.skeleton, this.cast, this.point(x, y)); }
+
+  // Altura de la coronilla en la pantalla, para poner el globo encima
+  headTop() {
+    const toy = this.cast === 'toy';
+    const [x, y] = (toy ? this.player.skeleton.toy : this.player.skeleton.punch).headW;
+    const m = this.svg.getScreenCTM();
+    return m ? new DOMPoint(x, y - (toy ? 104 : 205)).matrixTransform(m).y : 0;
+  }
+
+  burst(kind, at, count) { if (!still()) this.sparks?.burst(kind, at, count); }
+
+  dispose() { clearTimeout(this.back); }
+
+  // Mira al dedo o al ratón mientras se mueve
+  watch() {
+    if (!watching()) { this.player.look = null; return; }
+    if (this.turn === pointer.turn && this.player.look) return;
+    this.turn = pointer.turn;
+    this.player.look = this.point(pointer.x, pointer.y);
   }
 
   step(dt) {
-    const { out, order, toyOrder } = paint(this.player.tick(dt), this.cast, this.wear);
+    if (this.alive) this.watch();
+    const skeleton = this.player.tick(dt);
+    if (this.alive && this.player.name !== this.now) {
+      const before = `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`;
+      this.adapt(this.player.name);
+      this.prop = this.player.pose['s.prop'];
+      // Al sacar o guardar un objeto o un gorro, una nubecita tapa el cambio
+      if (before !== `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`) this.sparks.puff(skeleton, this.cast);
+    } else this.prop = this.player.pose['s.prop'];
+    this.sparks?.step(dt);
+    const { out, order, toyOrder } = paint(skeleton, this.cast, this.wear, this.extra);
     for (const key in out) {
       const nodes = this.nodes.get(key);
       if (!nodes) continue;
@@ -82,7 +158,8 @@ class Stage {
 // Punch y su peluche articulados. `clip` es el nombre de una actuación de mascot/clips.js;
 // al cambiarlo, el personaje pasa de una pose a la otra sin cortes. `outfit` es un conjunto de mascot/wear.js;
 // si no se indica, lleva el de la lección en curso.
-export default function Mascot({ clip, outfit, className = '', box, title }) {
+// Con `alive` sigue el dedo, descansa entre vuelta y vuelta y reacciona al tocarlo; lo usa Punch.jsx.
+export default function Mascot({ clip, outfit, className = '', box, title, alive = false, button, stageRef, ...events }) {
   const look = useContext(Look);
   const worn = outfit === undefined ? look : outfit;
   const svg = useRef(null);
@@ -92,20 +169,24 @@ export default function Mascot({ clip, outfit, className = '', box, title }) {
   const view = box || CLIPS[clip].box;
 
   useEffect(() => {
-    const s = new Stage(svg.current, clip, uid, worn);
+    const s = new Stage(svg.current, clip, uid, worn, alive);
     stage.current = s;
+    if (stageRef) stageRef.current = s;
+    if (import.meta.env.DEV) svg.current.stage = s; // para las pruebas
     playing.current = `${clip}|${worn}`;
-    if (still()) return () => { stage.current = null; };
+    const unfollow = alive ? followPointer() : null;
+    const end = () => { unfollow?.(); s.dispose(); stage.current = null; if (stageRef) stageRef.current = null; };
+    if (still()) return end;
     let stop = null;
     const watch = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !stop) stop = start((dt) => s.step(dt));
       else if (!e.isIntersecting && stop) { stop(); stop = null; }
     }, { rootMargin: '80px' });
     watch.observe(svg.current);
-    return () => { watch.disconnect(); stop?.(); stage.current = null; };
+    return () => { watch.disconnect(); stop?.(); end(); };
     // La actuación inicial se toma al montar; los cambios los aplica el efecto de abajo
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid]);
+  }, [uid, alive]);
 
   useEffect(() => {
     if (playing.current === `${clip}|${worn}`) return;
@@ -113,5 +194,6 @@ export default function Mascot({ clip, outfit, className = '', box, title }) {
     stage.current?.play(clip, worn);
   }, [clip, worn]);
 
-  return <svg ref={svg} className={`mascot ${className}`} viewBox={view.join(' ')} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} />;
+  const role = button ? { role: 'button', tabIndex: 0, 'aria-label': button } : title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true };
+  return <svg ref={svg} className={`mascot ${className}`} viewBox={view.join(' ')} {...role} {...events} />;
 }

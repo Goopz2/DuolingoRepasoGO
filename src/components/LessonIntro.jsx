@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import Icon from './Icon';
-import Mascot from './Mascot';
+import Punch from './Punch';
 import Rich from './Rich';
-import { deal } from '../mascot/cast';
 
 const KINDS = {
   learn: ['Conceptos', 'Aprende la idea antes de memorizarla', 'Lee estas ideas esenciales. Después tendrás retos cortos con corrección inmediata.'],
@@ -12,7 +10,6 @@ const KINDS = {
 
 export default function LessonIntro({ module, lesson, onStart, onClose }) {
   const [label, title, copy] = KINDS[lesson.kind] || KINDS.learn;
-  const [clip] = useState(() => deal(KINDS[lesson.kind] ? lesson.kind : 'learn'));
   return <div className="layer-page">
     <header className="layer-head">
       <button className="icon-btn" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={26} /></button>
@@ -22,7 +19,7 @@ export default function LessonIntro({ module, lesson, onStart, onClose }) {
         <small>{label} · {module.title}</small>
         <h1>{title}</h1>
         <p>{copy}</p>
-        <Mascot clip={clip} />
+        <Punch scene={KINDS[lesson.kind] ? lesson.kind : 'learn'} />
       </section>
       <h2 className="section-label">Ideas clave</h2>
       <div className="concepts">

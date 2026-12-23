@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Brand from '../../components/Brand';
 import Icon from '../../components/Icon';
-import Mascot from '../../components/Mascot';
+import Punch from '../../components/Punch';
 import { classError, classesApi } from '../../lib/classes';
 import ClassDetail from './ClassDetail';
 import NewClass from './NewClass';
@@ -67,7 +67,7 @@ function Classes({ user, teacherName, classId, onOpenClass, onExit, courses, onI
         </div>}
 
         {classes?.length === 0 && !error && <section className="teacher-empty">
-          <Mascot clip="laptop" outfit="scholar" />
+          <Punch clip="laptop" outfit="scholar" />
           <div>
             <h2>Crea tu primer salón</h2>
             <ol>

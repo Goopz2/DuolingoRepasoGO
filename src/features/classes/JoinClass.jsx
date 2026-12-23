@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
-import Mascot from '../../components/Mascot';
+import Punch from '../../components/Punch';
 import { classError, classesApi, cleanCode } from '../../lib/classes';
 
 export default function JoinClass({ initialCode = '', initialName = '', onClose, onJoined }) {
@@ -25,7 +25,7 @@ export default function JoinClass({ initialCode = '', initialName = '', onClose,
   return <div className="quit" role="dialog" aria-modal="true" aria-labelledby="join-title">
     <form className="quit-card join-card" onSubmit={join}>
       <button type="button" className="icon-btn join-close" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={24} /></button>
-      <Mascot clip="wave" outfit="scholar" />
+      <Punch clip="wave" outfit="scholar" />
       <h2 id="join-title">Únete a tu salón</h2>
       <label className="field"><span>Código que te dio tu profesor</span>
         <input className="code-input" autoFocus={!initialCode} value={code} onChange={(e) => { setError(''); setCode(cleanCode(e.target.value)); }} placeholder="ABC123" autoCapitalize="characters" autoComplete="off" spellCheck={false} /></label>

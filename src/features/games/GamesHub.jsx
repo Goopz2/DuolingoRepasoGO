@@ -1,5 +1,5 @@
 import Icon from '../../components/Icon';
-import Mascot from '../../components/Mascot';
+import Punch from '../../components/Punch';
 import { bestKey, gamesFor } from './list';
 import { GAME_CAP } from '../shop/catalog';
 import { useWallet } from '../../contexts/WalletContext';
@@ -23,7 +23,7 @@ export default function GamesHub({ course, onPlay }) {
         <h1>Aprende jugando</h1>
         <p>{wallet.gameXpLeft ? `Hoy todavía puedes ganar ${wallet.gameXpLeft} XP jugando.` : `Ya ganaste los ${GAME_CAP} XP de juegos de hoy. Puedes seguir jugando por el récord.`}</p>
       </div>
-      <Mascot clip="juggle" />
+      <Punch scene="games" />
     </header>
     {mine.length > 0 && <><h2 className="subheading">Para {course.shortName}</h2><div className="game-grid">{mine.map(card)}</div></>}
     {rest.length > 0 && <><h2 className="subheading">{mine.length ? 'Más juegos' : 'Todos los juegos'}</h2><div className="game-grid">{rest.map(card)}</div></>}

@@ -6,6 +6,7 @@ import { PROP } from './rig.js';
 import { P_BOX, T_BOX, SIDE, SIDE_ARM, HUG, HUG_ARMS, SIT, T_SIT, solo } from './stances.js';
 import { PUNCH_CLIPS } from './clips-punch.js';
 import { TOY_CLIPS } from './clips-toy.js';
+import { MORE_CLIPS } from './clips-more.js';
 
 export const CLIPS = {
   // Descanso: de pie, con el peluche en brazos. Solo respira y parpadea (la tienda).
@@ -413,5 +414,6 @@ export const CLIPS = {
   },
 
   ...PUNCH_CLIPS,
-  ...TOY_CLIPS
+  ...TOY_CLIPS,
+  ...MORE_CLIPS
 };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import CourseFlag, { CourseIcon } from './CourseFlag';
 import Brand from './Brand';
@@ -7,8 +7,9 @@ import { MyAvatar } from './Avatar';
 import { playSound } from '../utils/audio';
 import { ensureScopedProgress } from '../lib/progressSync';
 import { countLessons } from '../lib/courseSchema';
-import Mascot from './Mascot';
+import Punch from './Punch';
 import RemoveCourseDialog from './RemoveCourseDialog';
+import AccountModal from './AccountModal';
 import { deal } from '../mascot/cast';
 import { groups } from '../data/courses';
 import { Banner } from '../features/shop/art';
@@ -31,13 +32,16 @@ const Meta = ({ done, totalLessons, pct }) => <span className="meta">
   <span>{done}/{totalLessons}</span>
 </span>;
 
-export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam, news }) {
+export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam, news, onNews, onLeaveClass, onSignOut }) {
   const wallet = useWallet();
-  const [hello] = useState(() => ({ clip: deal('hello'), outfit: deal('outfit') }));
+  const [hello] = useState(() => deal('outfit'));
   const [open, setOpen] = useState(null); // área abierta para elegir ruta
   useBackClose(Boolean(open), () => setOpen(null));
   const [removing, setRemoving] = useState(null); // materia propia que se va a borrar
   useBackClose(Boolean(removing), () => setRemoving(null));
+  const [account, setAccount] = useState(false); // perfil, al tocar el avatar de arriba
+  useBackClose(account, () => setAccount(false));
+  useEffect(() => { document.body.style.overflow = account ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [account]);
 
   const progress = Object.fromEntries(courses.map((c) => [c.id, readProgress(c, userId)]));
   const recent = courses.filter((c) => progress[c.id].last && progress[c.id].pct < 100).sort((a, b) => progress[b.id].last.localeCompare(progress[a.id].last))[0];
@@ -88,7 +92,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <div className="head-actions">
             <span className="stat-chip is-xp" title="Gemas para gastar en la tienda"><Gem size={26} />{wallet.gems.toLocaleString('es')}</span>
             <button className="btn btn-outline btn-sm" onClick={onTeach}>Soy profesor</button>
-            <MyAvatar size={44} label="Tu perfil" />
+            <button type="button" className="me-btn" onClick={() => { playSound('tap', true); setAccount(true); }} aria-label="Abrir tu perfil" title="Tu perfil"><MyAvatar size={44} /></button>
           </div>
         </div>
       </header>
@@ -111,7 +115,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
             <h1>¿Qué quieres aprender hoy?</h1>
             <p>Repaso GO es tu app de estudio: cursos listos para aprender desde cero y repasos que creas con tus propios apuntes.</p>
           </div>
-          <Mascot clip={hello.clip} outfit={wallet.equip.outfit || hello.outfit} />
+          <Punch scene="home" label="Jugar con la mascota" outfit={wallet.equip.outfit || hello} />
         </section>
 
         {recent && courseCard(recent, 'Continúa donde te quedaste')}
@@ -142,7 +146,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
             </div>
             : courseCard(c)))}</div>}
           <div className={`mine-actions ${mine.length ? '' : 'is-empty'}`}>
-            {!mine.length && <Mascot className="art" clip="laptop" />}
+            {!mine.length && <Punch className="art" clip="laptop" />}
             {!mine.length && <p className="mine-empty">Todavía no tienes materias. Sube las diapositivas de tu clase y Repaso GO las convierte en lecciones cortas, tarjetas y un simulacro de examen.</p>}
             <button className="mine-action" onClick={onImport}>
               <span className="mine-action-icon"><Icon name="plus" size={28} /></span>
@@ -166,6 +170,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <div className="course-grid">{courses.filter((c) => c.group === open.id).map((c) => courseCard(c))}</div>
         </main>
       </div></div>}
+      {account && <div className="layer"><AccountModal courseList={courses} sound onRemoveCourse={onRemove} onLeaveClass={onLeaveClass} onNews={onNews} onClose={() => setAccount(false)} onSignOut={onSignOut} /></div>}
       {removing && <RemoveCourseDialog course={removing} onKeep={() => setRemoving(null)} onRemove={() => { onRemove(removing.id); setRemoving(null); playSound('tap', true); }} />}
     </div>
   );

@@ -150,7 +150,7 @@ export default function HeroShow() {
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; };
     pintar(clock.current.t);
-    const seen = new IntersectionObserver(([e]) => (e.isIntersecting ? run() : stop()), { rootMargin: '60px' }); // fuera de pantalla descansa
+    const seen = new IntersectionObserver((list) => (list.at(-1).isIntersecting ? run() : stop()), { rootMargin: '60px' }); // fuera de pantalla descansa; cuenta el último aviso
     seen.observe(box.current);
     return () => { stop(); seen.disconnect(); size.disconnect(); };
   }, []);
