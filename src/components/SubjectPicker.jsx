@@ -31,7 +31,7 @@ const Meta = ({ done, totalLessons, pct }) => <span className="meta">
   <span>{done}/{totalLessons}</span>
 </span>;
 
-export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam }) {
+export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam, news }) {
   const wallet = useWallet();
   const [hello] = useState(() => ({ clip: deal('hello'), outfit: deal('outfit') }));
   const [open, setOpen] = useState(null); // área abierta para elegir ruta
@@ -104,6 +104,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <span className="btn exam-banner-go">Ver y calificar</span>
         </button>)}
 
+        {news}
         <section className={`picker-hero ${wallet.equip.banner ? 'has-banner' : ''}`}>
           <Banner id={wallet.equip.banner} />
           <div className="copy">

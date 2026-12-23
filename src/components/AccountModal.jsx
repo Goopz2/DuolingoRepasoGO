@@ -21,7 +21,7 @@ function localRows(userId, courseList) {
   });
 }
 
-export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onLeaveClass, onClose, onSignOut }) {
+export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onLeaveClass, onNews, onClose, onSignOut }) {
   const wallet = useWallet();
   const { user, profile, updateProfile, sendPasswordReset } = useAuth();
   const [rows, setRows] = useState(() => localRows(user.id, courseList));
@@ -147,6 +147,10 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
         })}
       </section>
 
+      <div className="settings-row">
+        <div><b>Novedades</b><p>Lo último que llegó a Repaso GO.</p></div>
+        <button className="btn btn-outline btn-sm" onClick={onNews}>Ver</button>
+      </div>
       <div className="settings-row">
         <div><b>Efectos de sonido</b><p>Sonidos al acertar, fallar y terminar.</p></div>
         <button className={`btn btn-sm ${sound ? '' : 'btn-outline is-muted'}`} onClick={onToggleSound}>{sound ? 'Activado' : 'Apagado'}</button>

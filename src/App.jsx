@@ -39,6 +39,7 @@ import JoinClass from './features/classes/JoinClass';
 import { classError, classesApi, clearPendingJoin, flushAnswers, logAnswer, pendingJoin } from './lib/classes';
 import { demoMode } from './lib/demo';
 import { cleanExamCode, examsApi } from './lib/exams';
+import NewsCard from './features/news/NewsCard';
 
 const Shop = lazy(() => import('./features/shop/Shop'));
 const GamesHub = lazy(() => import('./features/games/GamesHub'));
@@ -46,6 +47,7 @@ const Game = lazy(() => import('./features/games/Game'));
 const TeacherPanel = lazy(() => import('./features/classes/TeacherPanel'));
 const ExamTake = lazy(() => import('./features/exams/ExamTake'));
 const ExamPanel = lazy(() => import('./features/exams/ExamPanel'));
+const News = lazy(() => import('./features/news/News'));
 
 function courseFromUrl() {
   try {
@@ -67,6 +69,7 @@ function panelFromUrl() {
 
 // ?aporte=CODIGO   el alumno responde un aporte (sin cuenta)
 // ?calificar=<id>  el profesor revisa y califica un aporte
+// ?novedades       lo último que llegó a la app (también se puede ver sin cuenta)
 const param = (name) => { try { return new URLSearchParams(window.location.search).get(name); } catch { return null; } };
 
 export default function App() {
@@ -81,6 +84,7 @@ function MainApp() {
   const [panel, setPanel] = useState(panelFromUrl);
   const [grading, setGrading] = useState(() => param('calificar'));
   const [myExams, setMyExams] = useState(null); // null: todavía no se sabe
+  const [news, setNews] = useState(() => param('novedades') !== null);
   const [importedId, setImportedId] = useState(null);
   const [joining, setJoining] = useState(() => Boolean(pendingJoin()));
   const closeJoin = () => { clearPendingJoin(); setJoining(false); };
@@ -91,7 +95,7 @@ function MainApp() {
   useBackClose(importOpen, () => setImportOpen(false));
 
   useEffect(() => {
-    const onPop = () => { setSelectedCourseId(courseFromUrl()); setPanel(panelFromUrl()); setGrading(param('calificar')); };
+    const onPop = () => { setSelectedCourseId(courseFromUrl()); setPanel(panelFromUrl()); setGrading(param('calificar')); setNews(param('novedades') !== null); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -123,18 +127,21 @@ function MainApp() {
     return () => window.removeEventListener('online', send);
   }, [user?.id]);
 
-  function go({ course = null, panel: nextPanel = null, exam = null, replace = false }) {
+  function go({ course = null, panel: nextPanel = null, exam = null, news: nextNews = false, replace = false }) {
     const url = new URL(window.location.href);
     url.searchParams.delete('course');
     url.searchParams.delete('panel');
     url.searchParams.delete('calificar');
+    url.searchParams.delete('novedades');
     if (course) url.searchParams.set('course', course);
     if (nextPanel !== null) url.searchParams.set('panel', nextPanel);
     if (exam) url.searchParams.set('calificar', exam);
+    if (nextNews) url.searchParams.set('novedades', '');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', `${url.pathname}${url.search}${url.hash}`);
     setSelectedCourseId(course);
     setPanel(nextPanel);
     setGrading(exam);
+    setNews(nextNews);
     window.scrollTo({ top: 0 });
   }
   const selectCourse = (id) => go({ course: id });
@@ -159,7 +166,8 @@ function MainApp() {
   if (authLoading) return <SplashScreen />;
   const resetRequested = new URLSearchParams(window.location.search).get('reset') === '1' || authEvent === 'PASSWORD_RECOVERY';
   if (user && resetRequested) return <PasswordRecovery />;
-  if (!user) return <Login />;
+  const newsPage = (canCreate) => <Suspense fallback={<SplashScreen />}><News canCreate={canCreate} onClose={() => go({ course: selectedCourseId })} onCreate={() => go({ panel: 'aporte-nuevo' })} /></Suspense>;
+  if (!user) return news ? newsPage(true) : <Login />;
   if (!cloudReady) return <SplashScreen text="Sincronizando tu progreso" />;
 
   const course = courses[selectedCourseId];
@@ -180,7 +188,10 @@ function MainApp() {
     {joining && <JoinClass initialCode={pendingJoin()} initialName={demoMode ? 'Estudiante demo' : profile?.display_name} onClose={closeJoin} onJoined={joined} />}
   </>;
 
+  const canCreateAportes = myExams?.length === 0; // quien ya tiene aportes hechos a medida conserva su cuenta como estaba
   const withWallet = (screen) => <WalletProvider userId={user.id} courseList={courseList}>{screen}</WalletProvider>;
+
+  if (news) return withWallet(newsPage(canCreateAportes));
 
   if (grading) {
     return <Suspense fallback={<SplashScreen />}><ExamPanel examId={grading} onExit={() => go({})} /></Suspense>;
@@ -193,7 +204,7 @@ function MainApp() {
         <TeacherPanel
           user={user}
           teacherName={profile?.display_name}
-          canCreateAportes={myExams?.length === 0} // quien ya tiene aportes hechos a medida conserva su panel como estaba
+          canCreateAportes={canCreateAportes}
           classId={panel}
           courses={courseList.filter((c) => !c.classId)}
           importedId={importedId}
@@ -209,7 +220,7 @@ function MainApp() {
   if (!course) {
     return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams || []} onOpenExam={(id) => go({ exam: id })} />
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams || []} onOpenExam={(id) => go({ exam: id })} news={canCreateAportes && <NewsCard user={user} onOpen={() => go({ news: true })} />} />
       {extras}
     </>);
   }
@@ -224,6 +235,7 @@ function MainApp() {
       onImport={() => setImportOpen(true)}
       onRemoveCourse={(id) => { removeCourse(id); if (id === course.id) openSubjectPicker(); }}
       onLeaveClass={leaveClass}
+      onNews={() => go({ course: course.id, news: true })}
       user={user}
     />
     {extras}
@@ -237,7 +249,7 @@ function glossaryOf(data) {
   return list.length ? Object.fromEntries(list.map(([term, text]) => [term, [text]])) : undefined;
 }
 
-function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCourse, onLeaveClass, user }) {
+function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCourse, onLeaveClass, onNews, user }) {
   const data = course.data;
   const { signOut } = useAuth();
   const [state, progress] = useProgress(course.progressKey, user.id, course.id);
@@ -583,6 +595,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
         onToggleSound={() => progress.setSound(!state.sound)}
         onRemoveCourse={onRemoveCourse}
         onLeaveClass={onLeaveClass}
+        onNews={onNews}
         onClose={closeLayer}
         onSignOut={handleSignOut}
       />}

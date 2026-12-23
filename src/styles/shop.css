@@ -78,3 +78,4 @@
   .track-icons > span { font-size: 14px; }
 }
 @media (max-width: 519px) { .site-head .brand-word { display: none; } .site-head .head-actions { gap: 8px; } }
+@media (max-width: 359px) { .site-head .head-actions .avatar, .site-head .head-actions .pinned, .site-head .head-actions .framed { display: none; } }
