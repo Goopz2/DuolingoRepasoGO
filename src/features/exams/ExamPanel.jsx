@@ -2,14 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Brand from '../../components/Brand';
 import Icon from '../../components/Icon';
 import Mascot from '../../components/Mascot';
-import { examError, examLink, examsApi, fmtScore, gradeOf, gradesCsv, isAuto, isTyped, itemsOf, markOf, templateOf } from '../../lib/exams';
+import { examError, examLink, examsApi as sharedApi, fmtScore, gradeOf, gradesCsv, isAuto, isTyped, itemsOf, markOf, templateOf } from '../../lib/exams';
 import ExamPic, { ExamScene } from './ExamPic';
 import MathArt from './ExamMath';
 import '../../styles/exams.css';
 
 // Panel del aporte para el profesor, pensado para quien no usa mucho la computadora:
 // 1) el enlace para los alumnos, 2) la lista con la nota de cada uno, 3) calificar tocando «Bien» o «Mal».
-export default function ExamPanel({ examId, onExit }) {
+// `api`, `tools` y `exitLabel` los usa el creador de aportes (features/aportes), que comparte esta pantalla.
+export default function ExamPanel({ examId, onExit, api: examsApi = sharedApi, tools, exitLabel = 'Volver al inicio' }) {
   const [exam, setExam] = useState(null);
   const [subs, setSubs] = useState(null);
   const [error, setError] = useState('');
@@ -24,7 +25,7 @@ export default function ExamPanel({ examId, onExit }) {
     } catch (e) {
       setError(examError(e));
     }
-  }, [examId]);
+  }, [examId, examsApi]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { document.title = 'Calificar aporte · Repaso GO'; }, []);
   // Mientras la lista está abierta, se actualiza sola para ver a los que van enviando.
@@ -46,17 +47,17 @@ export default function ExamPanel({ examId, onExit }) {
   else if (!template) body = <div className="alert error">Este aporte no se puede abrir en esta versión. Actualiza la página.</div>;
   else if (current) {
     const i = sorted.indexOf(current);
-    body = <Grade key={current.id} template={template} sub={current} onSaved={replace} onBack={() => setOpen(null)}
+    body = <Grade key={current.id} examsApi={examsApi} template={template} sub={current} onSaved={replace} onBack={() => setOpen(null)}
       prev={sorted[i - 1]} next={sorted[i + 1]} onOpen={(s) => { setOpen(s.id); window.scrollTo({ top: 0 }); }}
       onReset={async () => { await examsApi.removeSubmission(current.id); setSubs((l) => l.filter((s) => s.id !== current.id)); setOpen(null); }} />;
   } else body = <List exam={exam} template={template} subs={sorted} error={error} onRefresh={load} onOpen={(s) => { setOpen(s.id); window.scrollTo({ top: 0 }); }}
-    onToggle={async () => { await examsApi.setOpen(exam.id, !exam.open); setExam({ ...exam, open: !exam.open }); }} />;
+    onToggle={async () => { await examsApi.setOpen(exam.id, !exam.open); setExam({ ...exam, open: !exam.open }); }} tools={tools?.(exam, sorted)} />;
 
   return <div className="app teacher">
     <header className="site-head">
       <div className="site-head-inner">
         <Brand />
-        <button className="btn btn-outline btn-sm" onClick={onExit}>Volver al inicio</button>
+        <button className="btn btn-outline btn-sm" onClick={onExit}>{exitLabel}</button>
       </div>
     </header>
     <main className="teacher-main exam-panel">{body}</main>
@@ -64,7 +65,7 @@ export default function ExamPanel({ examId, onExit }) {
 }
 
 // ---------- 1 y 2: enlace y lista de alumnos ----------
-function List({ exam, template, subs, error, onRefresh, onOpen, onToggle }) {
+function List({ exam, template, subs, error, onRefresh, onOpen, onToggle, tools }) {
   const grades = subs.map((s) => ({ s, g: gradeOf(template, s) }));
   const pending = subs.filter((s) => !s.reviewed).length;
   const avg = grades.length ? grades.reduce((a, x) => a + x.g.score, 0) / grades.length : null;
@@ -126,6 +127,7 @@ function List({ exam, template, subs, error, onRefresh, onOpen, onToggle }) {
         {subs.length > 0 && <button className="btn btn-secondary" onClick={download}>Descargar notas (Excel)</button>}
       </div>
     </section>
+    {tools}
   </>;
 }
 
@@ -156,7 +158,7 @@ function when(iso) {
 }
 
 // ---------- 3: calificar a un alumno ----------
-function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) {
+function Grade({ examsApi, template, sub, onSaved, onBack, prev, next, onOpen, onReset }) {
   const [marks, setMarks] = useState(sub.marks || {});
   const [saving, setSaving] = useState('');
   const view = { ...sub, marks };
@@ -211,9 +213,10 @@ function Grade({ template, sub, onSaved, onBack, prev, next, onOpen, onReset }) 
       return <section key={section.id} className="exam-gsec">
         <header>
           <h2>Pregunta {n + 1}: {section.title}</h2>
-          <span className="exam-chip">{fmtScore(sec.score)} / {section.points}</span>
+          <span className="exam-chip">{fmtScore(sec.score)} / {fmtScore(section.points)}</span>
         </header>
         {section.kind === 'story' && <blockquote className="exam-story is-small">{section.text}</blockquote>}
+        {section.photo && <img className="exam-photo is-small" src={section.photo} alt="Imagen de la pregunta" />}
         {section.kind === 'open' && <button className="btn btn-outline btn-sm exam-all" onClick={() => setMark(Object.fromEntries(items.map((i) => [i.id, Boolean(String(sub.answers?.[i.id] ?? '').trim())])))}>Marcar todas las respondidas como «Bien»</button>}
         <ul className="exam-gitems">
           {items.map((item) => {
@@ -260,6 +263,7 @@ function questionLabel(item) {
   if (s.kind === 'color') return `Palabra bien escrita (${item.label})`;
   if (s.kind === 'blank') return `${item.before} ___ ${item.after}`;
   if (s.kind === 'story') return 'Cuento al que pertenece';
+  if (s.kind === 'pick' || s.kind === 'write') return s.kind === 'pick' ? 'Opción elegida' : 'Respuesta escrita';
   if (s.kind === 'fill') return `${item.before} ___ ${item.after}`.trim();
   return item.label;
 }

@@ -208,3 +208,19 @@ export async function generateCourse({ title, sources, signal, onProgress }) {
   if (errors.length) throw new Error(`El repaso generado no es válido: ${errors.slice(0, 3).join(' ')}`);
   return { data, skipped };
 }
+
+/** Preguntas de opción múltiple para un aporte, sacadas de un PDF. Una sola llamada al generador. */
+export async function generateQuestions({ title, grade, slides, signal }) {
+  const [{ slides: numbered }] = buildPayload(title, [{ fileName: title, slides }]).sources;
+  const ratio = Math.min(1, 40_000 / Math.max(1, numbered.reduce((n, s) => n + s.text.length, 0)));
+  const items = await withRetry(() => post({
+    step: 'module',
+    title,
+    module: { title, desc: `Preguntas para una evaluación corta de ${grade || 'la clase'}. Usa palabras que entienda un alumno de ese grado y preguntas breves.`, notes: [] },
+    slides: numbered.map((s) => ({ ...s, text: s.text.slice(0, Math.max(80, Math.floor(s.text.length * ratio))) }))
+  }, signal), signal);
+  const seen = new Set();
+  return [...(items?.questions || []), ...(items?.cases || []).map((c) => ({ ...c, q: `${c.scenario} ${c.q}` }))]
+    .map(shuffleChoice).filter((x) => x?.q && !seen.has(x.q) && seen.add(x.q)).slice(0, 10)
+    .map(({ q, o, a }) => ({ q, o, a }));
+}

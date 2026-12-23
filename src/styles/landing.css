@@ -53,3 +53,67 @@
 .show-parts .show-pause { display: grid; place-items: center; width: 40px; border-radius: 50%; color: var(--hare); }
 .show-parts button:focus-visible { outline: 3px solid var(--color-spark-blue); outline-offset: 3px; border-radius: 10px; }
 @media (max-width: 767px) { .landing-hero:has(.show) { padding-top: 20px; gap: 22px; } .show-box { border-radius: 30px; } }
+
+/* =========================================================
+   Historia al bajar (features/landing/ScrollStory.jsx). La página es el reloj: la parte pegada
+   se queda quieta mientras la sección pasa, y el componente coloca cada pieza.
+   ========================================================= */
+.story { position: relative; height: calc(480 * var(--svh)); }
+.story-frame { position: sticky; top: 72px; height: calc(100 * var(--svh) - 72px); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: clamp(14px, calc(4.600 * var(--svh)), 52px) 16px clamp(8px, calc(3 * var(--svh)), 34px); overflow: hidden; background: #ddf4ff; }
+.story-say { position: relative; z-index: 2; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.story-dots { display: flex; gap: 6px; width: 132px; }
+.story-dots i { flex: 1; height: 6px; border-radius: 99px; background: rgba(75, 75, 75, .14); overflow: hidden; }
+.story-dots b { display: block; height: 100%; border-radius: inherit; background: var(--color-eager-green); transform: scaleX(0); transform-origin: 0 50%; }
+.story-texts { display: grid; width: 100%; }
+.story-texts > div { grid-area: 1 / 1; opacity: 0; transform: translateY(22px); pointer-events: none; transition: opacity .18s ease-out, transform .32s cubic-bezier(.2, .8, .3, 1); }
+.story-texts > .is-past { transform: translateY(-22px); }
+.story-texts > .is-on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .07s; }
+.story-say .display { color: var(--green-ink); font-size: clamp(27px, calc(8.200 * var(--vw)), 36px); text-wrap: balance; }
+.story-say p { margin: 8px auto 0; max-width: 34ch; color: #5e6166; font-weight: 700; font-size: 16px; line-height: 1.4; }
+.story-say .btn { display: none; }
+.story-room { position: relative; min-height: 0; margin: 0 -8px; }
+.story-stage { position: absolute; left: 50%; top: 50%; width: 520px; height: 560px; margin: -280px 0 0 -260px; transform: scale(var(--k, 1)); user-select: none; -webkit-user-select: none; text-align: left; }
+.story-stage > * { position: absolute; left: 0; top: 0; }
+.story-card { width: 250px; height: 320px; will-change: transform; }
+.story-card > div { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.story-sheet, .story-quiz { position: absolute; inset: 0; border-radius: 22px; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 5px 0 rgba(40, 70, 100, .14), 0 14px 28px rgba(40, 70, 100, .1); }
+.story-sheet { padding: 20px; }
+.story-sheet em { position: absolute; right: 16px; top: 18px; padding: 3px 9px; border-radius: 8px; background: var(--red); color: #fff; font-style: normal; font-weight: 900; font-size: 14px; }
+.story-sheet b { display: block; font-weight: 900; font-size: 23px; color: var(--text-strong); }
+.story-sheet svg { display: block; margin: 16px 0 16px; overflow: visible; }
+.story-sheet p { position: relative; z-index: 0; width: fit-content; font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--text-strong); }
+.story-sheet p span { position: absolute; z-index: -1; inset: -3px -6px; border-radius: 6px; background: #ffe14d; transform: scaleX(0); transform-origin: 0 50%; }
+.story-sheet i { display: block; height: 9px; margin-top: 12px; border-radius: 99px; background: var(--swan); }
+.story-sheet i:last-child { width: 62%; }
+.story-quiz { transform: rotateY(180deg); display: flex; flex-direction: column; gap: 9px; padding: 18px 16px; }
+.story-quiz small { font-weight: 900; font-size: 14px; color: var(--blue-ink); }
+.story-quiz b { margin-bottom: 4px; font-weight: 900; font-size: 20px; line-height: 1.2; color: var(--text-strong); }
+.story-quiz .choice { min-height: 48px; padding: 7px 10px; gap: 10px; font-size: 17px; font-weight: 800; }
+.story-quiz .choice-key { width: 28px; height: 28px; font-size: 14px; }
+.story-stage > .story-punch { z-index: 4; left: 162px; top: 364px; width: 196px; }
+.story-punch .mascot { display: block; width: 100%; height: auto; overflow: visible; }
+.story-stage > .story-rays { overflow: visible; }
+.story-medal { cursor: pointer; will-change: transform; }
+.story-medal > span { display: block; transform-origin: 50% 90%; }
+.story-stage > .story-bar { width: 420px; }
+.story-bar-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; font-weight: 900; font-size: 19px; color: #8a7433; }
+.story-bar-row strong { font-weight: 900; font-size: 27px; color: #7a5200; font-variant-numeric: tabular-nums; }
+.story-bar-row .is-on { color: var(--green-ink); }
+.story-bar .progress { height: 24px; background: #fff; }
+.story-bar .progress > i { background: var(--gold); transition: none; }
+.story-stage > .story-chip { z-index: 5; display: grid; place-items: center; width: 124px; height: 52px; border-radius: 99px; background: var(--gold); color: #5c3b00; font-weight: 900; font-size: 23px; box-shadow: 0 4px 0 var(--gold-lip); }
+.story.is-flat { height: auto; }
+.is-flat .story-frame { position: relative; top: 0; height: auto; grid-template-rows: auto; justify-items: center; }
+.is-flat .story-room { width: min(100%, 440px); aspect-ratio: 520 / 560; }
+.is-flat .story-say .btn { display: inline-flex; margin-top: 16px; }
+@media (min-width: 768px) {
+  .story-frame { grid-template: 1fr / minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 32px; padding: 24px max(24px, calc(50 * var(--vw) - 596px)); }
+  .story-room { height: 100%; margin: 0; }
+  .story-say { justify-items: start; text-align: left; gap: 24px; }
+  .story-say .display { font-size: clamp(38px, calc(4.400 * var(--vw)), 58px); }
+  .story-say p { margin-left: 0; font-size: 19px; max-width: 32ch; }
+  .story-say .btn { display: inline-flex; margin-top: 26px; min-width: 260px; }
+  .is-flat .story-frame { grid-template-rows: auto; }
+  .is-flat .story-room { height: auto; }
+}
+@media (max-width: 767px) { .story:not(.is-flat) .story-stage { top: 46%; } }

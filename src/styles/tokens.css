@@ -121,7 +121,7 @@
 /* Pantallas enormes (2K, 4K, ultrawide): en vez de dejar todo diminuto en el centro, la app entera
    se agranda en proporción. El diseño siempre trabaja como si la pantalla midiera unos 1700 px.
    `zoom` también agranda vh y vw, por eso los estilos usan var(--vh) y var(--vw), que lo compensan. */
-:root { --z: 1; --vh: calc(1vh / var(--z)); --vw: calc(1vw / var(--z)); --dvh: calc(1dvh / var(--z)); }
+:root { --z: 1; --vh: calc(1vh / var(--z)); --vw: calc(1vw / var(--z)); --dvh: calc(1dvh / var(--z)); --svh: calc(1svh / var(--z)); }
 @media (min-width: 1880px) and (min-height: 860px) { :root { --z: 1.1; zoom: 1.1; } }
 @media (min-width: 2100px) and (min-height: 960px) { :root { --z: 1.25; zoom: 1.25; } }
 @media (min-width: 2400px) and (min-height: 1080px) { :root { --z: 1.4; zoom: 1.4; } }

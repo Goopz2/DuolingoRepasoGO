@@ -6,9 +6,17 @@ import { classError, classesApi } from '../../lib/classes';
 import ClassDetail from './ClassDetail';
 import NewClass from './NewClass';
 import CourseFlag from '../../components/CourseFlag';
+import AporteList from '../aportes/AporteList';
+import AportePage from '../aportes/AportePage';
 
-// Panel del profesor: lista de salones, creación y detalle. `classId` viene de la URL.
-export default function TeacherPanel({ user, teacherName, classId, onOpenClass, onExit, courses, onImport, importedId }) {
+// Panel del profesor: salones y aportes. `classId` viene de la URL; si empieza con «aporte», es una pantalla del creador de aportes.
+export default function TeacherPanel(props) {
+  return props.classId?.startsWith('aporte')
+    ? <AportePage route={props.classId} teacherName={props.teacherName} onGo={props.onOpenClass} />
+    : <Classes {...props} />;
+}
+
+function Classes({ user, teacherName, classId, onOpenClass, onExit, courses, onImport, importedId, canCreateAportes }) {
   const [classes, setClasses] = useState(null);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -70,6 +78,8 @@ export default function TeacherPanel({ user, teacherName, classId, onOpenClass, 
             <button className="btn" onClick={() => setCreating(true)}>Crear salón</button>
           </div>
         </section>}
+
+        {canCreateAportes && <AporteList onOpen={(id) => onOpenClass(`aporte-${id}`)} onCreate={() => onOpenClass('aporte-nuevo')} />}
       </main>}
 
     {creating && <NewClass

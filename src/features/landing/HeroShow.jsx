@@ -4,6 +4,7 @@ import Mascot from '../../components/Mascot';
 import { Avatar } from '../../components/Avatar';
 import { Medal, MedalBack } from '../medals/Medal';
 import { calm } from '../medals/toss';
+import { back, clamp, glide, go, mix, part } from './motion';
 
 // Portada animada: un celular que juega solo. Todo sale de un único reloj (t, en segundos):
 // pintar(t) coloca cada pieza, así que se puede saltar a cualquier momento sin sorpresas.
@@ -30,13 +31,6 @@ const CASTS = [
 const TINTS = ['#89C2FF', '#FFD166', '#F29CC2', '#77D7D2', '#C7A6FF', '#FFB86B'];
 // Dónde asoma cada uno y con qué giro. Los dos últimos asoman por encima.
 const SPOTS = [[74, 150, -9], [452, 132, 8], [58, 288, 6], [464, 262, -6], [88, 424, -5], [196, 66, -8], [326, 62, 9]];
-
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const part = (t, a, b) => clamp((t - a) / (b - a));
-const glide = (u) => u * u * u * (10 - 15 * u + 6 * u * u);
-const back = (u) => { const v = u - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v; };
-const mix = (a, b, u) => a + (b - a) * u;
-const go = (t, a, b) => glide(part(t, a, b));
 
 // Cámara: el celular empieza grande a un lado y se aleja al centro para dejar pasar el desfile.
 function phoneAt(t) {

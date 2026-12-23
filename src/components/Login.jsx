@@ -5,6 +5,7 @@ import Mascot from './Mascot';
 import panelShot from '../assets/panel.webp';
 import Avatar, { avatarOptions, avatarBackgroundOptions, avatarLabel } from './Avatar';
 import HeroShow from '../features/landing/HeroShow';
+import ScrollStory from '../features/landing/ScrollStory';
 import { useAuth } from '../contexts/AuthContext';
 
 function friendlyError(error) {
@@ -219,24 +220,13 @@ export default function Login() {
             </div>
           </div>
         </section>
+        <ScrollStory onStart={() => go('signup')} />
         <section className="landing-section">
           <div style={{ display: 'grid', gap: 16 }}>
-            <h2 className="display">cursos listos para empezar</h2>
+            <h2 className="display">o usa cursos ya listos</h2>
             <p>Programación (Python, JavaScript, HTML y CSS, SQL), matemáticas, ajedrez e inglés, desde cero. En programación escribes código de verdad en cada lección: lees una explicación corta, ejecutas y revisas los casos de prueba.</p>
           </div>
           <Mascot clip="laptop" />
-        </section>
-        <section className="landing-section flip">
-          <div style={{ display: 'grid', gap: 16 }}>
-            <h2 className="display">o crea tus propias materias</h2>
-            <p>¿Tienes examen? Sube los PDF de las diapositivas de tu clase y Repaso GO los convierte en lecciones cortas, casos y tarjetas, como en Duolingo.</p>
-            <div className="landing-steps">
-              <div><span className="step-num">1</span><span><b>Sube tus diapositivas</b><span>Uno o varios PDF de la materia.</span></span></div>
-              <div><span className="step-num">2</span><span><b>Repaso GO arma tu ruta</b><span>Módulos, lecciones, casos y un simulacro.</span></span></div>
-              <div><span className="step-num">3</span><span><b>Repasa como un juego</b><span>XP, rachas y errores que vuelven hasta dominarlos.</span></span></div>
-            </div>
-          </div>
-          <Mascot clip="study" outfit="scholar" />
         </section>
         <div className="landing-teacher">
           <section className="landing-section">

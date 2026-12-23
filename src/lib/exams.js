@@ -7,7 +7,8 @@ import lengua3Unidad5 from '../data/exams/lengua3Unidad5';
 import mate3Unidad5 from '../data/exams/mate3Unidad5';
 
 export const TEMPLATES = { [lengua3Unidad5.id]: lengua3Unidad5, [mate3Unidad5.id]: mate3Unidad5 };
-export const templateOf = (exam) => TEMPLATES[exam?.template] || null;
+// Los aportes que arma cada profesor (lib/aportes.js) traen sus preguntas en `content`.
+export const templateOf = (exam) => exam?.content || TEMPLATES[exam?.template] || null;
 
 function unwrap({ data, error }) {
   if (error) throw error;
@@ -52,6 +53,8 @@ export function examError(error) {
   if (/EXAM_CLOSED/.test(text)) return 'Tu profe ya cerró este aporte. Ya no se reciben respuestas.';
   if (/ALREADY_SENT/.test(text)) return 'Ya hay un aporte enviado con ese nombre. Si es un error, avísale a tu profe.';
   if (/EXAM_FULL/.test(text)) return 'Este aporte ya recibió el máximo de respuestas. Avísale a tu profe.';
+  if (/HAS_ANSWERS/.test(text)) return 'Ya hay alumnos que respondieron: este aporte no se puede cambiar. Haz una copia.';
+  if (/TOO_MANY/.test(text)) return 'Llegaste al máximo de 100 aportes. Borra alguno que ya no uses.';
   if (/BAD_NAME/.test(text)) return 'Escribe tu nombre y tu apellido.';
   if (/PGRST20[25]|42P01|42883/.test(text)) return 'Los aportes todavía no están activados en este servidor.';
   if (/fetch|network|load failed/i.test(text)) return 'No hay conexión. Revisa tu internet e inténtalo otra vez.';
@@ -104,7 +107,7 @@ export function autoOpen(item, answer) {
 }
 
 // Secciones donde el niño escribe: la app acepta varias formas de decir lo mismo y la profe puede revisar.
-export const isTyped = (section) => ['open', 'money', 'ordinal', 'fill'].includes(section.kind);
+export const isTyped = (section) => ['open', 'money', 'ordinal', 'fill', 'write'].includes(section.kind);
 
 const NUMBER_WORDS = { un: 1, uno: 1, una: 1, dos: 2, cinco: 5, diez: 10, veinte: 20, cincuenta: 50, sincuenta: 50, cien: 100, doscientos: 200 };
 /** Centavos que representa lo que escribió: «2,50», «$2.5», «2 dólares con 50 centavos», «250 centavos»… */
@@ -115,6 +118,29 @@ export function centsOf(answer) {
   if (m.length === 1) return Number(m[0]) * (/c(en|t)/.test(text) && !/dol/.test(text) ? 1 : 100);
   const oneDecimal = /\d\s*[.,]\s*\d(?!\d)/.test(text); // «2,5» son 2 dólares con 50
   return Number(m[0]) * 100 + Number(m[1]) * (oneDecimal ? 10 : 1);
+}
+
+// Respuesta corta de un aporte propio. Un número debe ser el mismo número; en palabras se perdonan tildes,
+// mayúsculas, palabras de más («la fotosíntesis») y una letra equivocada si la palabra es larga.
+const numbersIn = (text) => (text.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => Number(n.replace(',', '.')));
+const wordsIn = (text) => text.split(/[^a-z0-9]+/).filter(Boolean);
+function nearly(a, b) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false;
+  let i = 0; while (a[i] === b[i]) i += 1;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+}
+export function autoWrite(item, answer) {
+  const text = plain(answer);
+  const got = wordsIn(text);
+  return (item.accept || []).some((right) => {
+    const want = plain(right).trim();
+    if (/^\d+(?:[.,]\d+)?$/.test(want)) { const n = numbersIn(text); return n.length === 1 && n[0] === numbersIn(want)[0]; }
+    const words = wordsIn(want);
+    if (!words.length) return text.trim() === want; // signos, por ejemplo «+»
+    if (got.some((w) => w === 'no') && !words.includes('no')) return false;
+    return got.some((_, i) => words.every((w, k) => got[i + k] !== undefined && nearly(w, got[i + k])));
+  });
 }
 
 const ORDINAL_STEMS = { 1: ['prim', 'prin'], 2: ['segu', 'cegu'], 3: ['terc', 'ters'] };
@@ -128,6 +154,7 @@ export function autoTyped(item, answer) {
     case 'money': return centsOf(text) === item.cents;
     case 'ordinal': return digits.length ? only(item.order) : ORDINAL_STEMS[item.order].some((stem) => text.split(/[^a-z]+/).some((w) => w.startsWith(stem)));
     case 'fill': return digits.length ? only(item.number) : item.words.test(text);
+    case 'write': return autoWrite(item, answer);
     default: return autoOpen(item, answer);
   }
 }

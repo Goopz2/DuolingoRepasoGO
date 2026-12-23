@@ -80,7 +80,7 @@ function MainApp() {
   const { courses, courseList, addCourse, removeCourse, syncCourses, refreshClasses } = useCourses(user?.id);
   const [panel, setPanel] = useState(panelFromUrl);
   const [grading, setGrading] = useState(() => param('calificar'));
-  const [myExams, setMyExams] = useState([]);
+  const [myExams, setMyExams] = useState(null); // null: todavía no se sabe
   const [importedId, setImportedId] = useState(null);
   const [joining, setJoining] = useState(() => Boolean(pendingJoin()));
   const closeJoin = () => { clearPendingJoin(); setJoining(false); };
@@ -110,8 +110,8 @@ function MainApp() {
 
   // Aportes que este profesor puede calificar (se asignan por correo en Supabase).
   useEffect(() => {
-    if (!user) { setMyExams([]); return; }
-    examsApi.mine().then(setMyExams).catch(() => setMyExams([]));
+    if (!user) { setMyExams(null); return; }
+    examsApi.mine().then(setMyExams).catch(() => setMyExams(null));
   }, [user?.id, grading]);
 
   // Respuestas de salones que quedaron sin enviar por falta de conexión.
@@ -123,7 +123,7 @@ function MainApp() {
     return () => window.removeEventListener('online', send);
   }, [user?.id]);
 
-  function go({ course = null, panel: nextPanel = null, exam = null }) {
+  function go({ course = null, panel: nextPanel = null, exam = null, replace = false }) {
     const url = new URL(window.location.href);
     url.searchParams.delete('course');
     url.searchParams.delete('panel');
@@ -131,7 +131,7 @@ function MainApp() {
     if (course) url.searchParams.set('course', course);
     if (nextPanel !== null) url.searchParams.set('panel', nextPanel);
     if (exam) url.searchParams.set('calificar', exam);
-    window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', `${url.pathname}${url.search}${url.hash}`);
     setSelectedCourseId(course);
     setPanel(nextPanel);
     setGrading(exam);
@@ -193,10 +193,11 @@ function MainApp() {
         <TeacherPanel
           user={user}
           teacherName={profile?.display_name}
+          canCreateAportes={myExams?.length === 0} // quien ya tiene aportes hechos a medida conserva su panel como estaba
           classId={panel}
           courses={courseList.filter((c) => !c.classId)}
           importedId={importedId}
-          onOpenClass={(id) => go({ panel: id })}
+          onOpenClass={(id, replace) => go({ panel: id, replace })}
           onImport={() => setImportOpen(true)}
           onExit={openSubjectPicker}
         />
@@ -208,7 +209,7 @@ function MainApp() {
   if (!course) {
     return withWallet(<>
       {demoMode && <DemoBar role="alumno" />}
-      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams} onOpenExam={(id) => go({ exam: id })} />
+      <SubjectPicker courses={courseList} onSelect={selectCourse} onImport={() => setImportOpen(true)} onJoin={() => setJoining(true)} onTeach={() => go({ panel: '' })} onRemove={removeCourse} userId={user.id} exams={myExams || []} onOpenExam={(id) => go({ exam: id })} />
       {extras}
     </>);
   }

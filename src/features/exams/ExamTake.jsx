@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Brand from '../../components/Brand';
 import Mascot from '../../components/Mascot';
-import { TEMPLATES, answered, cleanName, deviceId, examError, examsApi, itemsOf, prettyName, readLocal, validName, writeLocal } from '../../lib/exams';
+import { answered, cleanName, deviceId, examError, itemsOf, prettyName, readLocal, templateOf, validName, writeLocal } from '../../lib/exams';
+import { apiForCode } from '../../lib/aportes';
 import Icon from '../../components/Icon';
 import { canSpeak, speak } from '../../lib/speech';
 import ExamPic, { ExamScene } from './ExamPic';
 import { MATH_CARDS, WHOLE, saysMath } from './ExamMathCards';
+import { FREE_CARDS, saysFree } from './ExamFreeCards';
 import '../../styles/exams.css';
 
 // El alumno responde el aporte: escribe su nombre, contesta una sección por pantalla y lo envía una sola vez.
 // Las respuestas se guardan en el dispositivo mientras responde, por si se cae el internet o recarga la página.
 export default function ExamTake({ code }) {
+  const examsApi = apiForCode(code);
   const device = useMemo(deviceId, []);
   const [exam, setExam] = useState(null);
   const [error, setError] = useState('');
@@ -38,9 +41,9 @@ export default function ExamTake({ code }) {
         setError(examError(e));
       }
     })();
-  }, [code, device]);
+  }, [code, device, examsApi]);
 
-  const template = exam && TEMPLATES[exam.template];
+  const template = exam && templateOf(exam);
   const cards = useMemo(() => (template ? cardsOf(template) : []), [template]);
   const update = (changes) => setState((s) => { const next = { ...s, ...(typeof changes === 'function' ? changes(s) : changes) }; writeLocal(code, next); return next; });
   const answer = (id, value) => update((s) => ({ answers: { ...s.answers, [id]: value } }));
@@ -120,7 +123,7 @@ function Start({ exam, template, name, onName, onStart }) {
     </label>
     <div className="exam-once">
       <b>Solo tienes un intento</b>
-      <span>Son {template.sections.length} preguntas, con dibujos. Al final revisas y lo envías.</span>
+      <span>{template.sections.length === 1 ? 'Es 1 pregunta' : `Son ${template.sections.length} preguntas`}{exam.content ? '' : ', con dibujos'}. Al final revisas y lo envías.</span>
     </div>
     <button className="btn btn-wide exam-big" type="submit">Empezar el aporte</button>
   </form>;
@@ -132,7 +135,7 @@ export function cardsOf(template) {
   template.sections.forEach((section, s) => {
     let groups;
     if (section.kind === 'choice') groups = [...new Set(section.items.map((i) => i.pic))].map((pic) => section.items.filter((i) => i.pic === pic));
-    else if (section.kind === 'story' || WHOLE.includes(section.kind)) groups = [section.items];
+    else if (section.kind === 'story' || section.kind === 'pairs' || WHOLE.includes(section.kind)) groups = [section.items];
     else groups = section.items.map((i) => [i]);
     groups.forEach((items, part) => cards.push({ key: `${section.id}-${part}`, section, s, items, part, parts: groups.length }));
   });
@@ -148,6 +151,7 @@ function sayOf(card) {
   if (section.kind === 'blank') return `Completa la oración. ${item.before} ... ${item.after}. Elige: ${section.words.join(', ')}.`;
   if (section.kind === 'story') return `${section.text} ... ${item.ask} ${item.options.join(', o ')}.`;
   if (section.kind in MATH_CARDS) return saysMath(card);
+  if (section.kind in FREE_CARDS) return saysFree(card);
   return `Mira el dibujo. ¿Qué tono de voz está usando? Escríbelo.${section.words ? ` Puede ser: ${section.words.join(', ')}.` : ''}`;
 }
 
@@ -158,7 +162,7 @@ export function Listen({ text, label = 'Escuchar' }) {
   </button>;
 }
 
-function Quiz({ template, cards, state, onAnswer, onStep, onSend }) {
+export function Quiz({ template, cards, state, onAnswer, onStep, onSend }) {
   const step = Math.min(Math.max(state.step, 0), cards.length - 1);
   const card = cards[step];
   const { section } = card;
@@ -166,7 +170,7 @@ function Quiz({ template, cards, state, onAnswer, onStep, onSend }) {
   const ready = isDone(card, state.answers);
   const doneCount = cards.filter((c) => isDone(c, state.answers)).length;
   const props = { card, answers: state.answers, onAnswer };
-  const MathCard = MATH_CARDS[section.kind];
+  const MathCard = MATH_CARDS[section.kind] || FREE_CARDS[section.kind];
   return <section className="exam-quiz">
     <div className="exam-bar" aria-label={`Llevas ${doneCount} de ${cards.length}`}><span style={{ width: `${Math.max(4, (doneCount / cards.length) * 100)}%` }} /></div>
     <div className="exam-progress">
