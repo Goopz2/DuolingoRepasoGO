@@ -1,7 +1,7 @@
 // Piezas para escribir una materia. Cada función devuelve un reto listo para QuizEngine.
 // En `q`, `b` y `e` se puede usar **negrita**, `código` y $matemáticas$. Las palabras del glosario se enlazan solas.
 
-// Explicación corta. extra: { code, lang, fen, plot, steps, say }
+// Explicación corta. extra: { code, lang, fen, plot, fig, steps, say }
 export const T = (t, b, extra) => ({ type: 'teach', t, b, ...extra });
 // Una correcta: se escribe SIEMPRE primero, al mostrarla se mezcla.
 export const Q = (q, o, e, extra) => ({ q, o: o.map(String), a: 0, e, ...extra });

@@ -1,4 +1,4 @@
-import { M, O, P, Q, T, X, build } from './kit.js';
+import { M, O, P, Q, T, W, X, build } from './kit.js';
 
 const EMPTY = '8/8/8/8/8/8/8/8 w - - 0 1';
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -162,6 +162,89 @@ export const chess = build({
         X('El rey negro está lejos. ¿Qué haces?', '8/8/8/P6k/8/8/8/7K w - - 0 1', 'a5a6', 'Le faltan 3 pasos al peón y 7 al rey: no llega.'),
         Q('En el final, el rey debe…', ['salir al centro a ayudar', 'quedarse en su esquina', 'enrocar otra vez', 'evitar a los peones'], 'Con pocas piezas, el rey se vuelve un atacante más.'),
         O('Ordena el plan de un final ganador', ['Activar el rey', 'Crear un peón pasado', 'Escoltarlo hasta el final', 'Coronar', 'Dar mate sin ahogar'], 'Primero la ventaja segura, después el mate.')
+      ]]
+    ]],
+    ['contar', 'Contar y calcular', 'Saber si un cambio te conviene antes de hacerlo.', [
+      ['Atacantes y defensores', 'Si atacas más veces de las que defienden, puedes capturar.'],
+      ['Quién captura primero', 'Empieza con la pieza que menos vale.'],
+      ['Jaques, capturas, amenazas', 'Revisa siempre en ese orden.']
+    ], [
+      ['¿Me conviene capturar?', 'learn', [
+        T('Cuenta antes de capturar', 'El peón de e5 lo ataca tu caballo y lo defiende el caballo negro. Si capturas, te capturan: das 3 y ganas 1. **No conviene**.', { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', still: true, marks: { e5: 'mark', f3: 'mark', c6: 'mark' } }),
+        Q('Atacas una pieza dos veces y el rival la defiende una. Todas las piezas valen parecido. ¿Capturas?', ['Sí: tienes un atacante de más', 'No', 'Solo con la dama', 'Da igual'], 'Capturas, te capturan y vuelves a capturar.'),
+        X('Cuenta: ese caballo está defendido una vez, pero lo atacan tu torre y tu alfil. Empieza por el cambio correcto.', '6k1/5p2/3p4/4n3/8/8/1B3PPP/4R1K1 w - - 0 1', 'b2e5 d6e5 e1e5', 'Alfil por caballo es parejo, y al final te quedas además con un peón.'),
+        X('Tu torre y tu dama apuntan al peón de d7, que solo defiende una torre. ¿Con cuál capturas?', '3r2k1/3p1ppp/8/8/8/8/3R1PPP/3Q2K1 w - - 0 1', 'd2d7 d8d7 d1d7', 'Primero la que menos vale. Si empiezas con la dama, la pierdes por un peón y una torre.'),
+        O('Ordena lo que miras en cada jugada', ['Jaques', 'Capturas', 'Amenazas', 'Jugadas tranquilas'], 'Lo que obliga al rival se calcula primero.')
+      ]],
+      ['Quitar al defensor', 'practice', [
+        T('Sin guardia no hay defensa', 'A veces no puedes capturar porque algo está protegido. Entonces captura, echa o clava **al que protege**.', { fen: '6k1/5ppp/2n5/4b3/8/5B2/5PPP/4R1K1 w - - 0 1', still: true, marks: { c6: 'mark', e5: 'mark' } }),
+        X('El caballo es el único que cuida al alfil. Elimínalo y cobra.', '6k1/1p3ppp/2n5/4b3/8/5B2/5PPP/4R1K1 w - - 0 1', 'f3c6 b7c6 e1e5', 'Cambiaste tu alfil por el caballo, y el alfil negro quedó sin nadie que lo cuidara.'),
+        X('La dama negra defiende el mate de la última fila. Captúrala.', '3q2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 w - - 0 1', 'd2d8', 'Sin la dama no queda nadie, y además es mate.', mate),
+        Q('Tu rival te ofrece una pieza gratis. ¿Qué haces primero?', ['Buscar qué amenaza si la tomo', 'Tomarla enseguida', 'Rechazarla siempre', 'Rendirte'], 'Puede ser un error suyo… o una trampa.'),
+        M('¿Qué puedes hacer con un defensor molesto?', ['Capturarlo', 'Atacarlo para que se vaya'], ['Ignorarlo', 'Defenderlo'], 'También puedes clavarlo o tapar su línea.')
+      ]]
+    ]],
+    ['combinaciones', 'Combinaciones', 'Sacrificar algo para ganar mucho más.', [
+      ['Sacrificio', 'Entregas material porque calculaste lo que viene.'],
+      ['Desviar', 'Obligas a una pieza a dejar su trabajo.'],
+      ['Atraer', 'Obligas al rey o a una pieza a ir a un mal lugar.']
+    ], [
+      ['Entregar para ganar', 'learn', [
+        T('Una táctica con premio', 'En un sacrificio regalas una pieza **a propósito**. Solo vale si calculaste hasta el final. La regla: el rival debe tener pocas respuestas, por eso casi siempre empieza con jaque.'),
+        X('Entrega la dama y remata con la torre. Mate en **dos**.', '3rr1k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1', 'e2e8 d8e8 e1e8', 'La torre tuvo que capturar, y detrás venía la tuya.', mate),
+        X('El caballo ya le quita g6 y g8 al rey. Entrega la dama en h7 y remata.', '5r1k/4N1pp/8/7Q/8/3R4/6PP/6K1 w - - 0 1', 'h5h7 h8h7 d3h3', 'Se llama mate de Anastasia: el rey quedó solo en la columna h.', mate),
+        X('El mate de la coz completo. Empieza entregando la dama en g8.', '5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1', 'b3g8 f8g8 h6f7', 'La torre tuvo que capturar y encerró a su propio rey.', mate),
+        Q('¿Qué pasa si sacrificas y el rival no captura?', ['Debes haber calculado también esa respuesta', 'Ganas siempre', 'La jugada es ilegal', 'Es empate'], 'El rival elige lo que menos le duele.')
+      ]],
+      ['Desviar y atraer', 'practice', [
+        T('Quitarlo de su puesto', '**Desviar** es obligar a un defensor a irse. **Atraer** es llevar a una pieza a donde quieres golpearla.'),
+        X('La torre negra tiene dos trabajos: cuidar al alfil y cuidar la última fila. ¡Aprovéchalo!', '3r2k1/5ppp/8/3b4/8/8/5PPP/3RR1K1 w - - 0 1', 'd1d5 d8d5 e1e8', 'No podía hacer las dos cosas. Se llama pieza sobrecargada.', mate),
+        X('Atrae al rey: entrega la torre en h8 y después haz la horquilla con el caballo.', '3q2k1/5p2/8/6N1/8/8/8/6KR w - - 0 1', 'h1h8 g8h8 g5f7 h8g7 f7d8', 'Diste una torre y ganaste la dama y un peón.'),
+        P([['desviar', 'sacar a un defensor de su lugar'], ['atraer', 'llevar a una pieza a un mal lugar'], ['sacrificar', 'entregar material a propósito'], ['jugada intermedia', 'un golpe antes de recapturar']]),
+        M('¿Qué señales avisan que puede haber una combinación?', ['Rey con pocas casillas', 'Piezas sin defender'], ['Muchos peones en el tablero', 'Que tengas menos tiempo'], 'Entrena el ojo para esas dos señales.')
+      ]]
+    ]],
+    ['estrategia', 'Estrategia', 'Qué hacer cuando no hay nada que capturar.', [
+      ['Tu peor pieza', 'Si no sabes qué jugar, mejora la pieza que menos hace.'],
+      ['Columnas abiertas', 'Son para las torres.'],
+      ['Peones débiles', 'Aislados, doblados o retrasados: hay que cuidarlos siempre.'],
+      ['Caballo o alfil', 'El caballo prefiere posiciones cerradas y el alfil, abiertas.']
+    ], [
+      ['Piezas activas', 'learn', [
+        T('Una pieza que no hace nada', 'Un alfil encerrado por sus propios peones vale menos que un caballo en el centro. Antes de atacar, haz que **todas** tus piezas trabajen.', { fen: '6k1/5ppp/8/3pN3/3P4/8/5PPP/6K1 w - - 0 1', still: true, marks: { e5: 'mark' } }),
+        X('La columna d está abierta. Pon una torre ahí.', '4r1k1/ppp2ppp/8/8/8/8/PPP2PPP/R5K1 w - - 0 1', 'a1d1', 'Desde ahí amenaza entrar en la fila 7.'),
+        X('La torre en la fila 7 es una pesadilla para el rival: ataca los peones por el costado. ¡Entra!', '6k1/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1', 'd1d7', 'Amenaza el peón de b7, y el rey queda atrapado en su última fila.'),
+        P([['columna abierta', 'torres'], ['posición cerrada', 'caballos'], ['diagonales largas', 'alfiles'], ['el final', 'el rey']], 'Une cada lugar con quien mejor lo aprovecha'),
+        Q('No ves ninguna táctica. ¿Qué plan sirve casi siempre?', ['Mejorar tu pieza menos activa', 'Mover un peón al azar', 'Cambiar todas las piezas', 'Repetir jugadas'], 'Una pieza más en juego es como jugar con ventaja.')
+      ]],
+      ['Peones y rey', 'practice', [
+        T('Los peones no regresan', 'Cada avance de peón deja casillas sin cuidar **para siempre**. Los que están delante de tu rey son su casa: no los muevas sin motivo.', { fen: '6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1', still: true, marks: { f2: 'mark', g2: 'mark', h2: 'mark' } }),
+        P([['aislado', 'sin peones amigos al lado'], ['doblado', 'dos en la misma columna'], ['pasado', 'nadie puede frenarlo'], ['retrasado', 'quedó atrás y no puede avanzar']], 'Une cada tipo de peón'),
+        X('Crea un peón pasado: captura hacia el lado correcto.', '6k1/8/8/3p4/2P5/8/8/6K1 w - - 0 1', 'c4d5', 'Ya nadie puede detenerlo con peones.'),
+        Q('Vas ganando por una torre. ¿Qué conviene?', ['Cambiar piezas y simplificar', 'Complicar la partida', 'Atacar sin mirar', 'Cambiar solo peones'], 'Con menos piezas, tu torre de más pesa cada vez más.'),
+        Q('Vas perdiendo. ¿Qué conviene?', ['Mantener piezas y buscar complicaciones', 'Cambiar todo', 'Rendirte enseguida', 'Jugar rapidísimo'], 'Mientras haya piezas, el rival puede equivocarse.'),
+        O('Ordena cómo analizar tus partidas', ['Jugar la partida completa', 'Marcar dónde te equivocaste, sin ayuda', 'Revisar con la computadora', 'Anotar una sola lección'], 'Una lección por partida te hace mejorar muy rápido.')
+      ]]
+    ]],
+    ['masfinales', 'Finales que hay que saber', 'Mates básicos y peones, paso a paso.', [
+      ['Dama contra rey', 'Empújalo al borde a salto de caballo y acerca tu rey.'],
+      ['Regla del cuadrado', 'Dibuja un cuadrado desde el peón: si el rey entra, lo alcanza.'],
+      ['Oposición', 'Si los reyes están frente a frente, pierde terreno quien tiene que mover.']
+    ], [
+      ['Mates básicos', 'learn', [
+        T('Encerrar, acercar, rematar', 'Con dama y rey contra rey: primero la dama corta el tablero, después tu rey se acerca y al final das mate en el borde.', { fen: '7k/8/5K2/8/8/8/6Q1/8 w - - 0 1', still: true, marks: { g2: 'mark', h8: 'mark' } }),
+        X('Remata: mate en una.', '7k/8/5K2/8/8/8/6Q1/8 w - - 0 1', 'g2g7', 'Tu rey protege a la dama.', mate),
+        X('Dos torres hacen la escalera. Una ya corta la fila 7: remata.', '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', 'b1b8', 'No necesitas ni a tu rey.', mate),
+        X('Rey y torre: los reyes están frente a frente. Remata.', '7k/8/7K/8/8/8/8/R7 w - - 0 1', 'a1a8', 'Los reyes en oposición son la clave de este mate.', mate),
+        Q('Rey y alfil contra rey solo. ¿Qué resultado es?', ['Empate: no alcanza para dar mate', 'Gana el del alfil', 'Gana el rey solo', 'Depende del reloj'], 'Tampoco alcanza con un solo caballo.')
+      ]],
+      ['Carreras de peones', 'practice', [
+        T('La regla del cuadrado', 'El peón está en a4: le faltan 4 pasos. Dibuja un cuadrado de 5 casillas hacia el rey rival. Si el rey puede **entrar** en él, alcanza al peón. Si no, el peón corona.', { fen: '8/8/8/8/P5k1/8/8/6K1 w - - 0 1', still: true, marks: { a4: 'mark', a8: 'mark', e8: 'mark', e4: 'mark' } }),
+        X('El rey está fuera del cuadrado y te toca. ¡Corre!', '8/8/8/8/P5k1/8/8/6K1 w - - 0 1', 'a4a5 g4f5 a5a6 f5e6 a6a7 e6d7 a7a8', 'Llegó justo a tiempo.'),
+        W('Un peón blanco en h5 quiere coronar. ¿Cuántas jugadas necesita?', 3, 'h6, h7 y h8.', { numeric: true }),
+        X('Toma la oposición para que el rey negro no pase.', '8/8/4k3/8/8/4K3/4P3/8 w - - 0 1', 'e3e4', 'Reyes frente a frente, y le toca a él: tiene que ceder.'),
+        Q('Final de rey y peón contra rey. ¿Dónde quieres a tu rey?', ['Delante del peón', 'Detrás del peón', 'En una esquina', 'Lejos'], 'El rey abre el camino y el peón lo sigue.'),
+        M('¿Cuándo es empate una partida?', ['Rey ahogado', 'Se repite tres veces la misma posición'], ['Un jugador pierde la dama', 'A alguien le queda poco tiempo'], 'También si pasan 50 jugadas sin capturas ni avances de peón, o si nadie tiene material para dar mate.')
       ]]
     ]]
   ]

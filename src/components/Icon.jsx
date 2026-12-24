@@ -1,5 +1,8 @@
 const outline = {
   sigma:<path d="M18 5H6l7 7-7 7h12"/>,
+  pie:<><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.500 5"/><path d="M12 12H3"/></>,
+  shapes:<><circle cx="7.500" cy="16" r="4.500"/><path d="M15 12h6v8.500h-6zM12 3l4 6H8z"/></>,
+  triangle:<><path d="M4 20h16V5Z"/><path d="M16 20v-4h4"/></>,
   curve:<><path d="M4 3v17h17"/><path d="M7 16c5 0 4-10 13-11"/></>,
   code:<><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.500 5-3 14"/></>,
   python:<><path d="M12 12H7a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3h1"/><path d="M12 12h5a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-1"/><path d="M8 12V6a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v6"/><path d="M16 12v6a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-6"/></>,

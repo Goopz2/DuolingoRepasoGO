@@ -19,7 +19,11 @@ export const calculus = build({
     'optimizar|optimización': ['Encontrar el mejor valor posible: más ganancia, menos material, menos tiempo.', 'La lata que gasta menos metal.'],
     'integral|integrales': ['Una suma de infinitas partes muy pequeñas. Sirve para calcular áreas y totales.', 'Sumar la velocidad en cada instante da la distancia.'],
     'primitiva|antiderivada': ['Una función cuya derivada es la que tienes.', '$x^2$ es una primitiva de $2x$.'],
-    'teorema fundamental': ['Dice que derivar e integrar son operaciones contrarias.', '$∫_a^b f(x)dx = F(b) − F(a)$']
+    'teorema fundamental': ['Dice que derivar e integrar son operaciones contrarias.', '$∫_a^b f(x)dx = F(b) − F(a)$'],
+    'asíntota|asíntotas': ['Una recta a la que la curva se acerca cada vez más.', 'El eje horizontal, para $frac(1)(x)$.'],
+    'inflexión': ['El punto donde la curva cambia de forma de taza a forma de montaña, o al revés.', 'En $x^3$ está en $x = 0$.'],
+    'converge': ['Una suma infinita que se acerca a un número fijo.', '$1 + frac(1)(2) + frac(1)(4) + … = 2$'],
+    'diverge': ['Una suma infinita que no se acerca a ningún número.', '$1 + 1 + 1 + …$']
   },
   units: [
     ['limites', 'Límites', 'Acercarse sin llegar: la idea que hace posible el cálculo.', [
@@ -41,6 +45,27 @@ export const calculus = build({
         T('Hasta el infinito', 'Cuando $x$ crece sin parar, mandan las potencias más grandes. Lo demás casi no pesa.', { steps: ['$lím_{x→∞} frac(6x^2 + x)(2x^2 − 5)$', 'Mira solo las potencias mayores: $frac(6x^2)(2x^2)$', 'Resultado: $3$'] }),
         W('Calcula: $lím_{x→∞} frac(10x^3 − x)(5x^3 + 8)$', 2, 'Las potencias mayores: $frac(10)(5) = 2$.', num),
         W('Calcula: $lím_{x→∞} frac(1)(x)$', 0, 'Repartes 1 entre cada vez más: se acerca a cero.', num)
+      ]]
+    ]],
+    ['continuidad', 'Continuidad y asíntotas', 'Dónde se rompe una función y a dónde va en los extremos.', [
+      ['Límites laterales', 'Uno por la izquierda y otro por la derecha. Si no coinciden, no hay límite.'],
+      ['Continua en un punto', 'Existe ahí, tiene límite y los dos valen lo mismo.'],
+      ['Asíntota', 'Una recta a la que la curva se acerca sin tocarla en el infinito.']
+    ], [
+      ['Huecos, saltos y paredes', 'learn', [
+        T('Tres formas de romperse', 'Una función puede tener un **hueco** (falta un punto), un **salto** (los lados llegan a alturas distintas) o una **pared** (se va al infinito).', { plot: { fn: 'hueco', hole: 1, start: -1, min: -3, max: 3 } }),
+        P([['falta solo un punto', 'hueco'], ['un estacionamiento que cobra por hora completa', 'salto'], ['$frac(1)(x)$ cerca de 0', 'pared']]),
+        T('Mirar por cada lado', 'El límite existe solo si por la izquierda y por la derecha llegas al mismo sitio.', { steps: ['$f(x) = x + 1$ si $x < 2$; $f(x) = 5$ si $x ≥ 2$', 'Por la izquierda: $2 + 1 = 3$', 'Por la derecha: 5', 'No coinciden: no hay límite'] }),
+        W('$f(x) = x^2$ si $x < 3$, y $f(x) = 2x + k$ si $x ≥ 3$. ¿Qué $k$ la hace continua?', 3, 'Los dos lados deben coincidir: $9 = 6 + k$.', num),
+        Q('Una función continua vale −2 en $x = 0$ y 3 en $x = 1$. En medio…', ['vale 0 en algún punto', 'nunca vale 0', 'tiene un salto', 'es una recta'], 'Para pasar de negativo a positivo sin levantar el lápiz tiene que cruzar el cero.')
+      ]],
+      ['En los extremos', 'practice', [
+        T('Asíntotas', '$frac(1)(x − 2)$ tiene una pared en $x = 2$, donde se divide para cero. Y cuando $x$ crece mucho, se pega al 0: esa es su asíntota horizontal.'),
+        Q('¿Dónde está la asíntota vertical de $frac(3)(x + 5)$?', ['$x = −5$', '$x = 5$', '$x = 3$', '$x = 0$'], 'Donde el denominador vale cero.'),
+        W('¿A qué altura está la asíntota horizontal de $frac(8x + 1)(2x − 3)$?', 4, 'Mandan las x: $frac(8)(2)$.', num),
+        T('Un límite famoso', '$lím_{x→0} frac(sen(x))(x) = 1$. Cerca del cero, el seno y el ángulo (en radianes) son casi iguales. Sin este límite no habría derivada del seno.'),
+        W('Calcula: $lím_{x→0} frac(sen(3x))(x)$', 3, 'Multiplica y divide por 3: $3 · frac(sen(3x))(3x)$.', num),
+        Q('$lím_{x→∞} (1 + frac(1)(x))^x$ es el número…', ['$e$, cerca de 2.718', '1', 'infinito', 'π'], 'Es el número del crecimiento continuo.')
       ]]
     ]],
     ['derivada', 'La idea de derivada', 'Rapidez de cambio en un instante.', [
@@ -85,6 +110,27 @@ export const calculus = build({
         Q('Deriva $sen(5x)$', ['$5 cos(5x)$', '$cos(5x)$', '$−5 cos(5x)$', '$5 sen(x)$'], 'Fuera: $cos(5x)$. Dentro: 5.')
       ]]
     ]],
+    ['masreglas', 'Más reglas para derivar', 'Cocientes, funciones escondidas y logaritmos.', [
+      ['Cociente', "$(frac(f)(g))' = frac(f'g − fg')(g^2)$"],
+      ['Implícita', "Deriva los dos lados. Cada vez que derives una $y$, agrega $y'$."],
+      ["L'Hôpital", 'Ante $frac(0)(0)$ deriva arriba y abajo por separado.']
+    ], [
+      ['Cociente e implícita', 'learn', [
+        T('La regla del cociente', 'Baja por derivada de arriba, menos arriba por derivada de la de abajo, sobre la de abajo al cuadrado. El orden importa por la resta.', { steps: ['$frac(x^2)(x + 1)$', '$frac(2x(x + 1) − x^2 · 1)((x + 1)^2)$', '$frac(x^2 + 2x)((x + 1)^2)$'] }),
+        Q('Deriva $frac(1)(x)$', ['$−frac(1)(x^2)$', '$frac(1)(x^2)$', '1', '$ln(x)$'], 'También sale con potencias: $x^{−1}$ da $−x^{−2}$.'),
+        Q('La derivada de $tan(x) = frac(sen(x))(cos(x))$ es…', ['$frac(1)(cos^2(x))$', '$frac(cos(x))(sen(x))$', '$−frac(1)(sen^2(x))$', '$1$'], 'Arriba queda $cos^2(x) + sen^2(x) = 1$.'),
+        T('Cuando la y está mezclada', "En $x^2 + y^2 = 25$ la y no está despejada. Deriva todo; la y también cambia con la x, por eso aparece $y'$.", { steps: ["$2x + 2y · y' = 0$", "$y' = −frac(x)(y)$", "En $(3, 4)$: $y' = −frac(3)(4)$"] }),
+        W("En $x^2 + y^2 = 100$, ¿cuál es la pendiente en $(6, 8)$?", '-0.75', "$y' = −frac(6)(8)$.", num)
+      ]],
+      ['Derivar para otras cosas', 'practice', [
+        N('segunda', 2),
+        T("La regla de L'Hôpital", 'Si reemplazar da $frac(0)(0)$ o $frac(∞)(∞)$, deriva arriba y abajo **por separado** e inténtalo otra vez.', { steps: ['$lím_{x→0} frac(e^x − 1)(x)$ da $frac(0)(0)$', 'Deriva arriba: $e^x$. Abajo: 1', 'Reemplaza: $frac(1)(1) = 1$'] }),
+        W("Usa L'Hôpital: $lím_{x→1} frac(x^5 − 1)(x − 1)$", 5, 'Arriba $5x^4$, abajo 1.', num),
+        T('Cosas que cambian juntas', 'Un globo se infla: crece el radio y con él el volumen. Si relacionas las dos cantidades y derivas respecto al tiempo, una rapidez te da la otra.', { steps: ['Cuadrado de lado $L$: $A = L^2$', "$A' = 2L · L'$", 'Lado 5, creciendo 3 cm por segundo', '$2 · 5 · 3 = 30$ cm² por segundo'] }),
+        W('Un cuadrado de lado 10 crece 2 cm por segundo. ¿A qué ritmo crece su área?', 40, '$2 · 10 · 2$.', num),
+        Q('La derivada de $ln(3x)$ es…', ['$frac(1)(x)$', '$frac(1)(3x)$', '$frac(3)(x)$', '$3 ln(x)$'], 'Cadena: $frac(1)(3x) · 3$.')
+      ]]
+    ]],
     ['aplicar', 'Usar la derivada', 'Máximos, mínimos y problemas reales.', [
       ['Puntos críticos', 'Iguala la derivada a cero y resuelve.'],
       ['Máximo o mínimo', 'Si la derivada pasa de positiva a negativa es un máximo; al revés, un mínimo.'],
@@ -104,6 +150,27 @@ export const calculus = build({
         W('¿Qué altura tiene esa pelota en $t = 2$? Recuerda: $h(t) = 20t − 5t^2$', 20, '$20 · 2 − 5 · 4 = 20$ metros.', num),
         O('Ordena los pasos para optimizar', ['Escribir lo que quieres mejorar', 'Dejarlo con una sola variable', 'Derivar e igualar a cero', 'Comprobar si es máximo o mínimo'], 'El último paso se olvida mucho, y a veces sale justo lo contrario de lo que buscas.'),
         N('derivadaPunto', 1)
+      ]]
+    ]],
+    ['estudio', 'Dibujar una función', 'Con dos derivadas sabes toda su forma.', [
+      ['Primera derivada', 'Positiva: sube. Negativa: baja.'],
+      ['Segunda derivada', 'Positiva: forma de taza. Negativa: forma de montaña.'],
+      ['Punto de inflexión', 'Donde cambia de taza a montaña o al revés.']
+    ], [
+      ['Subir, bajar, doblarse', 'learn', [
+        T('El mapa de signos', 'Divide el eje en los puntos críticos y prueba un número en cada tramo. El signo de la derivada dice si ahí sube o baja.', { plot: { fn: 'cubica', mode: 'tangent', start: -2, min: -2.4, max: 2.4 }, steps: ['$f(x) = frac(x^3)(3) − x$', "$f'(x) = x^2 − 1$: cero en −1 y 1", 'Antes de −1 sube, en medio baja, después de 1 sube'] }),
+        Q('Esa función en $x = −1$ tiene…', ['un máximo local', 'un mínimo local', 'una pared', 'un salto'], 'Pasa de subir a bajar.'),
+        V('Lleva el punto al **mínimo** local de esta curva.', { fn: 'cubica', mode: 'tangent', goal: 1, start: -2, min: -2.4, max: 2.4 }, 'En $x = 1$ deja de bajar y empieza a subir.'),
+        T('Punto de inflexión', 'Es donde la curva cambia de doblarse hacia abajo a doblarse hacia arriba. Ahí la segunda derivada vale cero y cambia de signo.', { steps: ['$f(x) = x^3 − 6x^2$', "$f''(x) = 6x − 12$", 'Cero en $x = 2$'] }),
+        W('¿En qué $x$ tiene su punto de inflexión $x^3 − 9x^2$?', 3, '$6x − 18 = 0$.', num)
+      ]],
+      ['El estudio completo', 'practice', [
+        O('Ordena el estudio de una función', ['Dominio y cortes con los ejes', 'Asíntotas', 'Primera derivada: dónde sube y baja', 'Segunda derivada: cómo se dobla', 'Dibujar'], 'Con eso el dibujo sale casi solo.'),
+        W('$f(x) = x^3 − 12x$. ¿En qué $x$ positivo hay un mínimo?', 2, "$f'(x) = 3x^2 − 12 = 0$ da 2 y −2. En 2, $f''(2) = 12$, positiva.", num),
+        P([["$f' > 0$", 'sube'], ["$f' < 0$", 'baja'], ["$f'' > 0$", 'taza'], ["$f'' < 0$", 'montaña']]),
+        Q('En un intervalo cerrado, ¿dónde puede estar el máximo absoluto?', ['En los puntos críticos o en los bordes', 'Solo en los puntos críticos', 'Solo en los bordes', 'Siempre en el centro'], 'Mucha gente olvida revisar los bordes.'),
+        W('¿Cuál es el valor máximo de $x^2$ entre −1 y 3?', 9, 'Está en el borde $x = 3$, no en el punto crítico.', num),
+        Q('La ganancia crece, pero cada vez más despacio. Entonces…', ["$f' > 0$ y $f'' < 0$", "$f' < 0$ y $f'' < 0$", "$f' > 0$ y $f'' > 0$", "$f' < 0$ y $f'' > 0$"], 'Sube, pero se va doblando hacia abajo.')
       ]]
     ]],
     ['integrales', 'Integrales', 'Sumar pedacitos para obtener el total.', [
@@ -126,6 +193,68 @@ export const calculus = build({
         M('¿Qué se puede calcular con una integral?', ['La distancia a partir de la velocidad', 'El área bajo una curva'], ['La pendiente en un punto', 'La velocidad a partir de la posición'], 'Las otras dos son trabajo de la derivada.'),
         Q('¿Por qué se escribe $+ C$?', ['Porque al derivar se pierden los números sueltos', 'Porque C es el área', 'Por costumbre', 'Porque el área siempre es positiva'], '$x^2$, $x^2 + 5$ y $x^2 − 1$ tienen la misma derivada.'),
         W('Vas a $v(t) = 4t$ metros por segundo. ¿Cuántos metros recorres entre $t = 0$ y $t = 3$?', 18, '$∫_0^3 4t dt = 2 · 9 = 18$ metros.', num)
+      ]]
+    ]],
+    ['tecnicas', 'Técnicas de integración', 'Qué hacer cuando la primitiva no salta a la vista.', [
+      ['Sustitución', 'La regla de la cadena al revés: llama $u$ a lo de adentro.'],
+      ['Por partes', '$∫ u dv = uv − ∫ v du$. Es la regla del producto al revés.'],
+      ['Tabla básica', '$∫ cos(x) dx = sen(x)$, $∫ e^x dx = e^x$, $∫ frac(1)(x) dx = ln|x|$']
+    ], [
+      ['Sustitución', 'learn', [
+        P([['$∫ cos(x) dx$', '$sen(x) + C$'], ['$∫ sen(x) dx$', '$−cos(x) + C$'], ['$∫ e^x dx$', '$e^x + C$'], ['$∫ frac(1)(x) dx$', '$ln|x| + C$']], 'Une cada integral con su primitiva'),
+        T('Cambiarle el nombre a lo complicado', 'Si ves una función y, multiplicando, la derivada de lo de adentro, llámalo $u$. Todo se vuelve fácil.', { steps: ['$∫ 2x (x^2 + 1)^3 dx$', '$u = x^2 + 1$, entonces $du = 2x dx$', '$∫ u^3 du = frac(u^4)(4)$', '$frac((x^2 + 1)^4)(4) + C$'] }),
+        Q('En $∫ 3x^2 · e^{x^3} dx$, ¿qué conviene llamar $u$?', ['$x^3$', '$3x^2$', '$e^x$', '$x$'], 'Su derivada, $3x^2$, ya está ahí multiplicando.'),
+        Q('$∫ cos(5x) dx$ es igual a…', ['$frac(sen(5x))(5) + C$', '$5 sen(5x) + C$', '$sen(5x) + C$', '$−sen(5x) + C$'], 'Comprueba derivando: aparece un 5 que se cancela.'),
+        W('Calcula: $∫_0^1 2x (x^2 + 1) dx$', 1.5, 'Con $u = x^2 + 1$ va de 1 a 2: $frac(4)(2) − frac(1)(2)$.', num)
+      ]],
+      ['Por partes', 'practice', [
+        T('Pasar la derivada al otro', 'Sirve para productos como $x · e^x$. Deriva lo que se simplifica (la $x$) e integra lo otro.', { steps: ['$∫ x e^x dx$', '$u = x$, $dv = e^x dx$', '$du = dx$, $v = e^x$', '$x e^x − ∫ e^x dx = x e^x − e^x + C$'] }),
+        Q('En $∫ x · cos(x) dx$, ¿qué eliges como $u$?', ['$x$', '$cos(x)$', '$dx$', '$sen(x)$'], 'Al derivar x queda 1, y todo se simplifica.'),
+        P([['$∫ 2x e^{x^2} dx$', 'sustitución'], ['$∫ x sen(x) dx$', 'por partes'], ['$∫ 5x^4 dx$', 'directa']], 'Une cada integral con el camino más corto'),
+        O('Antes de rendirte con una integral, prueba en este orden', ['¿Está en la tabla?', '¿Se puede simplificar?', '¿Sirve una sustitución?', '¿Es un producto para hacer por partes?'], 'De lo más barato a lo más largo.'),
+        Q('¿Cómo compruebas una integral?', ['Derivando el resultado', 'Integrando otra vez', 'Dividiendo para x', 'No se puede'], 'Tiene que volver a salir la función del principio.')
+      ]]
+    ]],
+    ['usarintegral', 'Usar la integral', 'Áreas entre curvas, volúmenes y promedios.', [
+      ['Entre curvas', 'La de arriba menos la de abajo.'],
+      ['Valor promedio', '$frac(1)(b − a) ∫_a^b f(x) dx$'],
+      ['Volumen al girar', '$π ∫_a^b f(x)^2 dx$: una pila de discos.']
+    ], [
+      ['Áreas', 'learn', [
+        T('Arriba menos abajo', 'Para el área entre dos curvas, halla dónde se cruzan e integra la diferencia.', { steps: ['Entre $y = x$ y $y = x^2$', 'Se cruzan en 0 y en 1', '$∫_0^1 (x − x^2) dx = frac(1)(2) − frac(1)(3)$', '$frac(1)(6)$'] }),
+        N('areaEntre', 2),
+        T('Bajo el eje, cuenta negativo', 'Si la curva está debajo del eje, la integral sale negativa. Para un área real, cambia el signo de ese pedazo.', { plot: { fn: 'recta', mode: 'area', start: 0.5, min: 0, max: 2.5, from: 0 } }),
+        Q('$∫_0^{2π} sen(x) dx$ vale 0. ¿Por qué?', ['Lo de arriba y lo de abajo se cancelan', 'El seno siempre es 0', 'Está mal calculado', 'No tiene área'], 'Una loma arriba y otra igual abajo.'),
+        W('Calcula el promedio de $f(x) = 2x$ entre 0 y 6.', 6, '$frac(1)(6) · 36 = 6$.', num)
+      ]],
+      ['Volúmenes y totales', 'practice', [
+        T('Una pila de monedas', 'Gira una curva alrededor del eje y sale un cuerpo, como en un torno. Córtalo en rodajas: cada una es un disco de radio $f(x)$.', { steps: ['Gira $y = x$ entre 0 y 3: sale un cono', '$π ∫_0^3 x^2 dx$', '$π · frac(27)(3)$', '$9π$'] }),
+        W('Giras $y = 2$ entre 0 y 5: un cilindro. Su volumen es… ¿cuántas veces π?', 20, '$∫_0^5 4 dx = 20$.', num),
+        W('Una llave echa $6t$ litros por minuto. ¿Cuántos litros salen entre $t = 0$ y $t = 4$?', 48, '$3t^2$ de 0 a 4: $3 · 16$.', num),
+        P([['integrar la velocidad', 'distancia'], ['integrar la aceleración', 'velocidad'], ['integrar un caudal', 'litros totales']]),
+        W('Un resorte pide una fuerza de $10x$. ¿Cuánto trabajo cuesta estirarlo de 0 a 2?', 20, '$5x^2$ de 0 a 2.', num)
+      ]]
+    ]],
+    ['series', 'Series y ecuaciones diferenciales', 'Funciones como polinomios infinitos y leyes de la naturaleza.', [
+      ['Taylor', 'Una función suave se parece a un polinomio cerca de un punto.'],
+      ['Converge', 'La suma infinita llega a un número fijo.'],
+      ['Ecuación diferencial', "La incógnita es una función: $y' = ky$ da $y = Ce^{kx}$."]
+    ], [
+      ['Sumas infinitas', 'learn', [
+        T('Infinitos sumandos, un número', '$1 + frac(1)(2) + frac(1)(4) + frac(1)(8) + …$ llega a 2: **converge**. En cambio $1 + 1 + 1 + …$ se va al infinito: **diverge**.'),
+        W('¿Cuánto suma $1 + frac(1)(3) + frac(1)(9) + frac(1)(27) + …$?', 1.5, '$frac(1)(1 − frac(1)(3)) = frac(3)(2)$.', num),
+        Q('Si los términos de una serie **no** se acercan a 0, la serie…', ['diverge', 'converge', 'vale 0', 'vale 1'], 'Seguirías sumando pedazos grandes para siempre.'),
+        T('Polinomios que imitan', 'Una calculadora no sabe qué es el seno, pero sí sabe multiplicar y sumar. Usa un polinomio que lo imita: el de Taylor.', { steps: ['$sen(x) ≈ x − frac(x^3)(6)$', 'Con $x = 0.5$: $0.5 − 0.0208$', '$0.479$ (el exacto es 0.4794)'] }),
+        P([['$e^x$', '$1 + x + frac(x^2)(2) + …$'], ['$cos(x)$', '$1 − frac(x^2)(2) + …$'], ['$frac(1)(1 − x)$', '$1 + x + x^2 + …$']], 'Une cada función con su serie'),
+        W('Usa $e^x ≈ 1 + x + frac(x^2)(2)$ para calcular $e^{0.2}$', 1.22, '$1 + 0.2 + 0.02$.', num)
+      ]],
+      ['Ecuaciones diferenciales', 'practice', [
+        T('Leyes escritas con derivadas', "«La población crece según cuántos son» se escribe $y' = ky$. La incógnita ya no es un número: es una **función**.", { steps: ["$y' = 3y$", '¿Qué función, al derivarla, da 3 veces ella misma?', '$y = Ce^{3x}$', 'C se decide con el valor inicial'] }),
+        Q("¿Cuál cumple $y' = 2y$?", ['$e^{2x}$', '$x^2$', '$2x$', '$sen(2x)$'], 'Al derivar baja el 2: $2e^{2x}$.'),
+        T('Separar variables', 'Pasa todo lo de $y$ a un lado y lo de $x$ al otro. Después integra los dos.', { steps: ['$frac(dy)(dx) = frac(x)(y)$', '$y dy = x dx$', '$frac(y^2)(2) = frac(x^2)(2) + C$'] }),
+        W("$y' = 4x$ y $y(0) = 3$. ¿Cuánto vale $y(2)$?", 11, '$y = 2x^2 + 3$: $8 + 3$.', num),
+        P([["$y' = ky$", 'población o interés'], ["$y'' = −9.8$", 'algo que cae'], ["$y'' = −ky$", 'un resorte que oscila']]),
+        Q('El café se enfría rápido al inicio y después lento. ¿Por qué?', ['Se enfría según la diferencia con el ambiente', 'Se enfría siempre igual', 'Porque es negro', 'Porque pesa menos'], 'Es la ley de enfriamiento de Newton, otra ecuación diferencial.')
       ]]
     ]]
   ]

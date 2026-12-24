@@ -1,4 +1,5 @@
 import Icon from './Icon';
+import Figure from './challenges/Figure';
 import Speech from './Speech';
 import Board from './challenges/Board';
 import Rich, { Code } from './Rich';
@@ -15,6 +16,7 @@ export default function ChoiceQuestion({ item, selected, onSelect, locked, showR
       <Rich links={links}>{item.scenario}</Rich>
     </div>}
     <Speech ok={showResult ? ok : undefined} text={item.q}><Rich links={links}>{item.q}</Rich></Speech>
+    {item.fig && <Figure fig={item.fig} />}
     {item.code && <Code lang={item.lang}>{item.code}</Code>}
     {item.fen && <div className="board-inline"><Board fen={item.fen} marks={item.marks} /></div>}
     <div className={`choices ${layout}`}>

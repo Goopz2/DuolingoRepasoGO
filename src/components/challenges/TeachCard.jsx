@@ -6,6 +6,7 @@ import Rich, { Code } from '../Rich';
 import Board from './Board';
 import { Output, Preview } from './CodeQuestion';
 import Plot from './Plot';
+import Figure from './Figure';
 import { canSpeak, speak } from '../../lib/speech';
 
 // Tarjeta de teoría corta. Con `steps` el ejemplo se resuelve paso a paso.
@@ -13,7 +14,7 @@ export default function TeachCard({ item, shown }) {
   const [value, setValue] = useState(null);
   // Cada palabra se enlaza una sola vez por tarjeta; `cache` evita contarla dos veces al volver a dibujar.
   const [used] = useState(() => ({ done: new Set(), cache: new Map() }));
-  const visual = item.fen || item.plot || item.code;
+  const visual = item.fen || item.plot || item.code || item.fig;
   return <div className={`teach ${visual ? 'has-visual' : ''}`}>
     <div className="teach-copy">
       <span className="study-tag">Aprende</span>
@@ -24,6 +25,7 @@ export default function TeachCard({ item, shown }) {
     </div>
     {item.fen && <ExploreBoard item={item} />}
     {item.plot && <div><Plot plot={item.plot} value={value} onChange={setValue} /><p className="teach-tip">Mueve la bolita y mira qué cambia.</p></div>}
+    {item.fig && <Figure fig={item.fig} />}
     {item.code && <RunnableExample item={item} />}
     {!visual && <Punch className="teach-mascot" scene="learn" />}
   </div>;

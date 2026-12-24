@@ -53,7 +53,7 @@ export default function CourseUnit({ module, index, seed, lessons, done, mastery
           const isDone = done.includes(lesson.id);
           const unlocked = sectionUnlocked && (i === 0 || done.includes(lessons[i - 1].id));
           const jumpable = !sectionUnlocked && index > 0 && i === 0;
-          const enabled = unlocked || jumpable;
+          const enabled = unlocked || jumpable || isDone;
           const current = unlocked && !isDone;
           return (
             <div className={`node-row ${current || jumpable ? 'has-bubble' : ''}`} style={{ '--x': shift(i) }} key={lesson.id}>

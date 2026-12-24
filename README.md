@@ -17,7 +17,7 @@ Las diapositivas se suben al aula virtual y casi nadie vuelve a abrirlas hasta l
 3. Comparte un código de 6 caracteres. Los alumnos practican en lecciones cortas desde el celular.
 4. El panel muestra los aciertos por tema, las preguntas más falladas y quién necesita apoyo.
 
-También sirve para estudiar por cuenta propia: en el inicio, «Cursos» tiene los nueve que vienen incluidos y «Mis materias» los repasos que creas tú o te comparte tu profesor.
+También sirve para estudiar por cuenta propia: en el inicio, «Cursos» tiene los que vienen incluidos (matemáticas desde cero, programación, ajedrez e inglés), con certificado al terminarlos, y «Mis materias» los repasos que creas tú o te comparte tu profesor.
 
 ![Pantallas del alumno: unirse con código, ruta de estudio y lección](docs/capturas/alumno.webp)
 
@@ -25,10 +25,12 @@ También sirve para estudiar por cuenta propia: en el inicio, «Cursos» tiene l
 
 | Área | Rutas | Cómo se aprende |
 | --- | --- | --- |
-| Matemáticas | Álgebra y funciones, Cálculo | Ejemplos paso a paso, gráficas que se mueven y ejercicios con números nuevos cada vez |
+| Matemáticas | Aritmética, Fracciones, Álgebra, Geometría, Trigonometría, Estadística, Cálculo | Desde contar hasta integrar: dibujos, ejemplos paso a paso, gráficas que se mueven y ejercicios con números nuevos cada vez |
 | Programación | Lógica, Python, JavaScript, HTML y CSS, SQL | Cada lección es un laboratorio: explicación corta a la izquierda, editor a la derecha, botón Ejecutar, consola y casos de prueba visibles desde el inicio, con pistas que se van destapando |
 | Ajedrez | De las piezas a los finales | Cada idea se juega en el tablero |
-| Inglés | Presentarse, rutina, ciudad, pasado y futuro | Escuchar, armar frases y escribir |
+| Inglés | De presentarse a una entrevista de trabajo | Escuchar, armar frases y escribir |
+
+Al aprobar todas las lecciones de un curso, la persona gana un trofeo de Punch de oro con el nombre del curso y un certificado con su nombre para descargar. Es un reconocimiento, no un título oficial.
 
 Las palabras nuevas salen subrayadas en azul: al tocarlas o pasar el mouse se ve su significado. Los retos vuelven a aparecer a los 1, 3, 7, 16 y 35 días para que no se olviden.
 
@@ -60,7 +62,7 @@ Los logos de los lenguajes son de [Devicon](https://devicon.dev) (licencia MIT, 
 ```text
 src/
   components/            pantallas del alumno
-  content/               las nueve materias y sus ejercicios
+  content/               los cursos y sus ejercicios
   features/shop/         tienda, avatares, marcos y banners
   features/games/        juegos y rival de ajedrez
   features/classes/      salones: panel, editor de preguntas, unirse con código

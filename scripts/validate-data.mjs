@@ -30,6 +30,7 @@ function makeWorker(lang) {
 const engines = { python: makeWorker('python'), js: makeWorker('js'), sql: makeWorker('sql') };
 const flat = (s) => String(s).trim().split('\n').map((x) => x.trim()).join(' ');
 
+const FIGS = ['ten', 'dots', 'groups', 'line', 'bars', 'pie', 'geo', 'box', 'chart', 'plane', 'table', 'turn'];
 async function check(item) {
   const bad = [];
   if (['multi', undefined].includes(item.type) && new Set(item.o).size !== item.o.length) bad.push('opciones repetidas');
@@ -64,6 +65,10 @@ async function check(item) {
     if (item.plot.mode === 'area' && Math.abs(areaUnder(f, item.plot.from, item.plot.goal) - 2) > 0.01) bad.push('área');
     if (item.plot.mode === 'tangent' && /cero|cima/.test(item.q) && Math.abs(slopeAt(f, item.plot.goal)) > 0.01) bad.push('pendiente');
   }
+  if (item.type === 'gen' && !generators[item.gen]) bad.push(`no existe el generador ${item.gen}`);
+  if (item.fig && (!FIGS.includes(item.fig.k) || ![undefined, 'write'].includes(item.type))) bad.push('dibujo desconocido o en un reto que no lo muestra');
+  if (item.type === 'write' && item.numeric && !/^−?-?[\d./]+$/.test(item.ans[0])) bad.push(`respuesta numérica rara: ${item.ans[0]}`);
+  if (item.type === 'match' && new Set(item.pairs.map((p) => p[1])).size !== item.pairs.length) bad.push('parejas con la misma respuesta');
   if (item.type === 'match' && new Set(item.pairs.map((p) => p[0])).size !== item.pairs.length) bad.push('parejas repetidas');
   if (item.type === 'gap' && item.text.split('___').length - 1 !== item.ans.length) bad.push('huecos y respuestas no coinciden');
   for (const x of [item.q, item.e, ...(item.o || []), ...(item.items || [])]) if (x) parseRich(x).filter((p) => p.k === 'math').forEach((p) => parseMath(p.v));
@@ -80,7 +85,7 @@ for (const course of Object.values(courses)) {
   const text = [...teach.flatMap((x) => [x.t, x.b, ...(x.steps || []), ...(x.say || []).flat()]), ...data.questions.flatMap((x) => [x.q, x.e, x.text]), ...data.modules.flatMap((m) => m.notes.flat())].filter(Boolean).join(' \n ');
   const used = new Set(); linkTerms(text, data.glossary, used);
   const lost = Object.keys(data.glossary).filter((k) => !used.has(k));
-  for (const x of teach) { if (x.code && x.lang && x.lang !== 'html' && !/document\./.test(x.code)) { const r = await engines[x.lang](x.code); if (r.error) problems.push(`«${x.t}»: ${r.error}`); } if (x.fen) new Chess(x.fen, { skipValidation: true }); }
+  for (const x of teach) { if (x.code && x.lang && x.lang !== 'html' && !/document\./.test(x.code)) { const r = await engines[x.lang](x.code); if (r.error) problems.push(`«${x.t}»: ${r.error}`); } if (x.fig && !FIGS.includes(x.fig.k)) problems.push(`«${x.t}»: dibujo desconocido`); if (x.fen) new Chess(x.fen, { skipValidation: true }); }
   if (problems.length) { wrong += problems.length; console.error(`\n${course.name}: ${problems.length} problema(s)\n${problems.map((p) => `- ${p}`).join('\n')}`); }
   console.log(`${course.name}: ${data.modules.length} unidades · ${countLessons(data)} lecciones · ${data.questions.length} retos · ${Object.keys(data.glossary).length} palabras${lost.length ? ` (sin usar: ${lost.join(', ')})` : ''}`);
 }
@@ -88,7 +93,7 @@ for (const course of Object.values(courses)) {
 for (const [name, make] of Object.entries(generators)) {
   for (let i = 0; i < 400; i += 1) {
     const g = make();
-    const broken = /NaN|undefined|Infinity/.test(JSON.stringify(g)) || (g.o && (g.o.length !== 4 || new Set(g.o).size !== 4)) || (g.ans && !sameAnswer(g.ans[0], g.ans));
+    const broken = /NaN|undefined|Infinity|null/.test(JSON.stringify(g)) || (g.type === 'write' && g.ans[0].length > 8) || (g.o && (g.o.length !== 4 || new Set(g.o).size !== 4)) || (g.ans && !sameAnswer(g.ans[0], g.ans));
     if (broken) { wrong += 1; console.error(`Generador ${name}:`, JSON.stringify(g)); break; }
   }
 }

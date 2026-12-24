@@ -41,5 +41,9 @@ function netlifyFunctionsInDev() {
 
 export default defineConfig({
   plugins: [react(), netlifyFunctionsInDev()],
-  build: { target: 'es2020' }
+  build: {
+    target: 'es2020',
+    // Los cursos van en su propio archivo: se guardan aparte y solo se bajan al entrar.
+    rollupOptions: { output: { manualChunks: (id) => (id.replace(/\\/g, '/').includes('/src/content/') ? 'cursos' : undefined) } }
+  }
 });

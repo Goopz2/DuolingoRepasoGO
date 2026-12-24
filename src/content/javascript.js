@@ -135,6 +135,114 @@ export const javascript = build({
         Q('¿Cómo elegirías al azar una posición de una lista `l`?', ['`Math.floor(Math.random() * l.length)`', '`Math.random(l)`', '`l.random()`', '`Math.round(l.length)`'], '`random` da un decimal de 0 a casi 1. Lo estiras y quitas los decimales.'),
         c('Escribe `mejor(puntajes)`: devuelve el puntaje más alto de la lista.', 'function mejor(puntajes) {\n  \n}', 'function mejor(puntajes) {\n  return Math.max(...puntajes);\n}', { tests: [['mejor([3, 12, 7])', 12], ['mejor([5])', 5]] }, 'Los tres puntos reparten la lista como valores sueltos.')
       ]]
+    ]],
+    ['textosjs', 'Textos, números y fechas', 'Lo que manejas en cualquier página.', [
+      ['Métodos de texto', '`trim`, `split`, `slice`, `replace`, `includes`.'],
+      ['Convertir', '`Number("5")` da 5. `String(5)` da "5".'],
+      ['NaN', '«No es un número»: sale al convertir algo que no se puede.'],
+      ['toFixed', '`(3.5).toFixed(2)` da "3.50".']
+    ], [
+      ['Trabajar con textos', 'learn', [
+        t('Métodos de cadenas', 'Un texto trae sus herramientas. Todas devuelven uno nuevo: el original no cambia.', 'const t = "  Hola Mundo ";\nconsole.log(t.trim());\nconsole.log(t.trim().toLowerCase());\nconsole.log(t.includes("Mundo"));'),
+        c('Escribe `usuario(nombre)`: sin espacios a los lados, en minúsculas y con los espacios de en medio cambiados por `_`.', 'function usuario(nombre) {\n  \n}', 'function usuario(nombre) {\n  return nombre.trim().toLowerCase().split(" ").join("_");\n}', { tests: [['usuario(" Ana Mora ")', 'ana_mora'], ['usuario("LEO")', 'leo']] }, 'Los métodos se encadenan: cada uno trabaja con lo que dejó el anterior.'),
+        r('console.log("programar".slice(0, 4));', ['prog', 'progr', 'pro', 'ramar'], 'Desde 0 hasta antes de 4.'),
+        r('console.log("5" + 3);\nconsole.log("5" - 3);', ['53 2', '8 2', '53 53', 'Error'], 'El `+` con un texto pega; el `-` obliga a convertir a número. Por eso conviene convertir tú.'),
+        t('Convertir bien', 'Lo que se escribe en un formulario llega como texto. Conviértelo con `Number` y revisa con `Number.isNaN`.', 'const edad = Number("15");\nconsole.log(edad + 1);\nconsole.log(Number.isNaN(Number("hola")));'),
+        c('Escribe `sumar(a, b)`: recibe dos **textos** con números y devuelve la suma. Si alguno no es número, devuelve 0.', 'function sumar(a, b) {\n  return a + b;\n}', 'function sumar(a, b) {\n  const r = Number(a) + Number(b);\n  return Number.isNaN(r) ? 0 : r;\n}', { tests: [['sumar("2", "3")', 5], ['sumar("2", "hola")', 0]] }, 'Un NaN contagia toda la cuenta, así que basta revisar el resultado.')
+      ]],
+      ['Números y azar', 'practice', [
+        t('Math', '`Math` trae lo que falta: redondear, potencias, el mayor, el azar.', 'console.log(Math.round(4.6));\nconsole.log(Math.floor(4.6));\nconsole.log(Math.max(3, 9, 2));\nconsole.log((3.14159).toFixed(2));'),
+        c('Escribe `precio(n)`: devuelve el texto con dólar y dos decimales, como `$4.50`.', 'function precio(n) {\n  \n}', 'function precio(n) {\n  return "$" + n.toFixed(2);\n}', { tests: [['precio(4.5)', '$4.50'], ['precio(10)', '$10.00']] }, 'Cuidado: `toFixed` devuelve texto, úsalo solo al final.'),
+        Q('¿Cómo sacas un número al azar del 1 al 6?', ['`Math.floor(Math.random() * 6) + 1`', '`Math.random(1, 6)`', '`Math.floor(Math.random() * 7)`', '`Math.round(6)`'], '`random` da de 0 a casi 1. Por 6, sin decimales, da 0 a 5. Sumas 1.'),
+        r('console.log(0.1 + 0.2 === 0.3);', ['false', 'true', 'NaN', 'Error'], 'Los decimales se guardan en binario con un error diminuto: da 0.30000000000000004.'),
+        t('Fechas', '`new Date()` da el momento actual. Ojo: los meses se cuentan desde **0**, así que enero es 0.', 'const f = new Date(2026, 0, 15);\nconsole.log(f.getFullYear());\nconsole.log(f.getMonth() + 1);\nconsole.log(f.getDate());'),
+        r('const d = new Date(2026, 11, 25);\nconsole.log(d.getMonth());', ['11', '12', '25', '0'], 'Diciembre es el mes 11.')
+      ]]
+    ]],
+    ['listaspro', 'Listas como profesional', 'find, some, sort, reduce y copiar sin romper nada.', [
+      ['find', 'Devuelve el primero que cumple.'],
+      ['some / every', '¿Alguno cumple? ¿Todos cumplen?'],
+      ['sort', '`lista.sort((a, b) => a - b)` ordena números.'],
+      ['...', 'Copia o junta listas y objetos.']
+    ], [
+      ['Buscar y ordenar', 'learn', [
+        t('find, some y every', '`filter` da una lista; `find` da **uno**. `some` y `every` responden sí o no.', 'const notas = [6, 9, 4];\nconsole.log(notas.find((n) => n > 5));\nconsole.log(notas.some((n) => n < 5));\nconsole.log(notas.every((n) => n > 5));'),
+        c('Escribe `buscar(usuarios, id)`: devuelve el **nombre** del usuario con ese id.', 'function buscar(usuarios, id) {\n  \n}', 'function buscar(usuarios, id) {\n  return usuarios.find((u) => u.id === id).nombre;\n}', { tests: [['buscar([{ id: 1, nombre: "Ana" }, { id: 2, nombre: "Leo" }], 2)', 'Leo']] }, 'Buscar por id es de lo que más vas a hacer.'),
+        r('console.log([10, 9, 1].sort().join(" "));', ['1 10 9', '1 9 10', '10 9 1', 'Error'], 'Sin decirle cómo, `sort` compara como **texto**: "10" va antes que "9".'),
+        t('Ordenar números', 'Dale una función que compare. Si devuelve negativo, `a` va primero.', 'const n = [10, 9, 1];\nn.sort((a, b) => a - b);\nconsole.log(n.join(" "));\nn.sort((a, b) => b - a);\nconsole.log(n.join(" "));'),
+        c('Escribe `podio(puntajes)`: los tres más altos, de mayor a menor.', 'function podio(puntajes) {\n  \n}', 'function podio(puntajes) {\n  return [...puntajes].sort((a, b) => b - a).slice(0, 3);\n}', { tests: [['podio([5, 20, 9, 14])', '[20,14,9]'], ['podio([1])', '[1]']] }, 'Los tres puntos copian la lista, para no desordenar la original.')
+      ]],
+      ['Copiar y resumir', 'practice', [
+        t('Copiar de verdad', '`const b = a` no copia: son dos nombres para la misma lista. `[...a]` sí crea otra.', 'const a = [1, 2];\nconst b = [...a, 3];\nconsole.log(a.length, b.length);\nconst p = { nombre: "Ana", nivel: 1 };\nconst q = { ...p, nivel: 2 };\nconsole.log(p.nivel, q.nivel);'),
+        r('const a = [1];\nconst b = a;\nb.push(2);\nconsole.log(a.length);', ['2', '1', '3', 'undefined'], 'Son la misma lista con dos nombres.'),
+        c('Escribe `subir(jugador)`: devuelve una **copia** del jugador con `nivel` uno más alto.', 'function subir(jugador) {\n  \n}\nfunction probar() {\n  const j = { nombre: "Ana", nivel: 1 };\n  const n = subir(j);\n  return j.nivel + "," + n.nivel + "," + n.nombre;\n}', 'function subir(jugador) {\n  return { ...jugador, nivel: jugador.nivel + 1 };\n}\nfunction probar() {\n  const j = { nombre: "Ana", nivel: 1 };\n  const n = subir(j);\n  return j.nivel + "," + n.nivel + "," + n.nombre;\n}', { tests: [['probar()', '1,2,Ana']] }, 'No cambiar el original evita muchísimos bugs. React funciona así.'),
+        t('reduce, con calma', '`reduce` lleva un acumulador de vuelta en vuelta. Sirve para sumar, y también para agrupar.', 'const votos = ["sí", "no", "sí"];\nconst cuenta = votos.reduce((acc, v) => {\n  acc[v] = (acc[v] || 0) + 1;\n  return acc;\n}, {});\nconsole.log(cuenta["sí"]);'),
+        c('Escribe `contar(palabras)`: devuelve un objeto con cuántas veces aparece cada una.', 'function contar(palabras) {\n  \n}', 'function contar(palabras) {\n  return palabras.reduce((acc, p) => {\n    acc[p] = (acc[p] || 0) + 1;\n    return acc;\n  }, {});\n}', { tests: [['contar(["a", "b", "a"]).a', 2], ['contar(["a"]).a', 1]] }, 'También vale con un `for...of`: lo importante es la idea de agrupar.'),
+        P([['find', 'el primero que cumple'], ['some', '¿alguno cumple?'], ['every', '¿todos cumplen?'], ['reduce', 'todo en un solo valor']])
+      ]]
+    ]],
+    ['modernojs', 'Clases, errores y módulos', 'Organizar un proyecto que crece.', [
+      ['class', 'Un molde para crear objetos parecidos.'],
+      ['try / catch', 'Atrapa el error para que la página no se detenga.'],
+      ['`?.` y `??`', 'Leer sin miedo y dar un valor de respaldo.'],
+      ['import / export', 'Repartir el código en varios archivos.']
+    ], [
+      ['Clases', 'learn', [
+        t('Un molde para objetos', 'Si vas a crear muchos objetos parecidos, haz una **clase**. `constructor` guarda los datos y `this` es el propio objeto.', 'class Jugador {\n  constructor(nombre) {\n    this.nombre = nombre;\n    this.vidas = 3;\n  }\n  golpe() {\n    this.vidas -= 1;\n  }\n}\nconst ana = new Jugador("Ana");\nana.golpe();\nconsole.log(ana.nombre, ana.vidas);'),
+        G('Completa', 'class Auto {\n  ___(color) {\n    ___.color = color;\n  }\n}\nconst a = ___ Auto("rojo");', ['constructor', 'this', 'new'], ['init', 'self', 'create'], '`new` crea el objeto y llama al constructor.', js),
+        c('Completa la clase `Carrito`: `agregar(precio)` guarda el precio y `total()` devuelve la suma.', 'class Carrito {\n  constructor() {\n    this.precios = [];\n  }\n  agregar(precio) {\n  }\n  total() {\n  }\n}\nfunction probar(...p) {\n  const c = new Carrito();\n  p.forEach((x) => c.agregar(x));\n  return c.total();\n}', 'class Carrito {\n  constructor() {\n    this.precios = [];\n  }\n  agregar(precio) {\n    this.precios.push(precio);\n  }\n  total() {\n    return this.precios.reduce((a, b) => a + b, 0);\n  }\n}\nfunction probar(...p) {\n  const c = new Carrito();\n  p.forEach((x) => c.agregar(x));\n  return c.total();\n}', { tests: [['probar(5, 3)', 8], ['probar()', 0]] }, 'El `0` del final de `reduce` salva al carrito vacío.'),
+        r('class A {\n  hola() { return "A"; }\n}\nclass B extends A {\n  hola() { return super.hola() + "B"; }\n}\nconsole.log(new B().hola());', ['AB', 'B', 'A', 'BA'], '`super` llama a la versión de la clase de arriba.')
+      ]],
+      ['Código que no se cae', 'practice', [
+        t('try y catch', 'Si algo falla dentro de `try`, salta a `catch` en vez de romper la página.', 'try {\n  JSON.parse("esto no es json");\n  console.log("bien");\n} catch (error) {\n  console.log("Datos dañados");\n}\nconsole.log("Sigo");'),
+        t('Leer sin miedo', '`?.` se detiene si no hay nada antes. `??` da un respaldo cuando el valor es `null` o `undefined`.', 'const u = { nombre: "Ana" };\nconsole.log(u.direccion?.ciudad);\nconsole.log(u.apodo ?? "sin apodo");'),
+        c('Escribe `ciudad(u)`: devuelve la ciudad de `u.direccion`, o `"desconocida"` si no existe.', 'function ciudad(u) {\n  return u.direccion.ciudad;\n}', 'function ciudad(u) {\n  return u.direccion?.ciudad ?? "desconocida";\n}', { tests: [['ciudad({ direccion: { ciudad: "Quito" } })', 'Quito'], ['ciudad({})', 'desconocida']] }, 'El error «cannot read properties of undefined» es el más famoso de JavaScript. Así se evita.'),
+        r('console.log(0 || 5);\nconsole.log(0 ?? 5);', ['5 0', '0 0', '5 5', '0 5'], '`||` reemplaza también el 0. `??` solo reemplaza lo que falta.'),
+        T('Módulos', 'Un proyecto real se reparte en archivos. Uno **exporta** y otro **importa**.', { steps: ['En `cuentas.js`: `export const doble = (n) => n * 2;`', "En `app.js`: `import { doble } from './cuentas.js';`", 'En el HTML: `<script type="module" src="app.js">`'] }),
+        P([['export', 'comparte algo de un archivo'], ['import', 'lo trae a otro'], ['throw', 'lanza un error a propósito'], ['JSON.parse', 'convierte texto en objeto']])
+      ]]
+    ]],
+    ['asincrono', 'Esperar datos', 'Promesas, async/await y pedir información a internet.', [
+      ['Asíncrono', 'Algo que tarda no detiene al resto del programa.'],
+      ['Promesa', 'Un «te aviso cuando esté listo».'],
+      ['await', 'Espera el resultado de una promesa. Solo dentro de `async`.'],
+      ['fetch', 'Pide datos a una dirección de internet.']
+    ], [
+      ['Lo que tarda', 'learn', [
+        T('Como pedir comida', 'Pides en el restaurante y no te quedas inmóvil: conversas mientras la preparan. JavaScript hace igual: deja un encargo (la **promesa**) y sigue con lo demás.', { steps: ['`console.log("Pido")`', '`setTimeout(() => console.log("Llega"), 1000)`', '`console.log("Converso")`', 'Sale: Pido, Converso, Llega'] }),
+        Q('¿Qué sale primero? `setTimeout(() => console.log("A"), 0); console.log("B");`', ['B y después A', 'A y después B', 'Solo B', 'Las dos a la vez'], 'Aunque espere 0, el encargo va al final de la fila.'),
+        T('async y await', '`await` espera una promesa sin detener la página. La función que lo usa lleva `async`.', { steps: ['`async function cargar() {`', '`  const r = await fetch("/productos.json");`', '`  const datos = await r.json();`', '`  return datos;`', '`}`'] }),
+        O('Ordena el código para mostrar datos de internet', ['async function cargar() {', '  const r = await fetch("/notas.json");', '  const notas = await r.json();', '  mostrar(notas);', '}', 'cargar();'], 'Primero llega la respuesta, después se lee como JSON.', js),
+        G('Completa', '___ function cargar() {\n  const r = ___ fetch("/datos.json");\n  return r.json();\n}', ['async', 'await'], ['wait', 'then', 'sync'], 'Sin `async` no puedes usar `await`.', js)
+      ]],
+      ['Servidores y errores', 'practice', [
+        T('Hablar con un servidor', 'Una **API** es una puerta por la que un programa le pide datos a otro. Cada petición tiene un verbo y cada respuesta, un número.', { fig: { k: 'table', rows: [['Código', 'Significa'], ['200', 'todo bien'], ['404', 'no existe'], ['401', 'no has entrado'], ['500', 'falló el servidor']] } }),
+        P([['GET', 'leer'], ['POST', 'crear'], ['PUT', 'reemplazar'], ['DELETE', 'borrar']]),
+        Q('`fetch` recibe un 404. ¿Qué hace?', ['No da error: tienes que revisar `r.ok`', 'Lanza un error', 'Vuelve a intentar', 'Devuelve null'], '`fetch` solo falla si no hay conexión. Por eso se escribe `if (!r.ok) …`.'),
+        M('¿Qué deberías mostrar mientras llegan los datos y si fallan?', ['Un aviso de «Cargando…»', 'Un mensaje claro con botón para reintentar'], ['Una pantalla en blanco', 'El error técnico completo'], 'La red falla. Una buena app lo espera.'),
+        r('const texto = JSON.stringify({ a: 1 });\nconsole.log(texto);', ['{"a":1}', '{ a: 1 }', '[object Object]', 'a: 1'], 'Convierte un objeto en texto para poder enviarlo.'),
+        Q('¿Dónde **nunca** debes escribir una clave secreta?', ['En el JavaScript de la página', 'En una variable del servidor', 'En un gestor de contraseñas', 'En tu cabeza'], 'Cualquiera puede abrir el código de una página y leerla.')
+      ]]
+    ]],
+    ['proyectojs', 'Proyecto: lista de tareas', 'El proyecto clásico, por partes: datos, dibujo y memoria.', [
+      ['Estado', 'Los datos mandan. La página solo los muestra.'],
+      ['Dibujar', 'Una función que convierte los datos en HTML.'],
+      ['Guardar', '`localStorage` recuerda datos en el navegador.']
+    ], [
+      ['Los datos primero', 'learn', [
+        T('El estado manda', 'En vez de cambiar la página por todos lados, guarda todo en una lista (el **estado**) y ten **una** función que la dibuje. React y todos los demás nacieron de esta idea.', { steps: ['Cambia el estado', 'Vuelve a dibujar', 'Repite'] }),
+        c('Escribe `agregar(tareas, texto)`: devuelve una lista **nueva** con `{ texto, hecha: false }` al final.', 'function agregar(tareas, texto) {\n  \n}', 'function agregar(tareas, texto) {\n  return [...tareas, { texto, hecha: false }];\n}', { tests: [['agregar([], "leer").length', 1], ['agregar([], "leer")[0].texto', 'leer'], ['agregar([], "leer")[0].hecha', 'false']] }, '`{ texto }` es la forma corta de `{ texto: texto }`.'),
+        c('Escribe `marcar(tareas, i)`: devuelve la lista con la tarea `i` cambiada (hecha ↔ no hecha).', 'function marcar(tareas, i) {\n  \n}', 'function marcar(tareas, i) {\n  return tareas.map((t, k) => (k === i ? { ...t, hecha: !t.hecha } : t));\n}', { tests: [['marcar([{ hecha: false }, { hecha: false }], 1)[1].hecha', 'true'], ['marcar([{ hecha: false }, { hecha: false }], 1)[0].hecha', 'false']] }, '`map` también te da la posición como segundo dato.'),
+        c('Escribe `pendientes(tareas)`: cuántas faltan.', 'function pendientes(tareas) {\n  \n}', 'function pendientes(tareas) {\n  return tareas.filter((t) => !t.hecha).length;\n}', { tests: [['pendientes([{ hecha: true }, { hecha: false }])', 1], ['pendientes([])', 0]] }, 'Ya tienes toda la lógica.')
+      ]],
+      ['Dibujar y recordar', 'practice', [
+        t('De datos a HTML', 'Con `map` y plantillas conviertes cada tarea en una línea de HTML, y `join` las pega.', 'const tareas = [{ texto: "leer" }, { texto: "correr" }];\nconst html = tareas.map((t) => `<li>${t.texto}</li>`).join("");\nconsole.log(html);'),
+        c('Escribe `dibujar(tareas)`: devuelve un `<li>` por tarea; si está hecha, con ✓ delante. Ejemplo: `<li>✓ leer</li>`.', 'function dibujar(tareas) {\n  \n}', 'function dibujar(tareas) {\n  return tareas.map((t) => `<li>${t.hecha ? "✓ " : ""}${t.texto}</li>`).join("");\n}', { tests: [['dibujar([{ texto: "leer", hecha: true }])', '<li>✓ leer</li>'], ['dibujar([])', '']] }, 'Datos que entran, página que sale.'),
+        Q('Un usuario escribe `<img onerror=…>` como tarea y la metes con `innerHTML`. ¿Qué pasa?', ['Podría ejecutar código en la página', 'Nada', 'Se ve una foto', 'Se borra la lista'], 'Se llama XSS. Para textos de personas usa `textContent`, que nunca ejecuta nada.'),
+        T('Que no se pierda', '`localStorage` guarda textos en el navegador, aunque cierres la página.', { steps: ['Guardar: `localStorage.setItem("tareas", JSON.stringify(tareas))`', 'Leer: `JSON.parse(localStorage.getItem("tareas") ?? "[]")`'] }),
+        Q('¿Por qué hace falta `JSON.stringify` para guardar?', ['`localStorage` solo guarda textos', 'Para que sea secreto', 'Para que ocupe menos', 'No hace falta'], 'Sin convertir, guardarías "[object Object]".'),
+        O('Ordena lo que pasa al agregar una tarea', ['La persona pulsa «Agregar»', 'Se crea la lista nueva', 'Se guarda en localStorage', 'Se vuelve a dibujar'], 'Este ciclo mueve casi todas las apps que usas.')
+      ]]
     ]]
   ]
 });

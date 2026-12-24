@@ -118,6 +118,8 @@ export function useProgress(storageKey, userId, courseId) {
       });
     },
     review(id, ok) { setState((s) => ({ ...s, seen: schedule(s.seen, id, ok) })); },
+    // Certificado del curso: viaja con el progreso (seen._cert) y no se pierde si el curso crece después.
+    certify(name) { setState((s) => ({ ...s, seen: { ...s.seen, _cert: { d: s.seen._cert?.d || today(), n: name ?? s.seen._cert?.n ?? '' } } })); },
     learnWord(term) { setState((s) => (s.seen._w?.includes(term) ? s : { ...s, seen: { ...s.seen, _w: [...(s.seen._w || []), term] } })); },
     addMistake(id, legacyId) {
       setState((s) => {

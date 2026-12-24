@@ -32,7 +32,7 @@ const Meta = ({ done, totalLessons, pct }) => <span className="meta">
   <span>{done}/{totalLessons}</span>
 </span>;
 
-export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam, news, onNews, onLeaveClass, onSignOut }) {
+export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onTeach, onRemove, userId, exams = [], onOpenExam, news, onNews, onLeaveClass, shelf, onSignOut }) {
   const wallet = useWallet();
   const [hello] = useState(() => deal('outfit'));
   const [open, setOpen] = useState(null); // área abierta para elegir ruta
@@ -170,7 +170,7 @@ export default function SubjectPicker({ courses, onSelect, onImport, onJoin, onT
           <div className="course-grid">{courses.filter((c) => c.group === open.id).map((c) => courseCard(c))}</div>
         </main>
       </div></div>}
-      {account && <div className="layer"><AccountModal courseList={courses} sound onRemoveCourse={onRemove} onLeaveClass={onLeaveClass} onNews={onNews} onClose={() => setAccount(false)} onSignOut={onSignOut} /></div>}
+      {account && <div className="layer"><AccountModal courseList={courses} sound shelf={shelf} onRemoveCourse={onRemove} onLeaveClass={onLeaveClass} onNews={onNews} onClose={() => setAccount(false)} onSignOut={onSignOut} /></div>}
       {removing && <RemoveCourseDialog course={removing} onKeep={() => setRemoving(null)} onRemove={() => { onRemove(removing.id); setRemoving(null); playSound('tap', true); }} />}
     </div>
   );

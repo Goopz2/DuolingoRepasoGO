@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import Icon from '../Icon';
+import Figure from './Figure';
 import Speech from '../Speech';
 import Rich, { Code } from '../Rich';
 import { canSpeak, speak } from '../../lib/speech';
@@ -19,6 +20,7 @@ export default function WriteQuestion({ item, value, onChange, onEnter, locked, 
   return <>
     <h1 className="challenge-title">{item.listen ? 'Escribe lo que oyes' : item.numeric ? 'Resuelve' : 'Escribe la respuesta'}</h1>
     {item.listen ? <Listen text={item.listen} /> : <Speech ok={ok} text={item.q}><Rich links={links}>{item.q}</Rich></Speech>}
+    {item.fig && <Figure fig={item.fig} />}
     {item.code && <Code lang={item.lang}>{item.code}</Code>}
     <input
       ref={box} className={`input write-box ${ok == null ? '' : ok ? 'is-correct' : 'is-wrong'}`} value={value || ''} disabled={locked}

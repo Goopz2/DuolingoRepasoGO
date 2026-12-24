@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import { MyAvatar, avatarLabel, normalizeAvatarKey } from './Avatar';
 import { Banner } from '../features/shop/art';
@@ -13,15 +13,21 @@ import { levelInfo } from '../lib/level';
 import { liveStreak } from '../lib/streak';
 import streakIcon from '../assets/stats/streak.svg';
 import CourseFlag from './CourseFlag';
+import DeleteAccountDialog from './DeleteAccountDialog';
+import TrophyShelf from '../features/certificate/TrophyShelf';
+import { useBackClose } from '../hooks/useBackClose';
+
+const Certificate = lazy(() => import('../features/certificate/Certificate'));
 
 function localRows(userId, courseList) {
   return courseList.map((c) => {
     const s = readLocalProgress(ensureScopedProgress(c.progressKey, userId));
-    return { course_id: c.id, xp: s.xp, streak: liveStreak(s.streak, s.lastDate), lesson_done: s.lessonDone };
+    return { course_id: c.id, xp: s.xp, streak: liveStreak(s.streak, s.lastDate), lesson_done: s.lessonDone, cert: s.seen?._cert };
   });
 }
 
-export default function AccountModal({ courseList, sound, onToggleSound, onRemoveCourse, onLeaveClass, onNews, onClose, onSignOut }) {
+// shelf: muestra también los trofeos sin ganar. Sin él, solo salen los ganados.
+export default function AccountModal({ courseList, sound, shelf, onToggleSound, onRemoveCourse, onLeaveClass, onNews, onClose, onSignOut }) {
   const wallet = useWallet();
   const { user, profile, updateProfile, sendPasswordReset } = useAuth();
   const [rows, setRows] = useState(() => localRows(user.id, courseList));
@@ -32,12 +38,16 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
   const [avatarBg, setAvatarBg] = useState(profile?.avatar_bg || '#74A7D6');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [leaving, setLeaving] = useState(false); // pregunta antes de borrar la cuenta
+  useBackClose(leaving, () => setLeaving(false));
+  const [diploma, setDiploma] = useState(null); // curso cuyo certificado se está viendo
+  useBackClose(Boolean(diploma), () => setDiploma(null));
   const face = useRef(null); // adonde vuela la medalla al ponérsela
 
   useEffect(() => {
     if (!supabaseConfigured || !user?.id) return undefined;
     let live = true;
-    supabase.from('progress').select('course_id,xp,streak,last_date,lesson_done').eq('user_id', user.id).then(({ data }) => {
+    supabase.from('progress').select('course_id,xp,streak,last_date,lesson_done,cert:seen->_cert').eq('user_id', user.id).then(({ data }) => {
       if (live && data) setRows((local) => local.map((r) => { const d = data.find((x) => x.course_id === r.course_id); return d ? { ...d, streak: liveStreak(d.streak, d.last_date) } : r; }));
     });
     return () => { live = false; };
@@ -55,6 +65,8 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
     completed: rows.reduce((a, r) => a + (Array.isArray(r.lesson_done) ? r.lesson_done.length : 0), 0)
   }), [rows]);
   const level = levelInfo(wallet.totalXp);
+  const certs = courseList.filter((c) => !c.custom && !c.classId).map((c) => [c, rows.find((r) => r.course_id === c.id)?.cert]);
+  const won = certs.filter(([, cert]) => cert).length;
 
   async function save() {
     setBusy(true);
@@ -125,6 +137,11 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
 
       <MedalStrip sound={sound} target={() => face.current} onStudy={onClose} />
 
+      {(shelf || won > 0) && <>
+        <h2 className="section-label shelf-title">Tus trofeos <span>{won} de {certs.length}</span></h2>
+        <TrophyShelf items={shelf ? certs : certs.filter(([, cert]) => cert)} onOpen={(c, cert) => setDiploma([c, cert])} />
+      </>}
+
       <h2 className="section-label">Tu progreso por curso</h2>
       <section className="course-progress-list">
         {courseList.map((c) => {
@@ -162,6 +179,9 @@ export default function AccountModal({ courseList, sound, onToggleSound, onRemov
       </div>
       {message && <p className={`alert ${message.type}`} style={{ marginBottom: 16 }}>{message.text}</p>}
       <button className="btn btn-outline btn-wide is-muted" onClick={onSignOut}><Icon name="logout" size={18} /> Cerrar sesión</button>
+      <p className="account-end"><a href="/privacidad.html">Política de privacidad</a><button type="button" onClick={() => setLeaving(true)}>Borrar mi cuenta</button></p>
     </main>
+    {diploma && <div className="layer"><Suspense fallback={null}><Certificate course={diploma[0]} cert={diploma[1]} profileName={profile?.display_name} sound={sound} onClose={() => setDiploma(null)} /></Suspense></div>}
+    {leaving && <DeleteAccountDialog user={user} onKeep={() => setLeaving(false)} />}
   </div>;
 }

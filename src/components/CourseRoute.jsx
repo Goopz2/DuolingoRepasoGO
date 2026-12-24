@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import CourseUnit from './CourseUnit';
 import guideBookIcon from '../assets/guidebook.svg';
 
-export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFor, onLesson, onGuide, onReview }) {
+export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFor, onLesson, onGuide, onReview, children }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const bannerRef = useRef(null);
   const rafRef = useRef(0);
@@ -66,7 +66,9 @@ export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFo
 
       {modules.map((module, index) => {
         const previous = modules.slice(0, index).flatMap((m) => lessonDefs[m.id]);
-        const unlocked = previous.every((lesson) => lessonDone.includes(lesson.id));
+        // Si ya avanzó en esta unidad o en una posterior, sigue abierta aunque el curso haya crecido por el medio.
+        const beenHere = modules.slice(index).some((m) => lessonDefs[m.id].some((l) => lessonDone.includes(l.id)));
+        const unlocked = beenHere || previous.every((lesson) => lessonDone.includes(lesson.id));
         return (
           <CourseUnit
             key={module.id}
@@ -82,6 +84,7 @@ export default function CourseRoute({ modules, lessonDefs, lessonDone, masteryFo
           />
         );
       })}
+      {children}
     </div>
   );
 }

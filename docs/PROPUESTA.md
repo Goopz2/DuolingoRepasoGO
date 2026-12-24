@@ -38,7 +38,8 @@ Antes de cobrar hace falta:
 
 - [ ] Pasar la IA a un plan de pago. El plan gratuito de Gemini permite a Google usar los textos para mejorar sus productos, y un material de clase no siempre se puede compartir así.
 - [ ] Revisar los planes de Supabase y Vercel. El plan gratuito de Vercel es solo para uso personal, no comercial.
-- [ ] Poner un límite de materias por usuario, para que el gasto en IA no se dispare.
+- [x] Límite diario de IA por persona (`supabase/5_cuentas.sql`), para que el gasto no se dispare.
+- [ ] Copias de seguridad cada semana con `npm run copia`.
 - [ ] Tener términos de servicio y un acuerdo de datos con la institución.
 - [ ] Definir quién responde las dudas y en qué plazo.
 

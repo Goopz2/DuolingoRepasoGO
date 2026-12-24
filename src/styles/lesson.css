@@ -23,7 +23,7 @@
 .lesson-stat svg { width: 26px; height: 26px; }
 
 .lesson-main { display: flex; justify-content: center; padding: 16px 16px 24px; }
-.lesson-stage { width: 100%; max-width: 860px; display: grid; align-content: start; gap: 20px; animation: slide-up .22s ease-out; }
+.lesson-stage { width: 100%; max-width: 860px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 20px; animation: slide-up .22s ease-out; }
 .combo-tag {
   display: inline-flex;
   align-items: center;

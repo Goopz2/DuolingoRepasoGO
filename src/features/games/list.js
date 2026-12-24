@@ -12,7 +12,7 @@ export const GAMES = [
   { id: 'chess', name: 'Juega contra Punch', text: 'Una partida de ajedrez completa, en tres niveles.', icon: 'knight', tone: '#58a700', unit: 'victorias', for: ['chess'], when: () => true },
   { id: 'squares', name: 'Encuentra la casilla', text: 'Te digo e4, tú la tocas. Tienes 45 segundos.', icon: 'target', tone: 'var(--color-spark-blue)', unit: 'casillas', for: ['chess'], when: () => true },
   { id: 'lab', name: 'Taller de código', text: 'Escribe lo que quieras en Python, JavaScript, HTML o SQL y ejecútalo.', icon: 'code', tone: '#7c4dff', for: ['logic', 'python', 'javascript', 'web', 'sql'], when: () => true },
-  { id: 'mental', name: 'Cálculo mental', text: 'Operaciones rápidas que se complican mientras aciertas.', icon: 'sigma', tone: '#2b70c9', unit: 'aciertos', for: ['algebra', 'calculus'], when: () => true },
+  { id: 'mental', name: 'Cálculo mental', text: 'Operaciones rápidas que se complican mientras aciertas.', icon: 'sigma', tone: '#2b70c9', unit: 'aciertos', for: ['arithmetic', 'fractions', 'algebra', 'calculus'], when: () => true },
   { id: 'ear', name: 'Oído rápido', text: 'Escucha una palabra en inglés y elige qué significa.', icon: 'ear', tone: '#ff6b9d', unit: 'aciertos', for: ['english'], when: () => canSpeak() }
 ];
 export const gamesFor = (course) => {

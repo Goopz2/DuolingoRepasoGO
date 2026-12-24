@@ -18,7 +18,7 @@
 .term-card .term-example, .word-list .term-example { margin-top: 6px; color: var(--text-body); font-weight: 600; }
 
 /* ---------- Código ---------- */
-.inline-code { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--color-spark-blue) 11%, #fff); color: #24566f; font-family: var(--mono); font-size: .88em; font-weight: 700; overflow-wrap: anywhere; }
+.inline-code { overflow-wrap: anywhere; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--color-spark-blue) 11%, #fff); color: #24566f; font-family: var(--mono); font-size: .88em; font-weight: 700; overflow-wrap: anywhere; }
 .code-block { margin: 0; min-width: 0; border: 2px solid var(--swan); border-radius: var(--radius-card); background: var(--surface-soft); overflow: hidden; }
 .code-block figcaption { padding: 8px 16px; border-bottom: 2px solid var(--swan); color: var(--text-body); font-weight: 800; font-size: var(--text-caption); }
 .code-block pre, .code-editor pre, .code-editor textarea { margin: 0; padding: 16px; font-family: var(--mono); font-size: 16px; font-weight: 500; line-height: 1.6; letter-spacing: 0; tab-size: 4; }
@@ -30,7 +30,7 @@
 .hl-num { color: #c05600; }
 .hl-com { color: #6f7d8a; font-style: italic; }
 .mono { font-family: var(--mono); font-size: .95em; }
-.tile.is-code { font-family: var(--mono); white-space: pre; }
+.tile.is-code { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; min-width: 0; max-width: 100%; }
 
 .code-task { display: grid; gap: 16px; }
 .code-brief p { margin-top: 8px; color: var(--text-strong); font-weight: 700; line-height: 1.5; }
@@ -64,6 +64,7 @@
 
 /* ---------- Matemáticas ---------- */
 .math { font-family: Cambria, 'STIX Two Math', Georgia, 'Times New Roman', serif; font-size: 1.12em; font-weight: 600; white-space: nowrap; }
+@media (max-width: 420px) { .math { white-space: normal; } } /* las sumas largas bajan de línea entre términos */
 .math sup, .math sub { font-size: .7em; line-height: 0; }
 .m-frac { display: inline-grid; justify-items: center; vertical-align: middle; margin: 0 .15em; font-size: .86em; line-height: 1.15; }
 .m-frac > span { padding: .05em .3em; }
@@ -285,7 +286,7 @@
 /* Recorrido de la primera vez */
 .is-tour { z-index: 3; border-radius: var(--radius-card); box-shadow: 0 0 0 8px #fff, 0 0 0 11px var(--color-spark-blue); }
 .lab-tip::before { content: ''; position: absolute; left: 50%; top: -9px; width: 16px; height: 16px; background: #fff; transform: translateX(-50%) rotate(45deg); box-shadow: -2px -2px 0 0 var(--swan); }
-.lab-tip { position: absolute; z-index: 4; left: 50%; top: calc(100% + 22px); transform: translateX(-50%); width: min(340px, calc(100% - 16px)); display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(20, 30, 45, .22), 0 0 0 2px var(--swan); animation: pop-in .18s ease-out; }
+.lab-tip { position: absolute; z-index: 4; left: 50%; top: calc(100% + 22px); translate: -50%; width: min(340px, calc(100% - 16px)); display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(20, 30, 45, .22), 0 0 0 2px var(--swan); animation: pop-in .18s ease-out; }
 .lab-tip p { color: var(--text-strong); font-weight: 800; line-height: 1.4; }
 .lab-tip-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
@@ -299,3 +300,16 @@
   .lab-lesson { position: sticky; top: 0; }
 }
 @media (min-width: 1700px) { .lab { gap: 44px; } }
+
+/* Dibujos de matemáticas */
+.figure { display: grid; justify-items: center; gap: 10px; margin: 0; padding: 16px; border: 2px solid var(--swan); border-radius: var(--radius-card); background: #fff; min-width: 0; }
+.figure > svg { width: min(100%, var(--fw, 340px), calc(34 * var(--vh) * var(--fr, 1.1))); height: auto; overflow: visible; }
+.teach .figure > svg { width: min(100%, var(--fw, 340px), calc(46 * var(--vh) * var(--fr, 1.1))); }
+.figure text { font-family: var(--font-feather); }
+.figure input { width: 100%; height: 36px; margin: 0; accent-color: #1480b8; touch-action: pan-y; }
+.fig-table { overflow-x: auto; border: 2px solid var(--swan); border-radius: var(--radius-card); background: #fff; }
+.fig-table table { width: 100%; border-collapse: collapse; font-weight: 700; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.fig-table :is(th, td) { padding: 9px 14px; text-align: center; border-bottom: 2px solid var(--swan); }
+.fig-table th { background: var(--blue-wash); color: #0b6d9c; font-weight: 800; }
+.fig-table tr:last-child td { border-bottom: 0; }
+@media (max-width: 767px) { .figure { padding: 12px; } .teach:has(.figure, .fig-table) { gap: 14px; } }

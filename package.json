@@ -1,7 +1,7 @@
 {
   "name": "repaso-go",
   "private": true,
-  "version": "24.20.0",
+  "version": "25.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173 --strictPort",
@@ -9,6 +9,8 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort",
     "mascot": "node scripts/mascot-sheet.mjs",
     "validate:data": "node scripts/validate-data.mjs",
+    "copia": "node scripts/copia.mjs",
+    "copia:clave": "node scripts/copia-clave.mjs && node scripts/copia.mjs",
     "check": "npm run validate:data && npm run build"
   },
   "dependencies": {

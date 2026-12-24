@@ -13,14 +13,18 @@
 //   { step: "module",  title, module: { title, desc, notes }, slides: [{ page, text }] }
 import { generateModule, generateOutline, provider } from '../lib/courseGenerator.mjs';
 import { GenerationError } from '../lib/errors.mjs';
-import { userFromRequest } from '../lib/auth.mjs';
+import { takeAiTurn, userFromRequest } from '../lib/auth.mjs';
 
 const MAX_INPUT_CHARS = 150_000;
+const COURSE_CALLS = 11; // un esquema y hasta 10 módulos
 
 const json = (status, body) => new Response(JSON.stringify(body), {
   status,
   headers: { 'Content-Type': 'application/json; charset=utf-8' }
 });
+
+// Cada persona tiene un cupo diario, para que nadie gaste la IA de todos.
+const OUT_OF_TURNS = 'Llegaste al límite de hoy para crear con IA. Mañana puedes seguir.';
 
 const validSlides = (slides) => Array.isArray(slides) && slides.every((s) => Number.isInteger(s?.page) && typeof s?.text === 'string');
 
@@ -46,10 +50,12 @@ export default async (request) => {
     if (body.step === 'outline') {
       const sources = Array.isArray(body.sources) ? body.sources.filter((s) => validSlides(s?.slides)) : [];
       if (!sources.some((s) => s.slides.length)) return json(400, { error: 'No llegaron diapositivas con texto.' });
+      if (!await takeAiTurn(request, COURSE_CALLS)) return json(429, { error: OUT_OF_TURNS, retryable: false });
       return json(200, { data: await generateOutline({ title, sources }) });
     }
     if (body.step === 'module') {
       if (!body.module?.title || !validSlides(body.slides)) return json(400, { error: 'Faltan el módulo o sus diapositivas.' });
+      if (!await takeAiTurn(request)) return json(429, { error: OUT_OF_TURNS, retryable: false });
       return json(200, { data: await generateModule({ title, module: body.module, slides: body.slides }) });
     }
     return json(400, { error: 'Paso desconocido.' });
