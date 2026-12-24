@@ -160,7 +160,7 @@ export default function MainApp() {
   if (authLoading) return <SplashScreen />;
   const resetRequested = new URLSearchParams(window.location.search).get('reset') === '1' || authEvent === 'PASSWORD_RECOVERY';
   if (user && resetRequested) return <PasswordRecovery />;
-  const newsPage = (canCreate) => <Suspense fallback={<SplashScreen />}><News canCreate={canCreate} onClose={() => go({ course: selectedCourseId })} onCreate={() => go({ panel: 'aporte-nuevo' })} /></Suspense>;
+  const newsPage = (canCreate) => <Suspense fallback={<SplashScreen />}><News canCreate={canCreate} onClose={() => go({ course: selectedCourseId })} onCreate={() => go({ panel: 'aporte-nuevo' })} onCourse={(id) => go({ course: id })} /></Suspense>;
   if (!user) return news ? newsPage(true) : <Login />;
   if (!cloudReady) return <SplashScreen text="Sincronizando tu progreso" />;
 

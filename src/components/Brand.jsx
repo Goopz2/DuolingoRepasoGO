@@ -1,7 +1,5 @@
-import face from '../assets/illustrations/meto-face.svg';
-
 export function BrandMark({ className = 'brand-mark' }) {
-  return <img className={className} src={face} alt="" />;
+  return <img className={className} src="/app-icon.svg" alt="" />;
 }
 
 export default function Brand({ size = '', onClick, light = false }) {

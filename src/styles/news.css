@@ -2,23 +2,23 @@
    Novedades (features/news): tarjeta en «Cursos» y presentación a pantalla completa
    ========================================================= */
 .news-card { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 18px; padding: 16px 58px 18px 18px; border: 2px solid var(--blue-edge); border-bottom-width: 5px; border-radius: 20px; background: var(--blue-wash); }
-.news-card-art { display: flex; align-items: flex-end; }
-.news-card-art .avatar { margin-left: -24px; }
+.news-card-art { width: 104px; }
 .news-card small { font-weight: 900; font-size: 14px; color: #0b76ab; }
 .news-card h2 { font-weight: 900; font-size: 21px; line-height: 1.2; color: var(--text-strong); }
 .news-card p { font-weight: 700; color: #5e6166; }
 .news-card .icon-btn { position: absolute; right: 6px; top: 6px; color: #4c86a3; }
 @media (max-width: 700px) {
   .news-card { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 14px; }
-  .news-card-art { zoom: .74; }
+  .news-card-art { width: 84px; }
   .news-card h2 { padding-right: 18px; font-size: 19px; text-wrap: balance; }
   .news-card p { font-size: 16px; line-height: 1.35; text-wrap: pretty; }
   .news-card .btn { grid-column: 1 / -1; margin-top: 8px; }
 }
 
 .news { min-height: calc(100 * var(--dvh)); display: flex; flex-direction: column; --tint: #fff3c7; background: var(--tint); transition: background-color .35s ease-out; overflow-x: clip; }
-.news.is-1 { --tint: #ddf4ff; }
-.news.is-2 { --tint: #e2ffcc; }
+.news.is-trophy, .news.is-faces { --tint: #ddf4ff; }
+.news.is-math { --tint: #f3e8ff; }
+.news.is-teacher { --tint: #e2ffcc; }
 .news-head { display: flex; align-items: center; gap: 12px; width: min(100%, 1080px); margin: 0 auto; padding: calc(10px + var(--safe-top)) 16px 0; }
 .news-head .icon-btn { color: #5e6166; }
 .news-head nav { flex: 1; display: flex; gap: 8px; }
@@ -40,6 +40,26 @@
 
 .news-fit { position: relative; min-height: 0; }
 .news-fit > div { position: absolute; left: 50%; top: 50%; transform: scale(var(--k, 1)); user-select: none; -webkit-user-select: none; text-align: left; }
+
+/* Trofeo: cae al abrir; después salta con cada toque */
+.news-trophy { position: relative; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 24px; background: none; cursor: pointer; touch-action: manipulation; }
+.news-trophy:focus-visible { outline: 3px solid var(--blue-ink); outline-offset: -4px; }
+.news-trophy .trophy { position: absolute; inset: 0; width: 100%; height: 100%; }
+.news-trophy:not(.is-still) .tr-statue { animation: news-drop .7s both; }
+.news-trophy .tr-sky path { fill: var(--color-bee-yellow, #ffc800); stroke: var(--color-bee-yellow, #ffc800); }
+.news-paper { align-self: center; justify-self: center; width: min(100%, 620px, calc(48 * var(--svh) * 1.41)); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(20, 60, 90, .18); animation: news-in .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+.news-paper svg { display: block; width: 100%; height: auto; }
+@keyframes news-drop { 0% { opacity: 0; transform: translateY(-900px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 20% { opacity: 1; } 50% { transform: none; animation-timing-function: ease-out; } 64% { transform: scale(1.09, .9); } 82% { transform: scale(.97, 1.03); } 100% { transform: none; } }
+
+/* Escalera de matemática */
+.news-stairs button { position: absolute; bottom: 0; display: flex; justify-content: center; align-items: flex-end; padding: 0 0 26px; border: 0; border-radius: 18px; background: var(--course); box-shadow: inset 0 9px 0 rgba(255, 255, 255, .3); color: #fff; cursor: pointer; transform-origin: 50% 100%; animation: news-grow .5s calc(var(--n) * 60ms) cubic-bezier(.3, 1.3, .5, 1) both; }
+.news-stairs button:focus-visible { outline: 4px solid var(--text-strong); outline-offset: -6px; }
+.news-stairs svg { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); }
+.news-stairs button[aria-pressed="true"] > svg { transform: scale(1.25); }
+.news-climber { position: absolute; left: 0; bottom: -6px; width: 132px; pointer-events: none; transition: transform .52s cubic-bezier(.4, 0, .3, 1); }
+.news-climber > span { display: block; transform-origin: 50% 90%; }
+.news-climber .mascot { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes news-grow { from { transform: scaleY(0); } }
 
 /* Medallas: todas nacen del centro, detrás de la que despierta */
 .news-medals > * { position: absolute; left: 0; top: 0; }

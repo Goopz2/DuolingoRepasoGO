@@ -1,13 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import Gem from '../../components/Gem';
 import Mascot from '../../components/Mascot';
 import { Avatar, MyAvatar, avatarLabel, avatarOptions, normalizeAvatarKey } from '../../components/Avatar';
+import { CourseIcon } from '../../components/CourseFlag';
 import { useAuth } from '../../contexts/AuthContext';
 import { useWallet } from '../../contexts/WalletContext';
+import { courseList } from '../../data/courses';
 import { levelInfo } from '../../lib/level';
 import { playSound } from '../../utils/audio';
 import { FACES } from '../avatars/faces';
+import TrophyArt from '../certificate/TrophyArt';
+import { diploma } from '../certificate/diploma';
+import { leap } from '../certificate/leap';
 import { Medal } from '../medals/Medal';
 import MedalRoom from '../medals/MedalRoom';
 import { calm } from '../medals/toss';
@@ -15,15 +20,15 @@ import { medalState } from '../medals/state';
 import { AVATARS as EXCLUSIVE, BADGES } from '../shop/catalog';
 import { markNewsSeen } from './seen';
 
-// Novedades: tres láminas que se tocan. Sirve con cuenta (?novedades desde la app) y sin ella (enlace para compartir).
+// Novedades: láminas que se tocan, lo más nuevo primero. Sirve con cuenta (?novedades desde la app) y sin ella (enlace para compartir).
 // canCreate: si la cuenta tiene el creador de aportes; sin él, esa lámina no sale.
-export default function News({ canCreate, onClose, onCreate }) {
+export default function News({ canCreate, onClose, onCreate, onCourse }) {
   const { user } = useAuth();
-  const slides = canCreate ? [MedalSlide, AvatarSlide, TeacherSlide] : [MedalSlide, AvatarSlide];
+  const slides = canCreate ? [...SLIDES, ['teacher', TeacherSlide]] : SLIDES;
   const [at, setAt] = useState(0);
   const root = useRef(null);
   const last = at >= slides.length - 1;
-  const Slide = slides[at];
+  const [kind, Slide] = slides[at];
 
   useEffect(() => { if (user) markNewsSeen(user.id); }, [user?.id]);
   useEffect(() => {
@@ -45,12 +50,12 @@ export default function News({ canCreate, onClose, onCreate }) {
     if (last) { onClose(); return; }
     setAt(at + 1); window.scrollTo({ top: 0 });
   }
-  return <div className={`news is-${at}`} ref={root}>
+  return <div className={`news is-${kind}`} ref={root}>
     <header className="news-head">
       <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar novedades"><Icon name="close" size={26} /></button>
       <nav aria-label="Novedades">{slides.map((_, n) => <button type="button" key={n} className={n <= at ? 'is-on' : ''} aria-label={`Novedad ${n + 1} de ${slides.length}`} aria-current={n === at ? 'step' : undefined} onClick={() => setAt(n)}><i /></button>)}</nav>
     </header>
-    <Slide key={at} next={next} end={last ? (user ? 'Listo' : 'Empieza ahora') : 'Continuar'} onCreate={onCreate} />
+    <Slide key={at} next={next} end={last ? (user ? 'Listo' : 'Empieza ahora') : 'Continuar'} onCreate={onCreate} onCourse={onCourse} />
   </div>;
 }
 
@@ -81,7 +86,56 @@ function Fit({ w, h, children, className = '', ...rest }) {
 
 const hop = (el) => !calm() && el.animate([{ transform: 'none' }, { transform: 'scale(1.14, .84)', offset: 0.2 }, { transform: 'translateY(-26px) scale(.94, 1.1) rotate(-8deg)', offset: 0.48 }, { transform: 'scale(1.08, .9)', offset: 0.78 }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
 
-/* ---------- 1. Medallas ---------- */
+/* ---------- Trofeos y certificado ---------- */
+const PLATES = ['arithmetic', 'python', 'english', 'chess', 'geometry', 'javascript', 'fractions'].map((id) => courseList.find((c) => c.id === id));
+const TODAY = new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
+
+// Cada toque: Punch salta y la placa cambia de curso.
+function TrophySlide({ next, end }) {
+  const [n, setN] = useState(0);
+  const [paper, setPaper] = useState(false);
+  const box = useRef(null);
+  const course = PLATES[n % PLATES.length];
+  const art = useMemo(() => (paper ? diploma({ name: 'Tu nombre', course, date: TODAY }) : ''), [paper, course]);
+  useLayoutEffect(() => { if (n && !paper && !calm()) leap(box.current, n % 3 === 0); }, [n]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return <Page
+    title={paper ? 'Y un certificado con tu nombre' : 'Gana a Punch de oro'}
+    stage={paper
+      ? <div className="news-paper" role="img" aria-label={`Muestra del certificado de ${course.name}`} dangerouslySetInnerHTML={{ __html: art }} />
+      : <button type="button" className={`news-trophy ${n ? 'is-still' : ''}`} ref={box} onClick={() => { playSound('tap', true); setN(n + 1); }} aria-label={`Trofeo de ${course.shortName}. Tócalo para ver el de otro curso`}><TrophyArt course={course} live sky /></button>}
+    main={<button type="button" className="btn" onClick={next}>{end}</button>}
+    second={<button type="button" className="btn btn-ghost" onClick={() => { playSound('tap', true); setPaper(!paper); }}>{paper ? 'Ver el trofeo' : 'Ver el certificado'}</button>}
+  >
+    <p>{paper ? 'Se descarga como imagen para que lo guardes o lo presumas.' : 'Termina un curso y es tuyo. Tócalo: hay uno por cada curso.'}</p>
+  </Page>;
+}
+
+/* ---------- Matemática desde cero ---------- */
+const MATH = courseList.filter((c) => c.group === 'math');
+const STEP = 520 / MATH.length;
+
+// Escalera de cursos: Punch salta al escalón que se toca.
+function MathSlide({ next, end, onCourse }) {
+  const { user } = useAuth();
+  const [n, setN] = useState(0);
+  const punch = useRef(null);
+  const course = MATH[n];
+  function climb(i) { playSound('tap', true); setN(i); if (i !== n) hop(punch.current); }
+  return <Page
+    title={`Matemática desde cero, en ${MATH.length} pasos`}
+    stage={<Fit w={520} h={540} className="news-stairs" role="group" aria-label="Cursos de matemática">
+      {MATH.map((c, i) => <button type="button" key={c.id} aria-pressed={i === n} aria-label={c.name} onClick={() => climb(i)} style={{ '--course': c.color, '--n': i, left: i * STEP + 2, width: STEP - 4, height: 104 + i * 45 }}><CourseIcon course={c} size={36} /></button>)}
+      <div className="news-climber" style={{ transform: `translate(${(n + 0.5) * STEP - 66}px, ${-(104 + n * 45)}px)` }}><span ref={punch}><Mascot clip="wave" /></span></div>
+    </Fit>}
+    main={<button type="button" className="btn" onClick={next}>{end}</button>}
+    second={user && onCourse && <button type="button" className="btn btn-ghost" onClick={() => onCourse(course.id)}>Ir a {course.shortName}</button>}
+  >
+    <p><b>{course.shortName}.</b> {course.description}</p>
+  </Page>;
+}
+
+/* ---------- Medallas ---------- */
 const PACK = [[100, 104, -8], [262, 84, 3], [420, 106, 8], [88, 270, 6], [260, 266, 0], [434, 276, -7], [104, 438, -5], [266, 448, 5], [424, 444, 8]];
 const ORDER = [1, 2, 3, 4, 0, 5, 6, 7, 8]; // el pollito va al centro: es el que se despierta
 const HERO = 4;
@@ -112,7 +166,7 @@ function MedalSlide({ next, end }) {
   </>;
 }
 
-/* ---------- 2. Personajes ---------- */
+/* ---------- Personajes ---------- */
 const TINTS = ['#89C2FF', '#FFD166', '#F29CC2', '#77D7D2', '#C7A6FF', '#FFB86B', '#8ED081'];
 const ALL = [...avatarOptions, ...Object.keys(FACES).filter((id) => id.startsWith('x-'))];
 
@@ -147,7 +201,7 @@ function AvatarSlide({ next, end }) {
   </Page>;
 }
 
-/* ---------- 3. Aportes para profesores ---------- */
+/* ---------- Aportes para profesores ---------- */
 const GRADES = [['cat', '#FFD166', 'Sofía', '10'], ['dog', '#89C2FF', 'Mateo', '9'], ['rabbit', '#F29CC2', 'Lucía', '8,5']];
 
 function TeacherSlide({ next, end, onCreate }) {
@@ -166,3 +220,5 @@ function TeacherSlide({ next, end, onCreate }) {
     <p>Arma las preguntas, comparte el enlace y la app califica sola.</p>
   </Page>;
 }
+
+const SLIDES = [['trophy', TrophySlide], ['math', MathSlide], ['medals', MedalSlide], ['faces', AvatarSlide]];
