@@ -1,15 +1,70 @@
-// Profundidad de cada actuación: cuánto gira el torso (yw, en grados) y cuánto se acerca cada mano (lz, rz).
-// Va aparte para no tocar las claves: [segundo, canales de Punch]. El peluche la hereda cuando copia a Punch.
+// Profundidad de cada actuación: cuánto gira el torso (yw, en grados), cuánto se acerca cada mano (lz, rz) y la cabeza (hz),
+// y qué tan lejos está el peluche (k). Va aparte para no tocar las claves: [segundo, canales de Punch, canales del peluche].
+// Cuando el peluche copia a Punch en su propia actuación, hereda la columna de Punch.
 const DEPTH = {
   wave: [[0, { yw: 0, rz: 0 }], [0.3, { yw: 7, rz: -0.2 }], [0.62, { yw: -7, rz: 0.35 }], [0.84, { rz: 0.6 }], [1.08, { rz: 0.3 }], [1.32, { rz: 0.6 }], [1.56, { rz: 0.3 }], [1.8, { rz: 0.6, yw: -7 }], [2.4, { yw: 2, rz: 0 }], [2.75, { yw: 0 }], [4.7, { yw: 0, rz: 0 }]],
-  fist: [[0, { yw: 0, rz: 0 }], [0.3, { yw: -13, rz: -0.25 }], [0.6, { yw: 13, rz: 0.8 }], [0.95, { yw: 11, rz: 0.7 }], [1.25, { yw: -8, rz: 0 }], [2, { yw: -5, rz: 0.1 }], [2.3, { yw: 0, rz: 0 }]],
+  fist: [[0, { yw: 0, rz: 0, hz: 0 }], [0.3, { yw: -13, rz: -0.25, hz: 0 }], [0.6, { yw: 13, rz: 0.8, hz: 0.05 }], [0.95, { yw: 11, rz: 0.7, hz: 0.04 }], [1.25, { yw: -8, rz: 0, hz: 0 }], [2, { yw: -5, rz: 0.1 }], [2.3, { yw: 0, rz: 0 }]],
   highfive: [[0, { yw: 0, rz: 0 }], [0.2, { yw: 16, rz: -0.4 }], [0.46, { yw: -4, rz: 0.4 }], [0.68, { yw: -12, rz: 1 }], [0.86, { yw: -4, rz: 0.45 }], [1.08, { rz: 0.85 }], [1.3, { yw: -4, rz: 0.5 }], [1.7, { yw: 0, rz: 0 }], [2.2, { yw: 0, rz: 0 }]],
   kiss: [[0, { yw: 0, rz: 0 }], [0.62, { yw: 9, rz: 0 }], [1.1, { yw: 9, rz: 0.1 }], [1.4, { yw: -9, rz: 0.75 }], [2.4, { yw: -7, rz: 0.6 }], [3.2, { yw: 0, rz: 0 }]],
   again: [[0, { yw: 0, rz: 0 }], [1.05, { yw: 0, rz: 0 }], [1.3, { yw: -6, rz: 0.4 }], [2.04, { yw: 11, rz: 0.55 }], [2.3, { yw: -9, rz: -0.1 }], [2.8, { yw: -5, rz: 0 }], [3.3, { yw: 0, rz: 0 }]],
   idea: [[0, { yw: 0, rz: 0, rf: 0 }], [0.45, { yw: 7, rz: 0.2, rf: 1 }], [1.75, { yw: -7, rz: 0.2, rf: 1 }], [1.95, { yw: 9, rf: 0.5 }], [2.2, { yw: -8, rz: 0.15, rf: 0 }], [3.4, { yw: -4, rz: 0.15 }], [3.9, { yw: 0, rz: 0 }]],
-  surprise: [[0, { lz: 0, rz: 0 }], [0.18, { lz: 0.1, rz: 0.1 }], [0.38, { lz: 0.7, rz: 0.7 }], [0.7, { lz: 0.4, rz: 0.4 }], [0.95, { lz: 0.1, rz: 0.1 }], [1.6, { lz: 0, rz: 0 }]],
+  surprise: [[0, { lz: 0, rz: 0 }], [0.18, { lz: 0.1, rz: 0.1, hz: 0 }], [0.38, { lz: 0.7, rz: 0.7, hz: 0.07 }], [0.7, { lz: 0.4, rz: 0.4, hz: 0.02 }], [0.95, { hz: 0 }], [0.95, { lz: 0.1, rz: 0.1 }], [1.6, { lz: 0, rz: 0 }]],
   bighug: [[0, { lz: 0.75, rz: 0.75 }], [0.3, { lz: 0.8, rz: 0.8 }], [0.6, { lz: 0.1, rz: 0.1 }], [2.5, { lz: 0.1, rz: 0.1 }], [2.75, { lz: 0.45, rz: 0.45 }]],
   muscles: [[0, { yw: 0 }], [0.7, { yw: -14 }], [1.4, { yw: 14 }], [2.1, { yw: -10 }], [2.8, { yw: 0 }]],
-  disco: [[0, { yw: 0 }], [0.5, { yw: -13 }], [1, { yw: 13 }], [1.5, { yw: -13 }], [2, { yw: 13 }], [2.4, { yw: 0 }]]
+  disco: [[0, { yw: 0 }], [0.5, { yw: -13 }], [1, { yw: 13 }], [1.5, { yw: -13 }], [2, { yw: 13 }], [2.4, { yw: 0 }]],
+  // La cabeza se asoma
+  bow: [[0, { yw: 0, rz: 0, hz: 0 }], [0.4, { yw: 6, hz: 0 }], [0.9, { yw: 0, rz: 0.3, hz: 0.14 }], [1.5, { rz: 0.3, hz: 0.14 }], [2, { yw: -8, rz: 0.5, hz: 0 }], [2.35, { rz: 0.2 }], [2.7, { yw: -8, rz: 0.5 }], [3.2, { yw: 0, rz: 0 }]],
+  sneeze: [[0, { rz: 0, hz: 0 }], [0.7, { hz: -0.02 }], [1.35, { rz: 0.2, hz: -0.05 }], [1.62, { hz: -0.06 }], [1.74, { rz: 0.3, hz: 0.16 }], [2.05, { hz: 0.1 }], [2.3, { rz: 0, hz: 0 }]],
+  peekaboo: [[0, { lz: 0, rz: 0, hz: 0 }], [0.35, { lz: 0.3, rz: 0.3 }], [1.38, { lz: 0.4, rz: 0.4, hz: 0 }], [1.55, { lz: 0.9, rz: 0.9, hz: 0.12 }], [1.75, { lz: 0.7, rz: 0.7, hz: 0.08 }], [2.4, { lz: 0.5, rz: 0.5, hz: 0.04 }], [2.75, { lz: 0.1, rz: 0.1, hz: 0 }], [3.65, { lz: 0, rz: 0 }]],
+  listen: [[0, { yw: 0, rz: 0, hz: 0 }], [0.36, { yw: 0, hz: 0 }], [0.7, { yw: -11, rz: 0.3, hz: 0.06 }], [1.2, { yw: -13, hz: 0.09 }], [1.7, { yw: -11, rz: 0.3, hz: 0.06 }], [2.05, { yw: 0, hz: 0 }], [2.9, { rz: 0 }]],
+  beg: [[0, { yw: 0, hz: 0.02 }], [0.9, { hz: 0.06 }], [1.7, { hz: 0.04 }], [2.7, { yw: 0, hz: 0.09 }], [3, { yw: 8, hz: 0.03 }], [3.5, { yw: 8 }], [3.8, { yw: 0, hz: 0.02 }]],
+  boop: [[0, { yw: 0, hz: 0 }], [0.1, { hz: -0.05 }], [0.5, { hz: -0.02 }], [1, { yw: 0, hz: 0 }], [1.15, { yw: 6, hz: 0.05 }], [1.68, { yw: 6, hz: 0.03 }], [2.1, { yw: 0, hz: 0 }]],
+  yawn: [[0, { yw: 0, hz: 0 }], [0.95, { hz: -0.03 }], [1.5, { hz: -0.05 }], [2.3, { yw: 0, hz: 0 }], [3.15, { yw: 0 }], [3.45, { yw: 8 }], [3.62, { yw: -8 }], [3.8, { yw: 5 }], [4, { yw: 0 }]],
+  oops: [[0, { yw: 0, rz: 0, hz: 0 }], [0.42, { hz: 0.04 }], [1.5, { hz: 0.04 }], [2.35, { yw: 0, rz: 0, hz: 0 }], [2.75, { yw: -8, rz: 0.5 }], [3.1, { yw: -8, rz: 0.7 }], [3.5, { yw: -4, rz: 0.4 }], [4.1, { yw: 0, rz: 0 }]],
+  // El cuerpo acompaña el balanceo
+  salute: [[0, { yw: 0, rz: 0 }], [0.25, { yw: 6 }], [0.5, { yw: -9, rz: 0.2 }], [1.3, { yw: -9, rz: 0.2 }], [2.05, { yw: -4, rz: 0.6 }], [2.35, { rz: 0.3 }], [2.75, { yw: 0, rz: 0 }]],
+  laugh: [[0, { yw: -8, hz: 0.01 }], [0.6, { yw: 8, hz: 0.05 }], [1.2, { yw: -7, hz: 0.02 }], [1.95, { yw: 0, hz: 0 }], [2.65, { yw: 0, hz: 0 }]],
+  robot: [[0.12, { yw: 0 }], [0.38, { yw: 0 }], [0.52, { yw: 14 }], [0.78, { yw: 14 }], [0.92, { yw: 0 }], [1.18, { yw: 0 }], [1.32, { yw: -14 }], [1.58, { yw: -14 }], [1.72, { yw: 0 }], [1.98, { yw: 0 }]],
+  chicken: [[0, { yw: 0 }], [0.3, { yw: 8 }], [0.6, { yw: -8 }], [0.9, { yw: 8 }], [1.2, { yw: -8 }], [1.5, { yw: 0 }], [1.6, { yw: 8 }], [1.8, { yw: -8 }], [2, { yw: 8 }], [2.2, { yw: -6 }], [2.4, { yw: 0 }]],
+  clap: [[0, { yw: -6, lz: 0.25, rz: 0.25 }], [0.6, { yw: 6 }], [1.2, { yw: -6 }], [1.8, { yw: 6 }]],
+  stretch: [[0, { yw: 0, lz: 0, rz: 0, hz: 0 }], [0.45, { yw: 0 }], [0.9, { yw: 9 }], [1.35, { yw: 11 }], [1.75, { yw: 0 }], [2.2, { yw: -9 }], [2.6, { yw: -11 }], [3.1, { yw: 0, lz: 0.4, rz: 0.4 }], [3.35, { hz: 0 }], [3.7, { lz: 0.5, rz: 0.5, hz: 0.05 }], [4.1, { lz: 0.3, rz: 0.3, hz: 0.02 }], [4.5, { lz: 0, rz: 0, hz: 0 }]],
+  shy: [[0, { yw: 0 }], [0.5, { yw: -11 }], [1.75, { yw: -11 }], [2.75, { yw: 8 }], [3.4, { yw: 8 }], [3.65, { yw: 0 }], [4.05, { yw: 0 }]],
+  love: [[0, { yw: -6, hz: 0 }], [0.5, { yw: 0 }], [1, { yw: 6 }], [1.5, { yw: 0 }], [2, { yw: -6, hz: 0 }], [2.5, { yw: 0, hz: 0.05 }], [3, { yw: 6, hz: 0 }], [3.5, { yw: 0 }]],
+  glide: [[0, { yw: -12, lz: 0.4, rz: -0.3 }], [0.8, { yw: 0 }], [1.6, { yw: 12, lz: -0.3, rz: 0.4 }], [2.4, { yw: 0 }]],
+  hop: [[0, { yw: 0, rz: 0 }], [0.2, { yw: 8 }], [0.56, { yw: -12, rz: 0.6 }], [0.92, { yw: -6, rz: 0.3 }], [1.16, { rz: 0.5 }], [1.42, { yw: 0, rz: 0 }]],
+  triumph: [[0, { yw: 0, lz: 0, rz: 0, hz: 0 }], [0.3, { yw: -6, lz: 0.5, rz: 0.5 }], [0.6, { lz: 0.1, rz: 0.1 }], [0.9, { yw: 6, lz: 0.5, rz: 0.5 }], [1.2, { yw: 0, lz: 0.1, rz: 0.1, hz: 0 }], [1.48, { lz: 0.6, rz: 0.6, hz: 0.06 }], [1.96, { hz: 0.02 }], [2.2, { lz: 0, rz: 0, hz: 0 }]],
+  hug: [[0, { yw: -8, hz: 0 }], [1.2, { yw: 8 }], [2.4, { yw: -8 }], [2.95, { yw: 0, hz: 0 }], [3.75, { hz: 0.04 }], [4.2, { yw: -4, hz: 0 }]],
+  cradle: [[0, { yw: -6 }], [1.4, { yw: 6 }], [2.8, { yw: -6 }], [4, { yw: 0 }], [5.1, { yw: -2 }]],
+  sad: [[0, { yw: 0 }], [2.8, { yw: 0 }], [3.2, { yw: -10 }], [3.9, { yw: -10 }], [4.4, { yw: 0 }]],
+  tickle: [[0, { yw: 0 }], [0.34, { yw: -12 }], [0.62, { yw: 10 }], [0.9, { yw: -12 }], [1.18, { yw: 6 }], [1.6, { yw: 0 }], [1.85, { yw: 0 }]],
+  shrug: [[0, { yw: 0, lz: 0, rz: 0, hz: 0 }], [0.45, { lz: 0.5, rz: 0.5, hz: 0.03 }], [1.35, { yw: 0, lz: 0.5, rz: 0.5, hz: 0.03 }], [1.75, { yw: 8, lz: 0, rz: 0, hz: 0 }], [2.1, { yw: -8 }], [2.4, { yw: 8 }], [2.7, { yw: -6 }], [3.2, { yw: 0 }]],
+  cool: [[0, { yw: 0, rz: 0, hz: 0 }], [0.86, { yw: 8, hz: 0 }], [1.08, { yw: -12, rz: 0.8, hz: 0.04 }], [1.32, { rz: 0.45 }], [1.56, { rz: 0.8 }], [1.8, { rz: 0.45 }], [2.04, { rz: 0.8 }], [2.3, { yw: -8, rz: 0.5, hz: 0.02 }]],
+  footsie: [[0, { yw: 0, rz: 0 }], [0.14, { yw: 8 }], [0.7, { yw: -8, rz: 0.3 }], [1.28, { yw: 8, rz: 0 }], [1.5, { yw: 0 }], [2.3, { yw: 0 }]],
+  groove: [[0, { yw: -12 }], [0.6, { yw: 12 }], [1.2, { yw: -8 }], [1.8, { yw: 8 }]],
+  silly: [[0, { yw: 0, lz: 0, rz: 0, hz: 0 }], [0.58, { yw: 6, lz: 0.3, rz: 0.3 }], [0.94, { yw: -6, hz: 0 }], [1.3, { yw: 6, hz: 0.05 }], [1.66, { yw: -6 }], [2, { yw: 4, lz: 0.3, rz: 0.3, hz: 0.05 }], [2.2, { yw: 0, lz: 0, rz: 0, hz: 0 }]],
+  patted: [[0, { yw: -5 }], [0.6, { yw: 0 }], [1.2, { yw: 5 }], [1.8, { yw: 0 }]],
+  dizzy: [[0, { yw: 0 }], [0.35, { yw: -9 }], [1.1, { yw: 9 }], [1.85, { yw: -8 }], [2.2, { yw: 0 }], [3.3, { yw: 0 }]],
+  cocoa: [[0, { yw: 0 }], [3.8, { yw: 0 }], [4.4, { yw: 8 }], [5.1, { yw: 7 }]],
+  sleep: [[0, { hz: 0 }], [2.4, { hz: 0 }], [3.3, { hz: 0.05 }], [3.48, { hz: -0.03 }], [3.75, { hz: 0 }]],
+  // El peluche se aleja al subir y vuelve a su tamaño al bajar
+  celebrate: [[0, { hz: 0, lz: 0, rz: 0 }, { k: 1 }], [0.54, { lz: 0.3, rz: 0.3 }, { k: 1 }], [0.72, { lz: 0.5, rz: 0.5 }, { k: 0.92 }], [1.08, {}, { k: 0.76 }], [1.2, {}, { k: 0.76 }], [1.5, { lz: 0.5, rz: 0.5 }, { k: 0.86 }], [1.68, { lz: 0, rz: 0 }, { k: 1 }], [1.82, { hz: 0 }], [2.1, { hz: 0.04 }], [2.7, { hz: 0.02 }]],
+  levelup: [[0, null, { k: 1 }], [0.6, null, { k: 0.84 }], [2.3, null, { k: 0.86 }], [2.44, null, { k: 0.97 }], [2.445, null, { k: [1, 'hold'] }]],
+  toyFly: [[0, null, { k: 1 }], [0.7, null, { k: 0.93 }], [1.4, null, { k: 1.03 }], [2.1, null, { k: 0.95 }]],
+  toyBalloon: [[0, null, { k: 1 }], [1.2, null, { k: 0.92 }], [2.5, null, { k: 1 }], [3.8, null, { k: 0.92 }]],
+  // El peluche, en sus propias actuaciones
+  toyWave: [[0, null, { yw: 0, rz: 0 }], [0.25, null, { yw: 6, rz: -0.2 }], [0.5, null, { yw: -8, rz: 0.5 }], [0.88, null, { rz: 0.25 }], [1.08, null, { rz: 0.5 }], [1.28, null, { rz: 0.25 }], [1.48, null, { yw: -8, rz: 0.5 }], [2, null, { yw: 4, rz: 0 }], [2.4, null, { yw: -5 }], [3.1, null, { yw: 5 }], [3.8, null, { yw: 0 }]],
+  toyDance: [[0, null, { yw: 0 }], [1.36, null, { yw: 0 }], [1.7, null, { yw: -12 }], [2.2, null, { yw: 12 }], [2.7, null, { yw: -12 }], [3.2, null, { yw: 10 }]],
+  toyHop: [[0, null, { yw: 0, rz: 0 }], [0.54, null, { yw: -10, rz: 0.4 }], [1.1, null, { yw: 0, rz: 0 }]],
+  toyClap: [[0, null, { yw: -7, lz: 0.2, rz: 0.2 }], [0.5, null, { yw: 7 }], [1, null, { yw: -7 }], [1.4, null, { yw: 0 }], [2, null, { yw: 0 }]],
+  toySpin: [[0, null, { yw: 0 }], [1.04, null, { yw: 0 }], [1.35, null, { yw: -7 }], [1.7, null, { yw: 7 }], [2.05, null, { yw: -7 }], [2.4, null, { yw: 0 }]],
+  toyThink: [[0, null, { yw: 5 }], [1.5, null, { yw: -8 }], [2.55, null, { yw: -8 }], [2.95, null, { yw: 0 }], [4.35, null, { yw: 4 }]],
+  toyPeek: [[0, null, { lz: 0, rz: 0, hz: 0 }], [0.25, null, { lz: 0.3, rz: 0.3 }], [2.6, null, { lz: 0.3, rz: 0.3, hz: 0 }], [2.95, null, { lz: 0.8, rz: 0.8, hz: 0.12 }], [3.2, null, { lz: 0.5, rz: 0.5, hz: 0.05 }], [3.9, null, { lz: 0, rz: 0, hz: 0 }]]
 };
-export const deepen = (name, clip) => (DEPTH[name] ? { ...clip, keys: [...clip.keys, ...DEPTH[name].filter(([t]) => t < clip.dur)] } : clip);
+// Aquí los dos se mueven a la vez, uno hacia cada lado (o los dos hacia el mismo)
+const FACING = { laugh: -1, robot: -1, chicken: -1, clap: -1, love: -1, glide: -1, groove: -1, disco: -1, muscles: 1, dizzy: -1, stretch: 1, beg: -1, silly: -1 };
+const echo = (name, p) => { const o = {}; if (p?.yw !== undefined) o.yw = p.yw * FACING[name]; if (p?.hz !== undefined) o.hz = p.hz; return o; };
+export const deepen = (name, clip) => {
+  if (!DEPTH[name]) return clip;
+  const both = (clip.cast || 'both') === 'both' && FACING[name];
+  return { ...clip, keys: [...clip.keys, ...DEPTH[name].filter(([t]) => t < clip.dur).map(([t, p, toy]) => [t, p, toy || (both ? echo(name, p) : null)])] };
+};

@@ -46,12 +46,12 @@ export const TOY_CLIPS = {
     box: [-116, -210, 228, 224], dur: 6, still: 4.4,
     base: [null, { jx: -46, zr: 2, rh: 0 }, { prop: PROP.can }],
     keys: [
-      [0, { rx: 26, ry: 38, lx: 12, ly: 50, lean: 0, ha: 0, tx: 0.4, ty: 0.3, ex: 0.7, ey: 0.6, mo: 0, y: -50, br: 0, jy: 0, eo: 1 }, { pa: 0, pour: 0, grow: 0 }],
-      [0.6, { rx: 40, ry: 8, lean: 6, ha: 5, tx: 0.7, y: -46 }, { pa: 4, pour: 0 }], [0.9, { rx: 42, ry: 2, lean: 7 }, { pa: 30, pour: 1, grow: 0.02 }],
-      [1.7, { rx: 40, ry: -2, ha: 8 }, { pa: 35, grow: 0.3 }], [2.5, { rx: 43, ry: 3, ha: 4 }, { pa: 31, grow: 0.58, pour: 1 }], [2.75, { rx: 38, ry: 12, lean: 5 }, { pa: 4, pour: 0 }],
-      [3.1, { rx: 26, ry: 40, lean: 3, ha: 7, br: 0.5, lx: 12, ly: 50, y: -50 }, { pa: 0, grow: 0.62 }],
+      [0, { rx: 39, ry: 14, lx: 12, ly: 50, lean: 0, ha: 0, tx: 0.4, ty: 0.3, ex: 0.7, ey: 0.6, mo: 0, y: -50, br: 0, jy: 0, eo: 1 }, { pa: 0, pour: 0, grow: 0 }],
+      [0.6, { rx: 53, ry: -16, lean: 6, ha: 5, tx: 0.7, y: -46 }, { pa: 4, pour: 0 }], [0.9, { rx: 55, ry: -22, lean: 7 }, { pa: 30, pour: 1, grow: 0.02 }],
+      [1.7, { rx: 53, ry: -26, ha: 8 }, { pa: 35, grow: 0.3 }], [2.5, { rx: 56, ry: -21, ha: 4 }, { pa: 31, grow: 0.58, pour: 1 }], [2.75, { rx: 51, ry: -12, lean: 5 }, { pa: 4, pour: 0 }],
+      [3.1, { rx: 39, ry: 16, lean: 3, ha: 7, br: 0.5, lx: 12, ly: 50, y: -50 }, { pa: 0, grow: 0.62 }],
       // florece
-      [3.6, { y: -36, lean: 0, br: 0.2, mo: 0.2, jy: 0 }, { grow: 0.66 }], [4, { y: -54, jy: [-30, 'up'], lx: 44, ly: -38, rx: 26, ry: 34, mo: 1, br: 1, ha: 0, ty: 0 }, { grow: 1, pa: -6 }], [4.28, { jy: [0, 'down'] }], [4.4, { y: -40, jy: 0, lx: 38, ly: -44 }], [4.7, { y: -52, lx: 46, ly: -30, ha: -6, tx: 0.2, ex: 0, ey: 0, mo: 0.9 }], [5.1, { lx: 36, ly: -44, ha: 2, mo: 0.7 }, { grow: 1, pa: -4 }], [5.6, { lx: 14, ly: 46, mo: 0.2, ex: 0.5 }, { grow: 0.9, pa: 0 }]
+      [3.6, { y: -36, lean: 0, br: 0.2, mo: 0.2, jy: 0 }, { grow: 0.66 }], [4, { y: -54, jy: [-30, 'up'], lx: 44, ly: -38, rx: 39, ry: 10, mo: 1, br: 1, ha: 0, ty: 0 }, { grow: 1, pa: -6 }], [4.28, { jy: [0, 'down'] }], [4.4, { y: -40, jy: 0, lx: 38, ly: -44 }], [4.7, { y: -52, lx: 46, ly: -30, ha: -6, tx: 0.2, ex: 0, ey: 0, mo: 0.9 }], [5.1, { lx: 36, ly: -44, ha: 2, mo: 0.7 }, { grow: 1, pa: -4 }], [5.6, { lx: 14, ly: 46, mo: 0.2, ex: 0.5 }, { grow: 0.9, pa: 0 }]
     ]
   }),
 

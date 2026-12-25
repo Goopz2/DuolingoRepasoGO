@@ -11,7 +11,7 @@ const COMMON = {
   br: 0, ba: 0, mw: 1, ms: 1, mo: 0, // cejas y boca (ancho, sonrisa, apertura)
   eh: 0, ed: 0, ec: 0, wk: 0, bl: 0, tg: 0, // ojos de corazón, mareo, bizco, guiño (1 derecho, -1 izquierdo), rubor y lengua afuera
   zl: 1, zr: 1, zleg: 0,
-  yw: 0, lz: 0, rz: 0, rf: 0 // giro del cuerpo entero en grados y cuánto se acerca cada mano a quien mira (-1 a 1); rf: mano derecha cerrada
+  yw: 0, lz: 0, rz: 0, hz: 0, rf: 0 // giro del cuerpo entero en grados y cuánto se acercan cada mano (-1 a 1) y la cabeza (0.1 = 10 % más grande) a quien mira; rf: mano derecha cerrada
 };
 export const PUNCH_POSE = {
   ...COMMON, y: -92, lx: 14, ly: 108, rx: 14, ry: 108, flx: 42, fly: -16, frx: 42, fry: -16,
@@ -22,7 +22,8 @@ export const TOY_POSE = {
   ...COMMON, y: -50, lx: 10, ly: 54, rx: 10, ry: 54, flx: 17, fly: -11, frx: 17, fry: -11,
   c: 0, limp: 0, z: 2, k: 1, tw: 1 // c: lo lleva Punch; limp: extremidades de trapo; k: tamaño; tw: lado y largo de la cola (-1, a la izquierda)
 };
-export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1,
+export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 38, hr: 0, hh: 0, hw: 33, hv: 4, // corazón: tamaño, lugar, giro, cuánto lo tiene en las manos (0 a 1) y dónde lo agarra
+  tear: 0, shade: 1,
   py: 0, pr: 0, pa: 0, pb: 0, // objeto: altura, giro y ángulo de lo que va en cada mano
   gripL: 1, gripR: 1, big: 0, jt: 0, grow: 0, pour: 0, // dedos que sujetan, ojo ampliado, malabares, planta
   fx: 1 // fuerza (o avance) del efecto que acompaña: corazones, estrellas, foco…
@@ -152,10 +153,22 @@ export function solve(pose, sim, clock) {
     return [x + cx + o[0], cy + scene.py + o[1]];
   };
   const reading = scene.prop === PROP.tbook;
+  // Corazón: cada mano va a su orilla y lo acompaña cuando late, se acerca o se inclina. Aparece y se va creciendo entre las manos
+  const grab = clamp(scene.hh, 0, 1);
+  const beat = 1 + 0.05 * Math.max(0, Math.sin(clock * 6.5)) ** 2;
+  const heart = { x: tc.p[0] + scene.hx, y: tc.p[1] + scene.hy, a: scene.hr, k: scene.heart * beat * grab };
+  const cuddle = (side) => {
+    const o = turn(side * scene.hw * heart.k, scene.hv * heart.k, heart.a);
+    const from = armpit(TOY, tc, side);
+    const free = side < 0 ? toyArms[0] : toyArms[1];
+    return grab > 0 ? armJoint(TOY, from, mix2(free.end, [heart.x + o[0], heart.y + o[1]], grab), side) : free;
+  };
+  const toyArms = [tArm(-1, t.lx, t.ly, sim.tArmL), tArm(1, t.rx, t.ry, sim.tArmR)];
   const toy = {
     q: t, root: tRoot, sp: tSp, chest: tc, ...legs(TOY, t),
-    armL: reading ? armJoint(TOY, armpit(TOY, tc, -1), hold('tbook', -1, t.x * 0.5), -1) : tArm(-1, t.lx, t.ly, sim.tArmL),
-    armR: reading ? armJoint(TOY, armpit(TOY, tc, 1), hold('tbook', 1, t.x * 0.5), 1) : tArm(1, t.rx, t.ry, sim.tArmR)
+    armL: reading ? armJoint(TOY, armpit(TOY, tc, -1), hold('tbook', -1, t.x * 0.5), -1) : cuddle(-1),
+    armR: reading ? armJoint(TOY, armpit(TOY, tc, 1), hold('tbook', 1, t.x * 0.5), 1) : cuddle(1),
+    heart: { ...heart, grab }
   };
   if (t.limp > 0) {
     for (const [k, s, side] of [['legL', sim.tLegL, 1], ['legR', sim.tLegR, -1]]) {
@@ -187,7 +200,7 @@ export function solve(pose, sim, clock) {
     handR = mix2(handR, hold('book', 1, p.x * 0.5), scene.gripR);
   }
   if (scene.prop === PROP.sheet) handL = hold('sheet', -1, p.x * 0.6);
-  if (p.gg > 0) handR = mix2(handR, toWorld({ x: head[0], y: head[1], a: pHeadA }, (94 + p.sx) * PUNCH.head, (-102 + p.sy) * PUNCH.head), p.gg);
+  if (p.gg > 0) handR = mix2(handR, toWorld({ x: head[0], y: head[1], a: pHeadA }, (94 + p.sx) * PUNCH.head * (1 + p.hz), (-102 + p.sy) * PUNCH.head * (1 + p.hz)), p.gg);
 
   const book = scene.prop === PROP.book ? 1 : 0;
   // Peluche en un brazo: el brazo le pasa por detrás, da la vuelta por su costado y lo sostiene por debajo

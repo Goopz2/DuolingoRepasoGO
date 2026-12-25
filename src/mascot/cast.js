@@ -9,7 +9,7 @@ export const Look = createContext(null);
 export const Quiet = createContext(false);
 
 const DECKS = {
-  outfit: [null, 'scholar', 'sport', 'hero', 'party', 'explorer', 'artist', 'street', 'winter'],
+  outfit: [null, 'scholar', 'sport', 'hero', 'party', 'explorer', 'artist', 'winter'],
   // Rachas de aciertos
   fly: ['toyFly', 'toySkate', 'toyBalloon', 'toyGlide'],
   peek: ['cool', 'juggle', 'groove', 'lift', 'guitar', 'muscles', 'love'],
@@ -77,10 +77,10 @@ export function casting(scene, clip, toy) {
 
 // Camino de unidades: orden fijo, para que cada unidad conserve a su personaje.
 const PATH = [
-  ['wave', null], ['toyBanana', null], ['study', 'scholar'], ['toySkate', 'street'], ['laptop', null], ['toyPlant', 'explorer'],
+  ['wave', null], ['toyBanana', null], ['study', 'scholar'], ['toySkate', 'sport'], ['laptop', null], ['toyPlant', 'explorer'],
   ['guitar', 'artist'], ['toyBalloon', 'scholar'], ['search', null], ['toyRead', null], ['lift', 'sport'], ['toyWave', 'hero'],
-  ['juggle', 'party'], ['toyDance', 'street'], ['cocoa', 'winter'], ['toyHeart', null], ['exam', 'scholar'], ['toyFly', null], ['groove', 'street'], ['toySpin', 'sport'],
-  ['salute', 'explorer'], ['toyKiss', null], ['stretch', 'sport'], ['toyIdea', 'scholar'], ['cradle', null], ['toyBow', 'party'], ['idea', 'scholar'], ['toyMuscles', 'hero'], ['peekaboo', null], ['toyGlide', 'street'], ['bow', 'artist'], ['toyShy', null], ['silly', 'party'], ['toyStretch', 'sport'], ['kiss', null], ['toyBoo', 'explorer']
+  ['juggle', 'party'], ['toyDance', 'party'], ['cocoa', 'winter'], ['toyHeart', null], ['exam', 'scholar'], ['toyFly', null], ['groove', null], ['toySpin', 'sport'],
+  ['salute', 'explorer'], ['toyKiss', null], ['stretch', 'sport'], ['toyIdea', 'scholar'], ['cradle', null], ['toyBow', 'party'], ['idea', 'scholar'], ['toyMuscles', 'hero'], ['peekaboo', null], ['toyGlide', 'winter'], ['bow', 'artist'], ['toyShy', null], ['silly', 'party'], ['toyStretch', 'sport'], ['kiss', null], ['toyBoo', 'explorer']
 ];
 const WINNERS = [['celebrate', 'grad'], ['toyDance', 'party'], ['fist', 'sport'], ['toyClap', 'grad'], ['groove', null], ['toySpin', 'hero'], ['clap', 'party'], ['toyHeart', 'scholar'], ['bow', 'grad'], ['toyLove', 'party'], ['muscles', 'hero'], ['toyKiss', 'grad']];
 const SLEEPERS = [['sleep', null], ['toyNap', null], ['sleep', 'winter'], ['toyNap', null]];

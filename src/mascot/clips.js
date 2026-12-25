@@ -61,23 +61,23 @@ export const CLIPS = {
     box: P_BOX, dur: 3.3, still: 1.05,
     base: [{ ...HUG_ARMS, glx: -32, gly: -66, grx: 32, gry: -66, eo: 1 }, { ...HUG, jx: 0, jr: 0, limp: 0.3 }],
     keys: [
-      [0, { y: -92, lean: 0, ha: 0, ty: 0, st: 1, mo: 0.3, jy: 0, gl: 1, gr: 1, zl: 3, zr: 3, eo: 1, ey: 0, br: 0, flx: 42, frx: 42, fly: -16, fry: -16, flr: 0, frr: 0 }, { c: 1, jx: 0, jy: -14, jr: 0, limp: 0.3, mo: 0.2, eo: 1, z: 2 }],
-      [0.34, { y: -50, ha: 0, ty: 0.5, st: 0.95, mo: 0, br: -0.4, flr: 8, frr: 8 }, { jy: -34, mo: 0 }],
-      [0.44, { y: -62, gl: 1, gr: 1 }, { jy: -40, limp: 0.5 }],
-      [0.54, { y: -100, st: 1.07, ty: -0.6, ey: -0.9, br: 1, mo: 0.9, jy: 0, gl: 1, gr: 1, flr: 0, frr: 0 }, { c: 1, jy: -120, mo: 0.8 }],
-      [0.6, { gl: 0.5, gr: 0.5, lx: 58, ly: -60, rx: 58, ry: -60, lo: 0.9, ro: 0.9, zl: 2, zr: 2 }, { c: 0, jx: 0, jy: -190, jr: 0, limp: 1 }],
-      [0.72, { gl: 0, gr: 0, lx: 72, ly: -82, rx: 72, ry: -82, fly: -10, fry: -10, flr: 34, frr: 34, flx: 34, frx: 34 }, { eo: 0 }],
-      [0.88, { jy: [-64, 'up'], ty: -0.9, st: 1.04, flx: 62, frx: 62, fly: -34, fry: -34 }],
-      [1.08, { lx: 78, ly: -70, rx: 78, ry: -70 }, { jy: [-400, 'up'] }],
-      [1.2, { jy: [0, 'down'], y: -90, fly: -14, fry: -14, flx: 46, frx: 46, flr: 10, frr: 10 }],
+      [0, { y: -92, lean: 0, ha: 0, ty: 0, st: 1, mo: 0.3, jy: 0, gl: 1, gr: 1, zl: 3, zr: 3, eo: 1, ey: 0, br: 0, flx: 42, frx: 42, fly: -16, fry: -16, flr: 0, frr: 0 }, { c: 1, jx: 0, jy: -2, jr: 0, limp: 0.3, mo: 0.2, eo: 1, z: 2 }],
+      [0.34, { y: -50, ha: 0, ty: 0.5, st: 0.95, mo: 0, br: -0.4, flr: 8, frr: 8 }, { jy: -22, mo: 0 }],
+      [0.44, { y: -62, gl: 1, gr: 1 }, { jy: -28, limp: 0.5 }],
+      [0.54, { y: -100, st: 1.07, ty: -0.6, ey: -0.9, br: 1, mo: 0.9, jy: 0, gl: 1, gr: 1, flr: 0, frr: 0 }, { c: 1, jy: -132, mo: 0.8 }],
+      [0.6, { gl: 0.5, gr: 0.5, lx: 58, ly: -60, rx: 58, ry: -60, lo: 0.9, ro: 0.9, zl: 2, zr: 2 }, { c: 0, jx: 0, jy: -250, jr: 0, limp: 1 }],
+      [0.72, { gl: 0, gr: 0, lx: 72, ly: -82, rx: 72, ry: -82, fly: -10, fry: -10, flr: 34, frr: 34, flx: 34, frx: 34 }, { eo: 0, jy: [-366, 'lin'] }],
+      [0.88, { jy: [-46, 'up'], ty: -0.9, st: 1.04, flx: 62, frx: 62, fly: -34, fry: -34 }],
+      [1.08, { lx: 78, ly: -70, rx: 78, ry: -70 }, { jy: [-452, 'up'] }],
+      [1.2, { jy: [0, 'down'], y: -90, fly: -14, fry: -14, flx: 46, frx: 46, flr: 10, frr: 10 }, { jy: -452 }],
       [1.32, { y: -64, st: 0.96, jy: 0, fly: -16, fry: -16, flr: 0, frr: 0 }, { eo: 0 }],
       [1.5, { y: -94, st: 1, lx: 50, ly: -14, rx: 50, ry: -14, ty: -0.6, ey: -0.8, zl: 3, zr: 3 }, { eo: 1 }],
-      [1.6, { gl: 0, gr: 0, ty: -0.2, mo: 0.9 }, { jy: [-196, 'down'], jr: [360, 'lin'], c: 0 }],
+      [1.6, { gl: 0, gr: 0, ty: -0.2, mo: 0.9 }, { jy: [-212, 'down'], jr: [360, 'lin'], c: 0 }],
       [1.68, { gl: 1, gr: 1, y: -84, lo: 0.4, ro: 0.4, ey: 0.4 }, { jy: -120, limp: 1 }],
-      [1.82, { y: -54, st: 0.94, ty: 0.4, br: 0.3, mo: 0.3, eo: 1 }, { c: 0, jy: 14, jr: 360 }],
-      [1.83, {}, { c: 1, jy: -32, jr: [0, 'hold'] }],
+      [1.82, { y: -54, st: 0.94, ty: 0.4, br: 0.3, mo: 0.3, eo: 1 }, { c: 0, jy: 24, jr: 360 }],
+      [1.83, {}, { c: 1, jy: -22, jr: [0, 'hold'] }],
       [1.92, { eo: 0 }, { eo: 1 }],
-      [2.1, { y: -98, st: 1.02, lean: 3, ha: 11, ty: 0.1, mo: 0.7 }, { jy: -16, jr: -8, limp: 0.3, eo: 0, mo: 0.8 }],
+      [2.1, { y: -98, st: 1.02, lean: 3, ha: 11, ty: 0.1, mo: 0.7 }, { jy: -2, jr: -8, limp: 0.3, eo: 0, mo: 0.8 }],
       [2.4, { y: -86, lean: -4, ha: -9 }, { jr: 6 }],
       [2.7, { y: -95, lean: 4, ha: 10, mo: 0.7, eo: 0 }, { jr: -7, eo: 0 }],
       [2.95, { eo: 0, y: -90 }, { mo: 0.5 }],
@@ -88,7 +88,7 @@ export const CLIPS = {
   // Triste: solloza, y es el peluche quien lo consuela
   sad: {
     box: P_BOX, dur: 5, still: 0.5,
-    base: [{ ...HUG_ARMS, y: -84, br: 0.3, ba: 1, ms: -1, mw: 0.7 }, { ...HUG, jy: -20, limp: 0.15 }, { tear: 1 }],
+    base: [{ ...HUG_ARMS, y: -84, br: 0.3, ba: 1, ms: -1, mw: 0.7 }, { ...HUG, jy: -8, limp: 0.15 }, { tear: 1 }],
     keys: [
       [0, { ha: 7, ty: 0.7, ey: 0.7, ex: -0.2, bend: 3, lean: 1, hy: 6, st: 0.98, eo: 0.8, ms: -1, tx: -0.1 }, { ha: 0, ty: -0.2, tx: 0.2, rx: 8, ry: 50, ba: 0, ms: 0.2, limp: 0.3 }],
       [0.18, { hy: 1, st: 1.01 }], [0.34, { hy: 8, st: 0.97 }], [0.52, { hy: 2, st: 1.01 }], [0.68, { hy: 8, st: 0.97 }], [0.86, { hy: 3, st: 1.01 }], [1.04, { hy: 8, st: 0.97, ha: 8 }],
@@ -345,20 +345,23 @@ export const CLIPS = {
       [2.45, { flx: 8, fly: -24, frx: 14, fry: -12 }]
     ])
   },
-  // Ánimo: abraza un corazón y te lo ofrece
+  // Ánimo: aprieta un corazón contra el pecho, lo acerca hasta la pantalla para regalártelo y se lo vuelve a guardar
   toyHeart: {
-    cast: 'toy', box: T_BOX, dur: 4.4, still: 2,
-    base: [null, { zl: 2, zr: 2 }, { prop: PROP.heart }],
+    cast: 'toy', box: T_BOX, dur: 4.6, still: 2.2,
+    base: [null, { zl: 1, zr: 1, lx: 8, ly: 34, rx: 8, ry: 34, bl: 0.5 }, { prop: PROP.heart, hh: 1 }],
     keys: solo([
-      [0, { x: -6, lean: -5, ha: 12, ty: 0.3, tx: 0, y: -50, lx: 8, ly: 24, rx: 8, ry: 24, eo: 0, mo: 0, fry: -18, frr: 12, fly: -11, flr: 0, st: 1 }, { heart: 0.85, hx: 0, hy: 22 }],
-      [0.01, { zl: 2, zr: 2 }], [1.62, { zl: 1, zr: 1 }], [3.72, { zl: 2, zr: 2 }],
-      [0.6, { x: 6, lean: 5, ha: 2, fry: -11, frr: 0, fly: -18, flr: 12 }], [1.15, { x: -4, lean: -3, ha: 9, fly: -11, flr: 0, eo: 0 }],
-      [1.3, { eo: 1, ty: 0 }],
-      [1.5, { x: 0, lean: 0, y: -38, st: 0.95, ha: 0, lx: 6, ly: 28, rx: 6, ry: 28, mo: 0 }, { heart: 0.8, hy: 28 }],
-      [1.82, { y: -56, st: 1.04, ha: 7, lx: 32, ly: 16, rx: 32, ry: 16, mo: 0.8, br: 1 }, { heart: 1.28, hy: 22 }],
-      [2.1, { y: -49, st: 1, lx: 28, ly: 26, rx: 28, ry: 26, ha: 4 }, { heart: 1.14, hy: 28 }],
-      [2.6, { y: -53, ha: 9, lean: 3 }], [3.1, { y: -49, ha: 1, lean: -3, mo: 0.7 }], [3.5, { y: -52, ha: 6, lean: 0, lx: 28, ly: 26, rx: 28, ry: 26, eo: 1 }, { heart: 1.14, hy: 28 }],
-      [4, { mo: 0.1, lx: 10, ly: 22, rx: 10, ry: 22, eo: 1 }, { heart: 0.9, hy: 20 }], [4.1, { eo: 0 }]
+      [0, { x: -5, lean: -5, ha: 11, ty: 0.3, tx: -0.2, y: -50, eo: 0, mo: 0, fry: -18, frr: 12, fly: -11, flr: 0, st: 1, lz: 0, rz: 0, hz: 0, br: 0.3 }, { heart: 0.84, hx: 0, hy: 38, hr: 6, hw: 33, hv: 4 }],
+      [0.6, { x: 5, lean: 5, ha: -9, tx: 0.2, fry: -11, frr: 0, fly: -18, flr: 12 }, { hr: -6 }],
+      [1.1, { x: 0, lean: 0, ha: 0, tx: 0, fly: -11, flr: 0, eo: 0 }, { hr: 0 }],
+      [1.25, { eo: 1, ty: 0 }],
+      // se encoge para tomar impulso
+      [1.5, { y: -40, st: 0.93, ha: 0, ty: 0.35, mo: 0, br: 0, lz: 0, rz: 0, hz: 0.02 }, { heart: 0.8, hy: 36, hw: 33 }],
+      // y lo estira hacia ti: el corazón y las manos crecen, y la cabeza se queda atrás
+      [1.8, { y: -57, st: 1.05, ha: 5, ty: -0.15, mo: 0.85, br: 1, lz: 1, rz: 1, hz: -0.05 }, { heart: 1.3, hy: 62, hr: -5, hw: 38, hv: 2 }],
+      [2.1, { y: -51, st: 1, ha: 3, lz: 0.7, rz: 0.7, hz: -0.03 }, { heart: 1.17, hy: 58, hr: -3 }],
+      [2.6, { y: -54, x: 3, lean: 3, ha: 8, tx: 0.15 }, { heart: 1.22, hr: 5 }], [3.1, { y: -51, x: -3, lean: -3, ha: -6, tx: -0.15, mo: 0.7 }, { heart: 1.17, hr: -5 }],
+      [3.55, { y: -53, x: 0, lean: 0, ha: 3, tx: 0, eo: 1, lz: 0.7, rz: 0.7 }, { heart: 1.2, hy: 58, hr: 0, hw: 38, hv: 2 }],
+      [4.05, { y: -48, st: 0.98, mo: 0.1, br: 0.3, eo: 1, lz: 0, rz: 0, hz: 0 }, { heart: 0.8, hy: 37, hw: 32, hv: 4 }], [4.2, { eo: 0 }]
     ])
   },
   // Merienda: muerde, mastica y saca otro plátano de la espalda
@@ -430,4 +433,4 @@ export const CLIPS = {
   ...TOY_CLIPS,
   ...MORE_CLIPS
 };
-for (const name of ['wave', 'fist']) CLIPS[name] = deepen(name, CLIPS[name]);
+for (const name of Object.keys(CLIPS)) if (!MORE_CLIPS[name]) CLIPS[name] = deepen(name, CLIPS[name]); // MORE_CLIPS ya la trae puesta

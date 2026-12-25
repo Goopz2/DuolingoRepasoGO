@@ -174,7 +174,8 @@ function blink(t, seed) {
 }
 
 function evaluate(clip, t, clock) {
-  const now = timing(clip.beats, t);
+  // En un bucle, el último instante ya es el primero de la vuelta: la pausa del final se queda un pelito antes
+  const now = Math.min(timing(clip.beats, t), clip.loop ? clip.dur - 0.012 : clip.dur);
   const pose = { ...clip.base };
   for (const [name, track] of clip.tracks) {
     let at = now - track.lag;

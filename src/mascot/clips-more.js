@@ -18,6 +18,10 @@ const H0 = { ha: 0, tx: 0, ty: 0, ex: 0, ey: 0, eo: 1, mo: 0, limp: 0.4, lx: 10,
 // Las dos manos en espejo
 const both = (x, y, o, h = 0) => ({ lx: x, ly: y, rx: x, ry: y, ...(o == null ? {} : { lo: o, ro: o, lh: h, rh: h }) });
 
+// Abrazo a uno mismo: cada mano llega al brazo contrario, una más arriba que la otra
+const WRAP = { lx: -86, ly: 12, rx: -86, ry: 18, lo: 0, ro: 0, lh: 0, rh: 0 };
+const T_WRAP = { lx: -38, ly: 18, rx: -38, ry: 12 };
+
 const PUNCH = {
   // Bostezo con estirón: se le pega al peluche
   yawn: pair({
@@ -41,10 +45,10 @@ const PUNCH = {
     keys: [
       [0, { ...CALM, ...R0, ...L0 }, T0],
       [0.45, { y: -84, ...both(70, -20, 0.6) }, { y: -44, ...both(34, -8) }],
-      [0.9, { y: -97, st: 1.05, lean: -11, bend: -9, ha: -5, x: 7, lx: 34, ly: 62, lo: 0.4, rx: 30, ry: -126, ro: 0.8, rh: -20, eo: 0, ms: 1.1, mo: 0.2, br: 0.6 }, { lean: -10, bend: -8, ha: -5, lx: 16, ly: 34, rx: 16, ry: -60, eo: 0, y: -53 }],
-      [1.35, { lean: -13, bend: -10, rx: 26, ry: -128 }], [1.75, { lean: 0, bend: 0, x: 0, st: 1, y: -88, ...both(74, -30, 0.7), eo: 1 }, { lean: 0, bend: 0, y: -46, ...both(36, -12), eo: 1 }],
-      [2.2, { y: -97, st: 1.05, lean: 11, bend: 9, ha: 5, x: -7, rx: 34, ry: 62, ro: 0.4, rh: 0, lx: 30, ly: -126, lo: 0.8, lh: -20, eo: 0 }, { lean: 10, bend: 8, ha: 5, rx: 16, ry: 34, lx: 16, ly: -60, eo: 0, y: -53 }],
-      [2.6, { lean: 13, bend: 10, lx: 26, ly: -128, eo: 0 }], [2.75, { eo: 1 }, { eo: 1 }],
+      [0.9, { y: -97, st: 1.05, lean: -11, bend: -9, ha: -5, x: 7, lx: 34, ly: 62, lo: 0.4, rx: 58, ry: -118, ro: 0.8, rh: -20, eo: 0, ms: 1.1, mo: 0.2, br: 0.6 }, { lean: -10, bend: -8, ha: -5, lx: 16, ly: 34, rx: 29, ry: -56, eo: 0, y: -53 }],
+      [1.35, { lean: -13, bend: -10, rx: 54, ry: -120 }], [1.75, { lean: 0, bend: 0, x: 0, st: 1, y: -88, ...both(74, -30, 0.7), eo: 1 }, { lean: 0, bend: 0, y: -46, ...both(36, -12), eo: 1 }],
+      [2.2, { y: -97, st: 1.05, lean: 11, bend: 9, ha: 5, x: -7, rx: 34, ry: 62, ro: 0.4, rh: 0, lx: 58, ly: -118, lo: 0.8, lh: -20, eo: 0 }, { lean: 10, bend: 8, ha: 5, rx: 16, ry: 34, lx: 29, ly: -56, eo: 0, y: -53 }],
+      [2.6, { lean: 13, bend: 10, lx: 54, ly: -120, eo: 0 }], [2.75, { eo: 1 }, { eo: 1 }],
       [3.1, { y: -54, st: 0.96, lean: 0, bend: 0, x: 0, ha: 0, ...both(52, 16, 0.2), lh: 0, br: -0.2, ms: 0.4, mo: 0 }, { y: -30, lean: 0, bend: 0, ha: 0, ...both(26, 8) }],
       [3.35, { y: -58 }], [3.7, { y: -99, st: 1.05, ...both(62, -98, 0.9), br: 1, ms: 1.1, mo: 0.8, ty: -0.2 }, { y: -55, ...both(34, -46), mo: 0.8, ty: -0.2 }],
       [4.1, { y: -90, st: 1, ...both(70, -80, 0.9), mo: 0.6 }, { y: -49, ...both(38, -40), mo: 0.6 }], [4.5, { y: -93, lx: 30, ly: 80, rx: 30, ry: 80, lo: 0.35, ro: 0.35, mo: 0.1, br: 0.2, ty: 0 }, { ...both(16, 46), mo: 0.1, ty: 0 }]
@@ -85,13 +89,13 @@ const PUNCH = {
     dur: 4, still: 0.8, extra: 'heartsP',
     base: [{ eh: 1, bl: 0.8, ms: 1.2 }, { eh: 1, bl: 0.6 }],
     keys: [
-      [0, { y: -90, x: -7, lean: -5, ha: 9, hy: 0, ...both(15, -48, 0.45, -20), mo: 0.35, br: 0.7, fry: -16, frr: 0, fly: -16, flr: 0 }, { x: 4, lean: 5, ha: -9, y: -50, ...both(8, -24), mo: 0.4 }],
+      [0, { y: -90, x: -7, lean: -5, ha: 9, hy: 0, ...both(15, -48, 0.45, -20), mo: 0.35, br: 0.7, fry: -16, frr: 0, fly: -16, flr: 0 }, { x: 4, lean: 5, ha: -9, y: -50, ...both(14, -26), mo: 0.4 }],
       [0.5, { y: -97, x: 0, lean: 0, ha: 2, ...both(18, -54) }, { x: 0, lean: 0, ha: 0, y: -54 }],
       [1, { y: -90, x: 8, lean: 6, ha: -9, ...both(15, -48), fly: -34, flr: 14, mo: 0.5 }, { x: -4, lean: -5, ha: 9, y: -50 }],
       [1.5, { y: -97, x: 0, lean: 0, ha: 0, fly: -16, flr: 0, ...both(18, -54) }, { x: 0, lean: 0, y: -54, ha: 0 }],
       // suspira y se abraza
-      [2, { y: -84, x: -5, lean: -4, ha: 8, ...both(-34, 26, 0.4, 40), mo: 0.1, st: 0.98 }, { x: 4, lean: 5, ha: -9, y: -50, ...both(-14, 14) }],
-      [2.5, { y: -99, st: 1.04, ha: 4, hy: -4, mo: 0.6 }, { y: -56, st: 1.04, ha: 0 }], [3, { y: -88, st: 0.99, hy: 0, x: 6, lean: 5, ha: -8, ...both(-34, 26), mo: 0.2 }, { y: -48, st: 1, x: -4, lean: -5, ha: 9, ...both(-14, 14) }],
+      [2, { y: -84, x: -5, lean: -4, ha: 8, ...WRAP, mo: 0.1, st: 0.98 }, { x: 4, lean: 5, ha: -9, y: -50, ...T_WRAP }],
+      [2.5, { y: -99, st: 1.04, ha: 4, hy: -4, mo: 0.6 }, { y: -56, st: 1.04, ha: 0 }], [3, { y: -88, st: 0.99, hy: 0, x: 6, lean: 5, ha: -8, ...WRAP, mo: 0.2 }, { y: -48, st: 1, x: -4, lean: -5, ha: 9, ...T_WRAP }],
       [3.5, { y: -96, x: 0, lean: 0, ha: 0, st: 1, ...both(0, -20, 0.45, 10) }, { y: -54, x: 0, lean: 0, ha: 0, ...both(0, -10) }]
     ]
   }),
@@ -126,8 +130,8 @@ const PUNCH = {
     keys: [
       [0, { ...CALM, ...R0, wk: 0 }, H0],
       [0.25, { y: -80, rx: 40, ry: 60, ha: -3 }],
-      [0.5, { y: -101, st: 1.04, rx: 24, ry: -102, ro: 0.08, rh: -56, ha: 3, ms: 0.5, br: 0.6, flx: 36, frx: 36 }, { limp: 0, lx: 10, ly: -46, ha: 3, ms: 0.5 }],
-      [0.62, { y: -98 }], [1.3, { y: -99, rx: 24, ry: -102, ms: 0.6, st: 1.04 }, { lx: 10, ly: -46 }], [1.45, { wk: 1, ms: 1.2, mo: 0.3 }], [1.75, { wk: 1 }], [1.85, { wk: 0 }],
+      [0.5, { y: -101, st: 1.04, rx: 43, ry: -103, ro: 0.08, rh: -56, ha: 3, ms: 0.5, br: 0.6, flx: 36, frx: 36 }, { limp: 0, lx: 20, ly: -47, ha: 3, ms: 0.5 }],
+      [0.62, { y: -98 }], [1.3, { y: -99, rx: 43, ry: -103, ms: 0.6, st: 1.04 }, { lx: 20, ly: -47 }], [1.45, { wk: 1, ms: 1.2, mo: 0.3 }], [1.75, { wk: 1 }], [1.85, { wk: 0 }],
       [2.05, { rx: 82, ry: -76, ro: 0.9, rh: 0, ha: 9, lean: 4, mo: 0.8, y: -94, st: 1 }, { lx: 40, ly: -36, mo: 0.8, ha: 6 }], [2.35, { rx: 92, ry: -58, ha: 6 }, { lx: 34, ly: -46 }], [2.75, { rx: 40, ry: 50, mo: 0.2, lean: 0, ro: 0.4, flx: 42, frx: 42 }, { lx: 20, ly: 30, mo: 0.2 }]
     ]
   }),
@@ -297,11 +301,11 @@ const PUNCH = {
     dur: 4.4, still: 0.9,
     base: [{ pu: 1.16, ba: 0.9, br: 0.7 }, { pu: 1.12, ba: 0.8, br: 0.6 }],
     keys: [
-      [0, { ...CALM, br: 0.7, ba: 0.9, ms: 0.1, mw: 0.6, ...both(-34, 34, 0.35, 40), ty: 0.15, ey: -0.3, hy: 4, y: -84, ha: 6 }, { ...T0, br: 0.6, ms: 0.1, mw: 0.7, ...both(-13, 16), ha: -6, ey: -0.3 }],
-      [0.45, { ha: 10, hy: 0, y: -88 }, { ha: -10, y: -47 }], [0.9, { ...both(-34, 26), ha: 11, y: -90, ms: 0.3 }, { ...both(-13, 11), ha: -11, y: -50 }], [1.1, { ...both(-34, 34), y: -84 }, { ...both(-13, 16), y: -46 }], [1.3, { ...both(-34, 26), y: -90 }, { ...both(-13, 11), y: -51 }], [1.5, { ...both(-34, 34), y: -84 }, { ...both(-13, 16), y: -46 }], [1.7, { ...both(-34, 27), y: -89 }, { ...both(-13, 12), y: -50 }],
+      [0, { ...CALM, br: 0.7, ba: 0.9, ms: 0.1, mw: 0.6, ...both(-31, 12, 0.35, 0), ty: 0.15, ey: -0.3, hy: 4, y: -84, ha: 6 }, { ...T0, br: 0.6, ms: 0.1, mw: 0.7, ...both(-14, 5), ha: -6, ey: -0.3 }],
+      [0.45, { ha: 10, hy: 0, y: -88 }, { ha: -10, y: -47 }], [0.9, { ...both(-31, 4), ha: 11, y: -90, ms: 0.3 }, { ...both(-14, 1), ha: -11, y: -50 }], [1.1, { ...both(-31, 12), y: -84 }, { ...both(-14, 5), y: -46 }], [1.3, { ...both(-31, 4), y: -90 }, { ...both(-14, 1), y: -51 }], [1.5, { ...both(-31, 12), y: -84 }, { ...both(-14, 5), y: -46 }], [1.7, { ...both(-31, 5), y: -89 }, { ...both(-14, 2), y: -50 }],
       [2.2, { ha: -9, tx: -0.1 }, { ha: 9 }], [2.7, { ha: -10, ms: 0.5, tx: 0 }, { ha: 10, mo: 0.2, ms: 0.6 }],
       // se miran, cómplices
-      [3, { tx: 0.65, ex: 0.7, ha: 3, ey: 0.3, ms: 0.6 }, { tx: -0.65, ex: -0.7, ha: 4, ey: -0.3, mo: 0 }], [3.5, { tx: 0.6, ex: 0.7, ms: 0.6 }, { tx: -0.6, ex: -0.7 }], [3.8, { tx: 0, ex: 0, ey: -0.3, ha: 6, ms: 0.2 }, { tx: 0, ex: 0, ha: -6, ms: 0.1, ey: -0.3 }]
+      [3, { tx: 0.65, ex: 0.7, ha: 3, ey: 0.3, ms: 0.6 }, { ...both(-11, -7), tx: -0.65, ex: -0.7, ha: 4, ey: -0.3, mo: 0 }], [3.5, { tx: 0.6, ex: 0.7, ms: 0.6 }, { tx: -0.6, ex: -0.7 }], [3.8, { tx: 0, ex: 0, ey: -0.3, ha: 6, ms: 0.2 }, { tx: 0, ex: 0, ha: -6, ms: 0.1, ey: -0.3 }]
     ]
   }),
   // «¡Otra vez!»: respira, aprieta el puño y asiente
@@ -334,7 +338,7 @@ const PUNCH = {
       [0, { ...CALM, ...R0, ec: 0, bl: 0 }, H0],
       [0.1, { hy: 9, ty: -0.15, ec: 1, eo: 1.1, br: 0.9, mw: 0.45, ms: 0.2, mo: 0.12, st: 0.98 }, { tx: 0.6, ex: 0.6, ty: -0.3 }],
       [0.5, { hy: 4, ec: 1, ey: 0.3 }], [0.7, { tx: 0.16, mw: 0.6 }], [0.8, { tx: -0.16, mw: 0.42 }], [0.9, { tx: 0.16, mw: 0.6 }], [1, { tx: -0.1, mw: 0.45, ec: 1, rx: 14, ry: 104, mo: 0.12 }, { mo: 0 }],
-      [1.15, { ec: 0, eo: 0, tx: 0, ey: 0, bl: 0.8, ms: 1.2, mw: 1, mo: 0.7, ha: 8, hy: -3, rx: -36, ry: -30, ro: 0.4 }, { mo: 0.7, eo: 0, ha: 8 }], [1.35, { hy: 4, ha: 4 }], [1.52, { hy: -2, ha: 9, eo: 0 }, { eo: 0 }], [1.68, { eo: 1, mo: 0.4 }, { eo: 1 }], [2.1, { ...CALM, ...R0, mo: 0.15, bl: 0.2 }, { ...H0, mo: 0.1 }]
+      [1.15, { ec: 0, eo: 0, tx: 0, ey: 0, bl: 0.8, ms: 1.2, mw: 1, mo: 0.7, ha: 8, hy: -3, rx: 12, ry: -44, ro: 0.4 }, { mo: 0.7, eo: 0, ha: 8 }], [1.35, { hy: 4, ha: 4 }], [1.52, { hy: -2, ha: 9, eo: 0 }, { eo: 0 }], [1.68, { eo: 1, mo: 0.4 }, { eo: 1 }], [2.1, { ...CALM, ...R0, mo: 0.15, bl: 0.2 }, { ...H0, mo: 0.1 }]
     ]
   }),
   // Mimos en la cabeza: cierra los ojos y se deja querer
@@ -395,8 +399,8 @@ const PUNCH = {
     base: [{ bl: 0.8, ms: 1.25 }, { bl: 0.6 }],
     keys: [
       [0, { y: -96, st: 1.02, ...both(94, -24, 0.9), eo: 1, mo: 0.7, br: 0.9, ha: 0, hy: 0, lean: 0, x: 0 }, { y: -54, ...both(46, -14), eo: 1, mo: 0.7, ha: 0, lean: 0 }], [0.3, { ...both(98, -10) }, { ...both(48, -6) }],
-      [0.6, { y: -84, st: 0.96, ...both(-32, 30, 0.35, 40), hy: 6, mo: 0.2, ha: 5 }, { y: -46, ...both(-13, 14), mo: 0.2, ha: -5 }], [0.72, { eo: 0 }, { eo: 0 }],
-      [1.1, { x: -7, lean: -5, ha: 8, y: -90, st: 0.99 }, { lean: 5, ha: -9 }], [1.7, { x: 7, lean: 5, ha: -6 }, { lean: -5, ha: 8 }], [2.3, { x: -5, lean: -4, ha: 7, ...both(-32, 30), eo: 0, mo: 0.2 }, { lean: 4, ha: -8, ...both(-13, 14), eo: 0 }], [2.5, { eo: 1 }, { eo: 1 }], [2.75, { ...both(40, 20, 0.6, 10), x: 0, lean: 0, ha: 0, y: -88, hy: 0 }, { ...both(18, 10), lean: 0, ha: 0 }]
+      [0.6, { y: -84, st: 0.96, ...WRAP, hy: 6, mo: 0.2, ha: 5 }, { y: -46, ...T_WRAP, mo: 0.2, ha: -5 }], [0.72, { eo: 0 }, { eo: 0 }],
+      [1.1, { x: -7, lean: -5, ha: 8, y: -90, st: 0.99 }, { lean: 5, ha: -9 }], [1.7, { x: 7, lean: 5, ha: -6 }, { lean: -5, ha: 8 }], [2.3, { x: -5, lean: -4, ha: 7, ...WRAP, eo: 0, mo: 0.2 }, { lean: 4, ha: -8, ...T_WRAP, eo: 0 }], [2.5, { eo: 1 }, { eo: 1 }], [2.75, { ...both(40, 20, 0.6, 10), x: 0, lean: 0, ha: 0, y: -88, hy: 0 }, { ...both(18, 10), lean: 0, ha: 0 }]
     ]
   })
 };
@@ -416,15 +420,18 @@ const shrink = (pose, sit) => {
     const f = (sit ? SEAT[k] : undefined) || SHIFT[k] || ((v) => v * (HALF[k] ?? 1));
     o[k] = Array.isArray(raw) ? [f(raw[0]), raw[1]] : f(raw);
   }
+  if (pose?.lx === WRAP.lx) Object.assign(o, T_WRAP); // su mentón queda más abajo: el abrazo va debajo, sin taparlo
   return o;
 };
 // `held`: Punch la hace con una mano; el otro brazo del peluche copia a la mano libre o queda suelto
-function plush(clip, more = {}) {
+function plush(clip, more = {}, fix = (t) => t) {
   const sit = clip.base[0].zleg === 1;
   const base = { ...(sit ? T_SIT : {}), zl: 2, zr: 2 };
   for (const k of ['eh', 'bl', 'ms', 'mw', 'ea', 'pu', 'ba', 'br', 'eo']) if (clip.base[0][k] !== undefined) base[k] = clip.base[0][k];
-  const keys = clip.keys.map(([t, p, , s]) => [t, null, shrink(p, sit), s || null]);
+  const keys = clip.keys.map(([t, p, , s]) => [t, null, fix(shrink(p, sit)), s || null]);
   return { cast: 'toy', box: T_BOX, dur: clip.dur, still: clip.still, loop: clip.loop, gaze: clip.gaze, life: clip.life, calm: clip.calm, extra: clip.extra === 'wind' ? 'wind' : clip.extra?.replace(/[PT]$/, 'T'), base: [null, base], keys, ...more };
 }
 const TWIN = { toyYawn: 'yawn', toyStretch: 'stretch', toySneeze: 'sneeze', toyDizzy: 'dizzy', toyLove: 'love', toyKiss: 'kiss', toyFive: 'highfive', toySalute: 'salute', toyShy: 'shy', toySurprise: 'surprise', toyIdea: 'idea', toyBow: 'bow', toyRobot: 'robot', toyDisco: 'disco', toyChicken: 'chicken', toyBoo: 'peekaboo', toySilly: 'silly', toyMuscles: 'muscles', toyGlide: 'glide', toyBeg: 'beg', toyAgain: 'again', toyLaugh: 'laugh', toyBoop: 'boop', toyPatted: 'patted', toyListen: 'listen', toyFootsie: 'footsie', toyBighug: 'bighug' };
-export const MORE_CLIPS = { ...PUNCH, ...Object.fromEntries(Object.entries(TWIN).map(([name, from]) => [name, plush(PUNCH[from])])) };
+// Su cara es más ancha: en las mejillas, las manos van más afuera para no tapar la boca
+const CHEEKS = { toyLove: (t) => (t.ly < -20 ? { ...t, lx: 14, ly: -26, rx: 14, ry: -26 } : t) };
+export const MORE_CLIPS = { ...PUNCH, ...Object.fromEntries(Object.entries(TWIN).map(([name, from]) => [name, plush(PUNCH[from], {}, CHEEKS[name])])) };

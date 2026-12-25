@@ -91,7 +91,7 @@ function Fit({ w, h, children, className = '', ...rest }) {
 const hop = (el) => !calm() && el.animate([{ transform: 'none' }, { transform: 'scale(1.14, .84)', offset: 0.2 }, { transform: 'translateY(-26px) scale(.94, 1.1) rotate(-8deg)', offset: 0.48 }, { transform: 'scale(1.08, .9)', offset: 0.78 }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
 
 /* ---------- Punch estrena look ---------- */
-const MOVES = [['wave', null], ['disco', null], ['muscles', 'hero'], ['celebrate', 'party'], ['study', 'scholar'], ['kiss', null], ['groove', 'street'], ['celebrate', 'king']];
+const MOVES = [['wave', null], ['disco', null], ['muscles', 'hero'], ['celebrate', 'party'], ['study', 'scholar'], ['kiss', null], ['groove', 'artist'], ['celebrate', 'king']];
 
 // Cada toque: otra actuación, a veces con disfraz.
 function LookSlide({ next, end }) {
@@ -104,7 +104,7 @@ function LookSlide({ next, end }) {
     main={<button type="button" className="btn" onClick={next}>{end}</button>}
     second={<button type="button" className="btn btn-ghost" onClick={more}>Ver otra animación</button>}
   >
-    <p>Más redondito y expresivo, y su peluche ahora tiene cola. Tócalo para verlo actuar.</p>
+    <p>Ahora gira, se acerca y actúa con más vida, y su peluche también. Tócalo para verlos.</p>
   </Page>;
 }
 

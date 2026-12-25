@@ -255,7 +255,7 @@ export default function Login() {
       </main>
       <footer className="site-foot">
         <div className="site-foot-inner">
-          <Punch className="site-foot-toy" clip="toySkate" outfit="street" />
+          <Punch className="site-foot-toy" clip="toySkate" outfit="sport" />
           <h2 className="display">repasa con repaso go</h2>
           <button type="button" className="btn btn-white" onClick={() => go('signup')}>Empieza ahora</button>
           <p>Progreso sincronizado · Repaso adaptativo · Cuenta privada</p>
