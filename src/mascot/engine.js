@@ -82,12 +82,65 @@ function compile(name, clip) {
   return { ...clip, loop, base, tracks: Object.entries(tracks) };
 }
 
+// ---------- De pose a pose ----------
+// Llega rápido a cada pose clara, la sostiene un instante y sigue. No cambia lo que dura la actuación: el tiempo de la
+// pausa sale de moverse un poco más rápido. Lo que vuela o rebota conserva su gravedad y los descansos, su calma.
+const FLOW = new Set(['rest', 'toyRest', 'proud', 'levelup', 'sleep', 'sleepPoke', 'toyNap', 'toyNapPoke', 'cradle']);
+const WEIGHT = { y: 1, x: 1, jx: 1, jy: 1, lx: 0.7, ly: 0.7, rx: 0.7, ry: 0.7, lean: 2, bend: 2, ha: 1.6, jr: 1.6, tx: 26, ty: 26, hy: 1 };
+const HOLD = 0.32; // parte de cada tramo que se queda en la pose
+const FRAME = 1 / 60;
+
+function poses(name, clip) {
+  if (FLOW.has(name)) return null;
+  const main = clip.tracks.filter(([k, track]) => !track.step && WEIGHT[k.slice(2)] && (k[0] === 'p' ? clip.cast !== 'toy' : k[0] === 't' && clip.cast !== 'punch'));
+  if (!main.length) return null;
+  const n = Math.round(clip.dur / FRAME);
+  const speed = Array.from({ length: n }, (_, i) => main.reduce((sum, [k, track]) => sum + Math.abs(sample(track, (i + 1) * FRAME) - sample(track, i * FRAME)) * WEIGHT[k.slice(2)], 0));
+  const top = Math.max(...speed);
+  const near = 24; // 0,4 s a cada lado
+  const marks = [0];
+  for (let i = 6; i < n - 6; i += 1) {
+    const around = speed.slice(Math.max(0, i - near), i + near);
+    if (speed[i] === Math.min(...speed.slice(Math.max(0, i - 6), i + 7)) && speed[i] < Math.max(...around) * 0.3 && Math.max(...around) > top * 0.12 && i * FRAME - marks[marks.length - 1] > 0.1) marks.push(i * FRAME);
+  }
+  marks.push(clip.dur);
+  // En el aire manda la gravedad: ese tramo va a su velocidad
+  const flying = main.flatMap(([, { keys }]) => keys.flatMap((b, i) => (i && ['up', 'down', 'lin'].includes(b.ease) ? [[keys[i - 1].t, b.t]] : [])));
+  return marks.slice(1).map((b, i) => {
+    const a = marks[i];
+    const air = flying.some(([from, to]) => from < b - 0.02 && to > a + 0.02);
+    const hold = air || b - a < 0.42 ? 0 : Math.min(0.5, (b - a) * HOLD);
+    return { a, b, hold };
+  });
+}
+// Del reloj de la actuación al instante que toca dibujar: frena suave al llegar y espera
+const SOFT = 0.24;
+function timing(beats, t) {
+  const beat = beats?.find((x) => t < x.b);
+  if (!beat?.hold) return t;
+  const { a, b, hold } = beat;
+  const u = (t - a) / (b - a - hold); // 1 al llegar a la pose
+  const v = 1 / (1 - SOFT / 2); // a ritmo parejo y, al final, frenando hasta cero
+  const k = u >= 1 ? 1 : u < 1 - SOFT ? u * v : 1 - ((1 - u) ** 2 * v) / (2 * SOFT);
+  return a + (b - a) * k;
+}
+// Al revés: en qué momento se ve un instante de la animación (para la imagen fija)
+export function seenAt(name, at) {
+  const { beats } = get(name);
+  if (!beats) return at;
+  let t = 0;
+  while (timing(beats, t) < at - 1e-3 && t < at + 1) t += FRAME;
+  return t;
+}
+
 const cache = new Map();
 const get = (name) => {
   if (!cache.has(name)) {
     const clip = CLIPS[name];
     if (!clip) throw new Error(`Animación desconocida: ${name}`);
-    cache.set(name, compile(name, clip));
+    const ready = compile(name, clip);
+    ready.beats = poses(name, ready);
+    cache.set(name, ready);
   }
   return cache.get(name);
 };
@@ -120,9 +173,10 @@ function blink(t, seed) {
 }
 
 function evaluate(clip, t, clock) {
+  const now = timing(clip.beats, t);
   const pose = { ...clip.base };
   for (const [name, track] of clip.tracks) {
-    let at = t - track.lag;
+    let at = now - track.lag;
     if (track.lag && clip.loop) at = (at + clip.dur) % clip.dur;
     pose[name] = sample(track, at);
   }

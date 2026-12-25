@@ -110,7 +110,7 @@
   .story-frame { grid-template: 1fr / minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 32px; padding: 24px max(24px, calc(50 * var(--vw) - 596px)); }
   .story-room { height: 100%; margin: 0; }
   .story-say { justify-items: start; text-align: left; gap: 24px; }
-  .story-say .display { font-size: clamp(38px, calc(4.400 * var(--vw)), 58px); }
+  .story-say .display { font-size: clamp(36px, calc(3.7 * var(--vw)), 48px); }
   .story-say p { margin-left: 0; font-size: 19px; max-width: 32ch; }
   .story-say .btn { display: inline-flex; margin-top: 26px; min-width: 260px; }
   .is-flat .story-frame { grid-template-rows: auto; }

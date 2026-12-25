@@ -74,7 +74,7 @@
 
 /* Camino */
 .unit { --unit: var(--color-eager-green); }
-.unit-path { position: relative; display: grid; justify-items: center; gap: 22px;
+.unit-path { position: relative; display: grid; justify-items: center; gap: 18px;
   padding: 76px 0 36px;
   border-radius: 28px;
   overflow: hidden;
@@ -90,7 +90,11 @@
 }
 .node-row { transform: translateX(calc(var(--x, 0) * var(--zig))); z-index: 1; }
 .node-row.has-bubble:not(:first-child) { margin-top: 30px; }
-.node-wrap { position: relative; display: grid; place-items: center; width: calc(var(--node-w) * 1.4); height: calc(var(--node-w) * 1.36); }
+.node-row.is-open { z-index: 4; }
+.node-row.is-open .node-bubble { display: none; }
+/* Círculos más juntos, para ver más camino de un vistazo; solo el que toca lleva espacio para su aro */
+.node-wrap { position: relative; display: grid; place-items: center; width: calc(var(--node-w) * 1.4); height: calc(var(--node-w) * .88 + 12px); }
+.node-wrap.is-current { height: calc(var(--node-w) * 1.36); }
 .node-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .node-ring circle { fill: none; stroke-width: 8; }
 .node-ring .track { stroke: #fff; }
@@ -158,6 +162,48 @@
   transform: translateX(-50%) rotate(45deg);
 }
 .node-bubble.is-jump { color: var(--text-body); }
+
+/* Globo con lo que toca: usa el color de la unidad y su punta sale del círculo */
+.unit.has-card { position: relative; z-index: 3; }
+.unit.has-card .unit-path { overflow: visible; }
+.node-card {
+  --card: color-mix(in srgb, var(--unit) 62%, #000);
+  position: absolute;
+  top: calc(100% + 14px);
+  left: calc(50% - var(--x, 0) * var(--zig));
+  z-index: 5;
+  width: min(320px, calc(100vw - 48px));
+  margin-left: calc(min(320px, 100vw - 48px) / -2);
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: #fff;
+  text-align: left;
+  scroll-margin: 150px 0 110px;
+  transform-origin: calc(50% + var(--x, 0) * var(--zig)) -10px;
+  animation: card-in .28s var(--spring);
+}
+/* Mismo color de la unidad, con tope de claridad: la letra blanca se lee hasta en las amarillas */
+@supports (color: oklch(from red l c h)) { .node-card:not(.is-locked) { --card: oklch(from var(--unit) min(l, .545) min(c, .175) h); } }
+.node-card:focus { outline: none; }
+.node-card::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: calc(50% + var(--x, 0) * var(--zig));
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 4px 0 0;
+  background: var(--card);
+  transform: rotate(45deg);
+}
+.node-card strong { display: block; font-weight: 900; font-size: 19px; line-height: 1.2; }
+.node-card p { margin-top: 4px; font-weight: 700; font-size: 16px; line-height: 1.35; }
+.node-card .btn { --btn-bg: #fff; --btn-fg: var(--card); --btn-lip: rgb(0 0 0 / .18); width: 100%; margin-top: 14px; }
+.node-card.is-locked { --card: #f0f0f0; border: 2px solid var(--swan); color: #6b6b6b; }
+.node-card.is-locked::before { top: -11px; border: solid var(--swan); border-width: 2px 0 0 2px; }
+@keyframes card-in { from { transform: scale(.6); opacity: 0; } 40% { opacity: 1; } }
 
 /* Mascota junto al camino: ocupa el lado que deja libre el zigzag */
 .path-mascot {

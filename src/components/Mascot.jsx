@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef } from 'react';
-import { Player, canPause } from '../mascot/engine';
+import { Player, canPause, seenAt } from '../mascot/engine';
 import { paint, markup } from '../mascot/draw';
 import { CLIPS } from '../mascot/clips';
 import { dress } from '../mascot/wear';
@@ -69,7 +69,7 @@ class Stage {
     this.worn = JSON.stringify(wear);
     this.cast = cast;
     this.extra = extra;
-    if (still()) this.player.seek(this.player.clock + (at || 0));
+    if (still()) this.player.seek(this.player.clock + seenAt(clip, at || 0));
     const view = paint(this.player.skeleton, cast, wear, extra);
     this.svg.innerHTML = markup(view, this.uid, extra, wear);
     this.nodes = new Map();

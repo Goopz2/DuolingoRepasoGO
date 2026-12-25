@@ -86,7 +86,7 @@
 .site-foot-link { color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 768px) {
   .landing-hero { grid-template-columns: 1fr 1fr; text-align: left; justify-items: start; padding: 64px 24px 96px; gap: 48px; }
-  .landing-hero h1 { font-size: clamp(34px, calc(3.6 * var(--vw)), 48px); max-width: 560px; }
+  .landing-hero h1 { font-size: clamp(32px, calc(3 * var(--vw)), 40px); max-width: 500px; }
   .landing-section { grid-template-columns: 1fr 1fr; text-align: left; justify-items: start; padding: 64px 24px; gap: 64px; }
   .landing-section.flip > :first-child { order: 2; }
   .landing-section .display { font-size: var(--text-heading); }

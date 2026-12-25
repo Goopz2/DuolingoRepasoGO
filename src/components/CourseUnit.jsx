@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import Punch from './Punch';
 import { unitCast } from '../mascot/cast';
@@ -38,15 +39,42 @@ function Glyph({ kind, check = false, firstSection = false }) {
   return <svg viewBox="0 0 42 34" aria-hidden="true"><path fillRule="evenodd" clipRule="evenodd" d="M22.0423 14.9989C23.4698 15.8749 23.4698 17.9491 22.0423 18.825L8.91839 26.8783C7.42288 27.796 5.5 26.7199 5.5 24.9653V8.85865C5.5 7.10401 7.42288 6.02791 8.9184 6.94562L22.0423 14.9989Z" fill={c}/><path fillRule="evenodd" clipRule="evenodd" d="M35.4535 14.9989C36.881 15.8749 36.881 17.9491 35.4535 18.825L22.3296 26.8783C20.8341 27.796 18.9112 26.7199 18.9112 24.9653V8.85865C18.9112 7.10401 20.8341 6.02791 22.3296 6.94562L35.4535 14.9989Z" fill={c}/></svg>;
 }
 
+// Globo que sale al tocar un círculo: dice qué toca antes de entrar. Se cierra tocando fuera o con Escape.
+function NodeCard({ shift, title, text, action, onGo, onClose }) {
+  const box = useRef(null);
+  useEffect(() => {
+    const row = box.current.parentElement;
+    (box.current.querySelector('.btn') || box.current).focus({ preventScroll: true });
+    box.current.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const out = (e) => { if (!row.contains(e.target)) onClose(); };
+    const esc = (e) => {
+      if (e.key !== 'Escape') return;
+      onClose();
+      row.querySelector('.node')?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', out);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc); };
+  }, [onClose]);
+  return <div ref={box} className={`node-card ${action ? '' : 'is-locked'}`} role="dialog" aria-label={title} tabIndex={-1} style={{ '--x': shift }}>
+    <strong>{title}</strong>
+    <p>{text}</p>
+    {action && <button type="button" className="btn" onClick={onGo}>{action}</button>}
+  </div>;
+}
+
 export default function CourseUnit({ module, index, seed, lessons, done, mastery, sectionUnlocked = true, onLesson, onReview }) {
   const allDone = lessons.every((l) => done.includes(l.id));
+  const [open, setOpen] = useState(null); // círculo con el globo abierto
+  const close = useRef(() => setOpen(null)).current;
+  const toggle = (id) => setOpen((now) => (now === id ? null : id));
   const dir = index % 2 === 0 ? 1 : -1;
   const shift = (i) => SHIFTS[i % SHIFTS.length] * dir;
   // Duerme en las unidades bloqueadas y celebra en las terminadas.
   const mascot = unitCast(allDone ? 'done' : sectionUnlocked ? 'open' : 'locked', index, seed);
   const asleep = !allDone && !sectionUnlocked;
   return (
-    <section className="unit" style={{ '--unit': module.color }} data-route-section>
+    <section className={`unit ${open ? 'has-card' : ''}`} style={{ '--unit': module.color }} data-route-section>
       {index > 0 && <div className="unit-divider">{module.title}</div>}
       <div className="unit-path">
         {lessons.map((lesson, i) => {
@@ -56,34 +84,44 @@ export default function CourseUnit({ module, index, seed, lessons, done, mastery
           const enabled = unlocked || jumpable || isDone;
           const current = unlocked && !isDone;
           return (
-            <div className={`node-row ${current || jumpable ? 'has-bubble' : ''}`} style={{ '--x': shift(i) }} key={lesson.id}>
-              <div className="node-wrap">
+            <div className={`node-row ${current || jumpable ? 'has-bubble' : ''} ${open === lesson.id ? 'is-open' : ''}`} style={{ '--x': shift(i) }} key={lesson.id}>
+              <div className={`node-wrap ${current ? 'is-current' : ''}`}>
                 {current && <ProgressRing value={mastery} />}
                 {current && <div className="node-bubble">Empezar</div>}
                 {jumpable && <div className="node-bubble is-jump">¿Saltar aquí?</div>}
                 <button
                   className={`node ${isDone ? 'is-done' : ''} ${!enabled ? 'is-locked' : ''} ${jumpable ? 'is-jump' : ''}`}
-                  disabled={!enabled}
-                  onClick={() => onLesson(lesson)}
-                  aria-label={`${lesson.name || 'Lección'} ${i + 1}${isDone ? ' (completada)' : ''}`}
+                  onClick={() => toggle(lesson.id)}
+                  aria-expanded={open === lesson.id}
+                  aria-label={`${lesson.name || 'Lección'} ${i + 1}${isDone ? ' (completada)' : enabled ? '' : ' (cerrada)'}`}
                 >
                   <Glyph kind={lesson.kind} check={isDone} firstSection={!isDone && index === 0 && i === 0} />
                 </button>
               </div>
+              {open === lesson.id && <NodeCard
+                shift={shift(i)} title={module.title} onClose={close} onGo={() => onLesson(lesson)}
+                text={!enabled ? 'Termina las lecciones de arriba para abrir esta.' : jumpable ? '¿Ya sabes lo anterior? Empieza desde aquí.' : isDone ? '¡Ya la completaste! Puedes repasarla.' : `Lección ${i + 1} de ${lessons.length}`}
+                action={!enabled ? null : isDone ? 'Repasar' : 'Empezar'}
+              />}
             </div>
           );
         })}
-        <div className="node-row" style={{ '--x': shift(lessons.length) }}>
+        <div className={`node-row ${open === 'mastery' ? 'is-open' : ''}`} style={{ '--x': shift(lessons.length) }}>
           <div className="node-wrap">
             <button
               className={`node is-mastery ${allDone ? '' : 'is-locked'} ${allDone && mastery >= 80 ? 'is-done' : ''}`}
-              disabled={!allDone}
-              onClick={onReview}
-              aria-label="Repaso de dominio"
+              onClick={() => toggle('mastery')}
+              aria-expanded={open === 'mastery'}
+              aria-label={`Repaso de la unidad${allDone ? '' : ' (cerrado)'}`}
             >
               <Glyph kind="mastery" />
             </button>
           </div>
+          {open === 'mastery' && <NodeCard
+            shift={shift(lessons.length)} title="Repaso de la unidad" onClose={close} onGo={onReview}
+            text={allDone ? 'Pon a prueba todo lo que aprendiste aquí.' : 'Termina todas las lecciones de la unidad para abrirlo.'}
+            action={allDone ? 'Empezar' : null}
+          />}
         </div>
         <Punch label="Saludar a la mascota" className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} {...mascot} pace="breathe" phrases={asleep ? NAP_PHRASES : undefined} />
       </div>
