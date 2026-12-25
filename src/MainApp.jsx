@@ -40,11 +40,15 @@ import { demoMode } from './lib/demo';
 import { examsApi } from './lib/exams';
 import NewsCard from './features/news/NewsCard';
 import CertificateCard from './features/certificate/CertificateCard';
+import FilmCard from './features/welcome/FilmCard';
 
 const loadLevelUp = () => import('./components/LevelUp');
 // Si no se puede bajar la celebración (sin internet), se salta: el premio queda en la ruta de niveles
 const LevelUp = lazy(() => loadLevelUp().catch(() => ({ default: SkipLevelUp })));
 function SkipLevelUp({ onClose }) { useEffect(() => { onClose(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
+// La bienvenida en video de un curso también se salta si no carga
+const CourseWelcome = lazy(() => import('./features/welcome/CourseWelcome').catch(() => ({ default: SkipWelcome })));
+function SkipWelcome({ onClose, onFail = onClose }) { useEffect(() => { onFail(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 const Certificate = lazy(() => import('./features/certificate/Certificate'));
 const Shop = lazy(() => import('./features/shop/Shop'));
 const GamesHub = lazy(() => import('./features/games/GamesHub'));
@@ -254,7 +258,8 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   const wallet = useWallet();
   useEffect(() => { wallet.setCourseXp(course.id, state.xp); }, [course.id, state.xp, wallet.setCourseXp]);
   const [tab, setTab] = useState('route');
-  const [layer, setLayer] = useState(null);
+  const hasFilm = course.film && !course.classId;
+  const [layer, setLayer] = useState(() => (hasFilm && !state.seen._hi ? { type: 'welcome' } : null)); // la primera vez, el curso se presenta
   const [result, setResult] = useState(null);
   const [quitting, setQuitting] = useState(false);
   // Punch y su peluche estrenan ropa en cada lección
@@ -452,7 +457,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
     await signOut();
   }
 
-  const closeLayer = () => { startLevel.current = null; setQuitting(false); setLayer(null); };
+  const closeLayer = () => { if (layer?.type === 'welcome') progress.greet(); startLevel.current = null; setQuitting(false); setLayer(null); };
   // Cerrar a mitad de una lección pide confirmación; con «atrás» ocurre lo mismo.
   const quit = () => {
     if (layer?.type === 'quiz') { setQuitting((open) => !open); return false; }
@@ -590,7 +595,8 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
 
     {layer && <Look.Provider value={outfit}><div className="layer">
       {layer.type === 'intro' && <LessonIntro module={layer.module} lesson={layer.lesson} onStart={() => launch(layer.module, layer.lesson)} onClose={closeLayer} />}
-      {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
+      {layer.type === 'guide' && <Guidebook module={layer.module} film={hasFilm && layer.module === modules[0] && <FilmCard id={course.id} onClick={() => setLayer({ type: 'welcome' })} />} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
+      {layer.type === 'welcome' && <Suspense fallback={<div className="wel" />}><CourseWelcome id={course.id} sound={state.sound} onClose={closeLayer} onFail={() => setLayer(null)} /></Suspense>}
       {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={quit} />}
       {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={wallet.totalXp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
       {layer.type === 'levelup' && <Suspense fallback={<div className="lvl" />}><LevelUp level={layer.level} from={layer.from} onClaim={() => wallet.claimLevels(REWARDS.filter((x) => x.level <= layer.level))} sound={state.sound} onClose={() => { startLevel.current = null; setLayer(celebrateCert()); }} /></Suspense>}

@@ -11,8 +11,8 @@ export default function NewsCard({ user, onOpen }) {
     <span className="news-card-art" aria-hidden="true"><Mascot clip="wave" outfit={null} /></span>
     <div>
       <small>Novedades</small>
-      <h2>¡Punch estrena look!</h2>
-      <p>Nueva cara para él y su peluche. Además, trofeos y matemática desde cero.</p>
+      <h2>Ajedrez estrena bienvenida</h2>
+      <p>Punch se enfrenta a su peluche en un video. Además, trofeos y matemática desde cero.</p>
     </div>
     <button type="button" className="btn btn-secondary" onClick={onOpen}>Ver novedades</button>
     <button type="button" className="icon-btn" aria-label="Cerrar el aviso" onClick={() => { markNewsSeen(user.id); setDue(false); }}><Icon name="close" size={22} /></button>

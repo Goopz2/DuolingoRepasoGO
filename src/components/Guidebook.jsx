@@ -2,7 +2,7 @@ import Icon from './Icon';
 import Punch from './Punch';
 import Rich from './Rich';
 
-export default function Guidebook({ module, onClose, onPractice }) {
+export default function Guidebook({ module, film, onClose, onPractice }) {
   return <div className="layer-page">
     <header className="layer-head">
       <button className="icon-btn" onClick={onClose} aria-label="Cerrar"><Icon name="close" size={26} /></button>
@@ -15,6 +15,7 @@ export default function Guidebook({ module, onClose, onPractice }) {
         {module.desc && <p>{module.desc}</p>}
         <Punch clip="toyRead" outfit="scholar" />
       </section>
+      {film}
       <h2 className="section-label">Lo que debes dominar</h2>
       <div className="concepts">
         {module.notes.map(([a, b], i) => (

@@ -1,4 +1,4 @@
-const CACHE='repaso-go-v26-2';
+const CACHE='repaso-go-v26-3';
 const CORE=['/','/manifest.webmanifest','/app-icon.svg','/sounds/tap.wav','/sounds/correct.mp3','/sounds/wrong.mp3','/sounds/complete.mp3'];
 
 self.addEventListener('install',(event)=>{
@@ -15,6 +15,8 @@ self.addEventListener('fetch',(event)=>{
   if(request.method!=='GET') return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin || url.pathname.startsWith('/api/')) return;
+  // Los videos se piden por pedazos: van directo a la red, sin guardarse.
+  if(url.pathname.startsWith('/videos/') || request.headers.has('range')) return;
 
   if(request.mode==='navigate'){
     event.respondWith(

@@ -1,0 +1,42 @@
+/* =========================================================
+   Bienvenida de un curso (features/welcome): el video a pantalla completa
+   ========================================================= */
+.wel { position: fixed; inset: 0; z-index: 120; overflow: hidden; background: #dbfcf5; outline: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.wel canvas { position: absolute; left: 0; width: 100%; height: 50.5%; top: 0; }
+.wel canvas + canvas { top: auto; bottom: 0; }
+.wel canvas.is-side { top: 0; width: 50.5%; height: 100%; }
+.wel canvas + canvas.is-side { left: auto; right: 0; }
+.wel-film { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100%, calc(100 * var(--dvh) * var(--safe))); aspect-ratio: var(--ratio); container-type: inline-size; }
+.wel-film video { display: block; width: 100%; height: 100%; }
+
+/* El botón de verdad cae justo encima del que está dibujado */
+.wel-go { position: absolute; min-height: 0; padding: 0; opacity: 0; border-radius: 14px; border-radius: 3.7cqw; font-size: 5.1vw; font-size: 5.1cqw; line-height: 1; white-space: nowrap; --btn-lip: #458500; --btn-bg: #58cc02; }
+.is-wide .wel-go { border-radius: 1.7cqw; font-size: 2.35vw; font-size: 2.35cqw; }
+.wel-go.is-on, .wel-go:focus-visible { opacity: 1; }
+
+.wel-top { position: absolute; inset: calc(12px + var(--safe-top)) 12px auto; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.wel-low { position: absolute; inset: auto 16px calc(16px + var(--safe-bottom)); display: grid; justify-items: center; pointer-events: none; }
+.wel-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 16px; justify-content: center; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .92); color: #4b4b4b; font-family: var(--font-feather); font-weight: 900; font-size: 16px; line-height: 1.1; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.wel-chip:first-child:not(.is-ask) { padding: 8px 11px; }
+.wel-low .wel-chip:first-child { padding: 8px 18px; }
+.wel-chip.is-ask { background: var(--color-spark-blue); color: #fff; animation: wel-ask 1.6s ease-in-out 1s 3; }
+.wel-chip:active { transform: scale(.95); }
+.wel-chip:focus-visible, .wel-play:focus-visible, .wel-go:focus-visible { outline: 3px solid #0b76ab; outline-offset: 3px; }
+.wel-low p { max-width: 30ch; margin: 0; padding: 9px 16px; border-radius: 16px; background: rgba(255, 255, 255, .94); color: #4b4b4b; font-weight: 900; font-size: 18px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.wel-play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 92px; height: 92px; margin: -46px; border: 0; border-radius: 50%; background: var(--color-eager-green); box-shadow: 0 6px 0 var(--green-lip); color: #fff; cursor: pointer; }
+.wel-play:active { transform: translateY(6px); box-shadow: none; }
+@keyframes wel-ask { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .wel-chip.is-ask { animation: none; } }
+
+/* Volver a verlo desde la guía de la primera unidad */
+.film-card { display: block; width: 100%; margin: 0 0 24px; padding: 0; border: 2px solid var(--swan); border-bottom-width: 5px; border-radius: 20px; overflow: hidden; background: #fff; color: #4b4b4b; font-family: var(--font-feather); font-weight: 900; font-size: 17px; cursor: pointer; }
+.film-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #dbfcf5; }
+.film-card > span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 16px; }
+.film-card > span svg { color: var(--color-eager-green); }
+.film-card:focus-visible { outline: 3px solid #0b76ab; outline-offset: 3px; }
+.film-card:active { transform: translateY(3px); border-bottom-width: 2px; margin-bottom: 27px; }
+@media (min-width: 768px) { .film-card { max-width: 460px; } }
+
+/* Lámina de Novedades */
+.news.is-film { --tint: #dbfcf5; }
+.news-stage .film-card { align-self: center; justify-self: center; width: min(100%, 560px); max-width: none; margin: 0; border-color: #a9e4d8; animation: news-in .4s cubic-bezier(.3, 1.4, .5, 1) both; }

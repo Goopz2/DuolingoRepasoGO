@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import Gem from '../../components/Gem';
 import Mascot from '../../components/Mascot';
@@ -18,7 +18,11 @@ import MedalRoom from '../medals/MedalRoom';
 import { calm } from '../medals/toss';
 import { medalState } from '../medals/state';
 import { AVATARS as EXCLUSIVE, BADGES } from '../shop/catalog';
+import FilmCard from '../welcome/FilmCard';
+import { useBackClose } from '../../hooks/useBackClose';
 import { markNewsSeen } from './seen';
+
+const CourseWelcome = lazy(() => import('../welcome/CourseWelcome'));
 
 // Novedades: láminas que se tocan, lo más nuevo primero. Sirve con cuenta (?novedades desde la app) y sin ella (enlace para compartir).
 // canCreate: si la cuenta tiene el creador de aportes; sin él, esa lámina no sale.
@@ -239,4 +243,19 @@ function TeacherSlide({ next, end, onCreate }) {
   </Page>;
 }
 
-const SLIDES = [['look', LookSlide], ['trophy', TrophySlide], ['math', MathSlide], ['medals', MedalSlide], ['faces', AvatarSlide]];
+/* ---------- Video de bienvenida de Ajedrez ---------- */
+function FilmSlide({ next, end }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  useBackClose(open, close);
+  return <Page
+    title="Ajedrez estrena bienvenida"
+    stage={<FilmCard id="chess" onClick={() => setOpen(true)} />}
+    main={<button type="button" className="btn" onClick={next}>{end}</button>}
+    second={open && <Suspense fallback={null}><CourseWelcome id="chess" sound onClose={close} /></Suspense>}
+  >
+    <p>Punch y su peluche se enfrentan en el tablero. Míralo antes de tu primera lección.</p>
+  </Page>;
+}
+
+const SLIDES = [['film', FilmSlide], ['look', LookSlide], ['trophy', TrophySlide], ['math', MathSlide], ['medals', MedalSlide], ['faces', AvatarSlide]];

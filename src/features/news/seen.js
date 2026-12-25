@@ -1,5 +1,5 @@
 // Edición actual de Novedades. Al cambiarla, la tarjeta vuelve a salir una vez para todos.
-const EDITION = '2026-12-look';
+const EDITION = '2026-12-ajedrez';
 const SINCE = '2026-12-25'; // las cuentas creadas desde este día ya nacen con todo esto
 const key = (userId) => `repaso-go-novedades:${userId}`;
 

@@ -35,7 +35,7 @@ export const courses = Object.fromEntries([
   course('javascript', 'JavaScript', 'JavaScript', 'js', '#e0a800', 'El lenguaje que da vida a las páginas web.', 'Escribes JavaScript y se ejecuta en la app.', javascript, { group: 'code', logo: ['javascript'] }),
   course('web', 'HTML y CSS', 'HTML y CSS', 'web', '#e8590c', 'Construye y diseña tus propias páginas.', 'Ves tu página cambiar mientras escribes.', web, { group: 'code', logo: ['html', 'css'] }),
   course('sql', 'SQL', 'SQL', 'database', '#00a37a', 'Haz preguntas a bases de datos como en una empresa.', 'Consultas una tienda con datos reales de práctica.', sql, { group: 'code', logo: ['sqlite'] }),
-  course('chess', 'Ajedrez', 'Ajedrez', 'knight', '#58a700', 'De mover las piezas a encontrar mates y tácticas.', 'Juegas cada idea en el tablero, y partidas contra Punch.', chess),
+  course('chess', 'Ajedrez', 'Ajedrez', 'knight', '#58a700', 'De mover las piezas a encontrar mates y tácticas.', 'Juegas cada idea en el tablero, y partidas contra Punch.', chess, { film: true }),
   course('english', 'Inglés', 'Inglés', 'chat', '#ff6b9d', 'Preséntate, viaja y cuenta lo que hiciste ayer.', 'Escuchas, armas frases y toca cada palabra para saber qué significa.', english)
 ].map((c) => [c.id, c]));
 
