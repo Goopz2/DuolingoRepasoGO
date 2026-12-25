@@ -128,3 +128,10 @@
 @media (min-width: 2800px) and (min-height: 1260px) { :root { --z: 1.65; zoom: 1.65; } }
 @media (min-width: 3400px) and (min-height: 1500px) { :root { --z: 2; zoom: 2; } }
 @media (min-width: 3800px) and (min-height: 1700px) { :root { --z: 2.25; zoom: 2.25; } }
+
+/* Una sola gravedad para toda la app, la misma del esqueleto de Punch (mascot/engine.js):
+   --rise frena al subir, --fall acelera al caer y --spring llega, se pasa un poquito y se asienta (dura .5s). */
+:root { --rise: cubic-bezier(.333, .667, .667, 1); --fall: cubic-bezier(.333, 0, .667, .333); --spring: cubic-bezier(.3, 1.4, .5, 1); }
+@supports (animation-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, .06, .202, .38, .561, .723, .856, .955, 1.023, 1.062, 1.081, 1.083, 1.075, 1.062, 1.047, 1.032, 1.019, 1.009, 1.002, .997, .994, .993, .993, .994, 1); }
+}

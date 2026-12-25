@@ -5,6 +5,7 @@ import MultiQuestion from './MultiQuestion';
 import OrderQuestion from './OrderQuestion';
 import ComboPop, { comboMoment } from './ComboPop';
 import Rich from './Rich';
+import { Quiet } from '../mascot/cast';
 import TeachCard from './challenges/TeachCard';
 import WriteQuestion from './challenges/WriteQuestion';
 import TilesQuestion from './challenges/TilesQuestion';
@@ -155,12 +156,14 @@ export default function QuizEngine({ data, initialItems, meta, state, onProgress
       <div className={`lesson-stage is-${item.type || 'choice'}`} key={index}>
         {!exam && combo >= 2 && !checked && !teach && <span className="combo-tag"><Icon name="flame" size={18} /> {combo} seguidas</span>}
         {exam && index === 0 && <div className="exam-note"><Icon name="info" size={20} /> Modo simulacro: verás tus aciertos al terminar.</div>}
-        {body}
+        <Quiet.Provider value={showResult && ok && comboMoment(combo)}>{body}</Quiet.Provider>
       </div>
     </main>
 
+    {/* El que pasa volando va fuera de la barra, que se mueve al aparecer; el que se asoma sale de detrás de ella */}
+    {showResult && ok && combo === 3 && <ComboPop key={`${index}-${combo}`} combo={combo} />}
     <footer className={`lesson-foot ${showResult ? (ok ? 'is-correct' : 'is-wrong') : ''}`}>
-      {showResult && ok && comboMoment(combo) && <ComboPop key={`${index}-${combo}`} combo={combo} />}
+      {showResult && ok && combo !== 3 && comboMoment(combo) && <ComboPop key={`${index}-${combo}`} combo={combo} />}
       <div className="lesson-foot-inner">
         {showResult
           ? <div className="feedback" role="status">

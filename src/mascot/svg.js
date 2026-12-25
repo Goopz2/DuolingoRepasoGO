@@ -1,8 +1,8 @@
 // Colores y trazos básicos con los que se dibujan los personajes, su ropa y sus objetos.
 export const C = {
-  fur: '#A58D7A', furDark: '#86705F', limb: '#937C6A', furLight: '#C6B19F',
-  skin: '#FFC9B3', skinDark: '#F2A48E', muzzle: '#FFDCCB', ink: '#3A2A22',
-  plush: '#FF8A1F', plushDark: '#E36C0A', plushLimb: '#EF7A14', cream: '#FFE9CC',
+  fur: '#8A543D', furDark: '#69402E', furLight: '#FCD9C0',
+  skin: '#FFC4AC', skinDark: '#EBA48A', muzzle: '#FFDFCE', ink: '#3C3C3C', lip: '#8C2323', tongue: '#FF5A5A',
+  plush: '#FF9600', plushDark: '#E07A00', cream: '#FFDDB8', creamLight: '#FFEBD6', creamDark: '#F2B87E',
   green: '#58CC02', greenDark: '#46A302', blue: '#1CB0F6', blueDark: '#1899D6', sky: '#BFE9FF', gold: '#FFC800', goldDark: '#E5A400',
   pink: '#FF8F86', red: '#FF4B4B', redDark: '#D93636', white: '#FFFFFF', line: '#D7DEE5', tear: '#7FD4FF', wood: '#FFE3B8'
 };

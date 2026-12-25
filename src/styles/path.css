@@ -140,7 +140,7 @@
   letter-spacing: var(--tracking-nav-label);
   text-transform: uppercase;
   white-space: nowrap;
-  animation: bob 1.4s ease-in-out infinite;
+  animation: hop-hop 4.6s infinite;
   transform: translateX(-50%);
   pointer-events: none;
 }

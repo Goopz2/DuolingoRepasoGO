@@ -199,7 +199,17 @@
   display: grid;
   gap: 16px;
 }
-.feedback { display: flex; gap: 14px; align-items: flex-start; animation: slide-up .18s ease-out; }
+.feedback { display: flex; gap: 14px; align-items: flex-start; }
+/* Orden al comprobar: la opción (0 ms, con el sonido), la mascota (90), la barra de respuesta (120) y el progreso (300) */
+.lesson-foot.is-correct, .lesson-foot.is-wrong { animation: foot-in .5s var(--spring) .12s both; }
+.lesson-foot.is-correct { box-shadow: 0 60px 0 var(--success-wash); }
+.lesson-foot.is-wrong { box-shadow: 0 60px 0 var(--red-wash); }
+@keyframes foot-in { from { transform: translateY(46px); } }
+.lesson-head .progress > i { transition-delay: .3s; }
+.choices:not(:has(.is-wrong)) > .choice.is-correct { animation: choice-yes .5s var(--spring); }
+.choices > .choice.is-wrong { animation: choice-no .34s linear; }
+@keyframes choice-yes { from { transform: scale(.965); } }
+@keyframes choice-no { 0%, 100% { transform: none; } 18% { transform: translateX(-7px); } 45% { transform: translateX(5px); } 72% { transform: translateX(-3px); } }
 .feedback-icon {
   flex: none;
   display: none;
@@ -420,10 +430,14 @@
   border-radius: var(--radius-card);
   background: var(--tone);
   overflow: hidden;
-  animation: pop-in .35s ease-out both;
+  animation: box-in .5s var(--spring) .5s both;
 }
-.stat-box:nth-child(2) { animation-delay: .08s; }
-.stat-box:nth-child(3) { animation-delay: .16s; }
+.stat-box:nth-child(2) { animation-delay: .65s; }
+.stat-box:nth-child(3) { animation-delay: .8s; }
+.stat-box:nth-child(4) { animation-delay: .95s; }
+@keyframes box-in { from { transform: translateY(26px) scale(.9); opacity: 0; } 40% { opacity: 1; } }
+.result-title { animation: slide-up .3s ease-out .2s both; }
+.result-sub { animation: slide-up .3s ease-out .3s both; }
 .stat-box > span { display: block; padding: 6px 4px 4px; color: #fff; font-weight: 800; font-size: 12px; letter-spacing: var(--tracking-nav-label); text-transform: uppercase; }
 .stat-box > div { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 58px; margin: 0 2px 2px; border-radius: 13px; background: #fff; color: var(--tone); font-weight: 900; font-size: 22px; }
 .stat-box.green { --tone: var(--color-eager-green); }

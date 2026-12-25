@@ -1,85 +1,128 @@
 // Dibujo de la mascota. paint(): esqueleto → atributos SVG por cuadro. markup(): plantilla SVG inicial.
+// Punch es una sola pieza redondeada (cabeza y cuerpo juntos), con brazos de fideo y pies sueltos: pocas formas
+// planas, sin contorno, que se doblan enteras. El peluche se arma igual, con la cabeza aparte y cola.
 import { PUNCH, TOY, PROP, clamp, mix, mix2, turn, toWorld } from './rig.js';
 import { C, n1, pt, el, path, pen, line, star } from './svg.js';
 import { hatArt, faceArt, neckArt, chestArt, coversTuft } from './wear.js';
-import { ART, gripHand, toyGrip } from './props.js';
+import { ART, BOOK, toyGrip } from './props.js';
+import { centerline, limb, curve as smooth, castShadow, underShade } from './limb.js';
 
 const DEG = 180 / Math.PI;
 const place = (p, a = 0, k = 1) => `translate(${pt(p)})${a ? ` rotate(${n1(a)})` : ''}${k !== 1 ? ` scale(${Math.round(k * 1000) / 1000})` : ''}`;
 const show = (v) => ({ display: v ? 'inline' : 'none' });
 
-// Brazo o pierna con grosor que se afina, doblado con suavidad en la articulación.
-// half: solo del codo a la mano, para que el antebrazo pase por delante de lo que abraza.
-function tube({ start: s, mid: m, end: e }, [w0, w1], half = false) {
-  const a = mix2(s, m, 0.5);
-  const b = mix2(m, e, 0.5);
-  const c = half ? [] : [s];
-  for (let i = half ? 4 : 0; i <= 8; i += 1) {
-    const u = i / 8;
-    c.push([(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * m[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * m[1] + u * u * b[1]]);
-  }
-  c.push(e);
-  if (half) w0 = mix(w0, w1, 0.5);
-  const left = [];
-  const right = [];
-  c.forEach((q, i) => {
-    const p0 = c[Math.max(0, i - 1)];
-    const p1 = c[Math.min(c.length - 1, i + 1)];
-    const d = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
-    const w = mix(w0, w1, i / (c.length - 1)) / 2;
-    const nx = (-(p1[1] - p0[1]) / d) * w;
-    const ny = ((p1[0] - p0[0]) / d) * w;
-    left.push([q[0] + nx, q[1] + ny]);
-    right.unshift([q[0] - nx, q[1] - ny]);
-  });
-  // Codo redondo aunque la extremidad se pliegue del todo
-  const r = n1(mix(w0, w1, half ? 0 : 0.5) / 2);
-  const k = half ? c[0] : c[5];
-  const elbow = `M${pt([k[0] - r, k[1]])}a${r} ${r} 0 0 0 ${2 * r} 0a${r} ${r} 0 0 0 ${-2 * r} 0Z`;
-  return `${elbow}M${left.map(pt).join('L')}A${n1(w1 / 2)} ${n1(w1 / 2)} 0 0 0 ${pt(right[0])}L${right.slice(1).map(pt).join('L')}A${n1(w0 / 2)} ${n1(w0 / 2)} 0 0 0 ${pt(left[0])}Z`;
-}
-
-const smooth = (P) => {
-  const n = P.length;
-  let d = `M${pt(P[0])}`;
-  for (let i = 0; i < n; i += 1) {
-    const [a, b, c, e] = [P[(i - 1 + n) % n], P[i], P[(i + 1) % n], P[(i + 2) % n]];
-    d += `C${pt([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6])} ${pt([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6])} ${pt(c)}`;
-  }
-  return `${d}Z`;
+// Mitad del ancho del cuerpo a lo largo de la columna (0 cadera, 1 cuello). Sirve para el cuerpo y para la ropa.
+const BODY = {
+  p: { sides: [[0, 105], [0.3, 104], [0.6, 101], [0.9, 98], [1.08, 97]], low: 59, round: 60, belly: [0.23, 0.47, 53] },
+  t: { sides: [[0, 45], [0.3, 44.5], [0.6, 42], [0.9, 38], [1.12, 34]], low: 30, round: 27, belly: [0.28, 0.46, 24] }
 };
-
-// Silueta del torso: anchos a lo largo de la columna, así el cuerpo se curva de verdad.
-const TORSO = [[-0.31, 26], [-0.25, 46], [-0.08, 66], [0.15, 76], [0.4, 75], [0.65, 66], [0.9, 54], [1.08, 40]];
-// La ropa sigue la misma silueta, un poco más ancha
-const SHIRT = [[-0.02, 74], [0.15, 79.5], [0.4, 78.5], [0.65, 69.5], [0.9, 57.5], [1.08, 43]];
-const STRIPES = [[0.1, 0.22], [0.36, 0.48], [0.62, 0.74]];
-const shirtWidth = (t) => { let i = 0; while (SHIRT[i + 1][0] < t) i += 1; const [a, b] = [SHIRT[i], SHIRT[i + 1]]; return mix(a[1], b[1], (t - a[0]) / (b[0] - a[0])); };
-const BELLY = [[-0.14, 22], [0, 40], [0.2, 50], [0.42, 48], [0.62, 37], [0.78, 18]];
-function hull(sp, profile, k, shift = 0) {
-  const left = [];
+const wide = (id, t) => { const L = BODY[id].sides; let i = 0; while (i < L.length - 2 && L[i + 1][0] < t) i += 1; const [a, b] = [L[i], L[i + 1]]; return mix(a[1], b[1], clamp((t - a[0]) / (b[0] - a[0]), 0, 1)); };
+const spot = (sp, t, x) => { const { p, a } = sp.at(t); const o = turn(x * sp.fat, 0, a); return [p[0] + o[0], p[1] + o[1]]; };
+// La base queda flotando sobre los pies. Al agacharse o sentarse se aplasta, sin hundirse en el piso.
+const depth = (id, S, q) => { const y = -q.y; const k = S.len / 118; return clamp(y - mix(1, 30, clamp((y / k - 44) / 34, 0, 1)) * k, 20 * k, BODY[id].low) / (S.len * q.st); };
+// Cráneo de Punch, en las medidas de su cabeza: media vuelta de punta a punta
+const DOME = [[109, -62], ...[0, 22, 45, 67, 90, 113, 135, 158, 180].map((g) => [Math.cos(g / DEG) * 108, -92 - Math.sin(g / DEG) * 103]), [-109, -62]];
+// Vuelta de abajo: un óvalo suave, sin esquinas. Cada punto: [altura sobre la base, ancho] de 0 a 1.
+const BOWL = [90, 74, 58, 43, 29, 15, 0].map((g) => [1 - Math.sin(g / DEG) ** 0.87, Math.cos(g / DEG) ** 0.87]);
+function bodyPath(id, S, sk) {
+  const { sp, q } = sk;
+  const len = S.len * q.st;
+  const low = depth(id, S, q);
+  const w = BODY[id].sides[0][1];
   const right = [];
-  for (const [t, w] of profile) {
-    const { p, a } = sp.at(t);
-    const l = turn(-w * k * sp.fat + shift, 0, a);
-    const r = turn(w * k * sp.fat + shift, 0, a);
-    left.push([p[0] + l[0], p[1] + l[1]]);
-    right.unshift([p[0] + r[0], p[1] + r[1]]);
-  }
-  return smooth([...left, ...right]);
+  const left = [];
+  const row = (t, x) => { right.push(spot(sp, t, x)); if (x > 1) left.unshift(spot(sp, t, -x)); };
+  const h = Math.min(BODY[id].round / len, low + 0.3);
+  for (const [y, x] of BOWL) row(-low + h * y, w * x);
+  for (const [t, x] of BODY[id].sides) if (t > -low + h + 0.12) row(t, x);
+  // De derecha a izquierda por arriba: el cráneo gira con la cabeza y arrastra los costados
+  const top = id === 'p' ? DOME.map(([x, y]) => { const o = turn(x * S.head, y * S.head, sk.headAng); return [sk.head[0] + o[0], sk.head[1] + o[1]]; }) : [];
+  return smooth([...right, ...top, ...left]);
 }
+// Sombra de la base: todo lo que queda bajo esta curva, recortado con la silueta del cuerpo. Se afina hacia los lados.
+function bowlShade(id, S, sk, thick) {
+  const { sp, q } = sk;
+  const len = S.len * q.st;
+  const low = depth(id, S, q);
+  const h = Math.min(BODY[id].round / len, low + 0.3);
+  const w = BODY[id].sides[0][1] + 3 * (S.len / 118);
+  const side = (dir) => BOWL.map(([y, x]) => spot(sp, -low + thick / len + (h * 1.06 - thick / len) * y, dir * w * x));
+  const line = [...side(-1).reverse(), ...side(1).slice(1)];
+  return `${smooth(line, false)}L${pt(spot(sp, -low - 0.4, w * 1.2))}L${pt(spot(sp, -low - 0.4, -w * 1.2))}Z`;
+}
+// Barriga en forma de huevo: [centro, medio alto, medio ancho]
+const bellyPath = (id, sp, shift) => { const [c, h, w] = BODY[id].belly; return smooth(Array.from({ length: 24 }, (_, i) => { const g = (i * 15) / DEG; const v = Math.sin(g); return spot(sp, c + h * v, Math.cos(g) * w * (1 - 0.13 * v) + shift); })); };
+// Franja de ropa entre dos alturas, con los bordes curvos para que abrace el cuerpo
+function band(id, sp, a, b, grow, sag) {
+  const n = 4;
+  const side = (dir, from, to) => Array.from({ length: n + 1 }, (_, i) => { const t = mix(from, to, i / n); return pt(spot(sp, t, dir * (wide(id, t) + grow))); });
+  const low = spot(sp, a - sag, 0);
+  const high = spot(sp, b - sag, 0);
+  const curve = (m, e) => `Q${pt(m)} ${e}`;
+  const right = side(1, a, b);
+  const left = side(-1, b, a);
+  return `M${right.join('L')}${curve(high, left[0])}L${left.slice(1).join('L')}${curve(low, right[0])}Z`;
+}
+const STRIPES = [[-0.2, -0.06], [0.08, 0.22], [0.36, 0.5], [0.64, 0.78]];
 
-// Tres dedos y pulgar que se abren y se cierran
-function fingers(open, side) {
+// Donde el brazo sale del cuerpo, una curva tangente a los dos: sin muesca en la axila ni escalón en el hombro
+function web(sk, c, dir, w, up, id = 'p', z = 1) { // z: tamaño del personaje respecto a Punch
+  const { sp } = sk;
+  const low = spot(sp, -0.2, dir * wide(id, 0));
+  const top = spot(sp, 1.15, dir * wide(id, 1));
+  const len = Math.hypot(top[0] - low[0], top[1] - low[1]);
+  const u = [(top[0] - low[0]) / len, (top[1] - low[1]) / len];
+  const n = [-u[1] * dir, u[0] * dir]; // hacia afuera del cuerpo
+  const out = (q) => (q[0] - low[0]) * n[0] + (q[1] - low[1]) * n[1];
+  const cross = (P) => { for (let i = 1; i < P.length; i += 1) { const [x, y] = [out(P[i - 1]), out(P[i])]; if (x <= 0 && y > 0) return { i, p: mix2(P[i - 1], P[i], -x / (y - x)) }; } return null; };
+  const mid = cross(c);
+  if (!mid) return '';
+  const k = clamp(Math.max(...c.map(out)) / (40 * z), 0, 1);
   let d = '';
-  for (const i of [-1, 0, 1]) {
-    const [x, y] = turn(0, 15 + 13 * open + (i ? 0 : 3), -i * (10 + 18 * open));
-    d += `M${pt([i * 8, 8])}L${pt([x + i * 6, y])}`;
+  for (const s of [-1, 1]) {
+    const edge = c.map((q, i) => { const p0 = c[Math.max(0, i - 1)]; const p1 = c[Math.min(c.length - 1, i + 1)]; const l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1; return [q[0] - ((p1[1] - p0[1]) / l) * (w / 2 - 0.1) * s, q[1] + ((p1[0] - p0[0]) / l) * (w / 2 - 0.1) * s]; });
+    const hit = cross(edge);
+    if (!hit) continue;
+    const { p } = hit;
+    const way = Math.sign((p[0] - mid.p[0]) * u[0] + (p[1] - mid.p[1]) * u[1]) || 1;
+    // La curva avanza por la orilla del brazo mientras siga derecha: si dobla hacia el cuerpo, se queda corta
+    const dirOf = (i) => { const [q0, q1] = [c[Math.max(0, i - 1)], c[Math.min(c.length - 1, i + 1)]]; const l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1; return [(q1[0] - q0[0]) / l, (q1[1] - q0[1]) / l]; };
+    const go = dirOf(hit.i);
+    const rise0 = (p[0] - low[0]) * u[0] + (p[1] - low[1]) * u[1]; // altura en el costado: la curva no pasa del cuello ni de la base
+    const max = way > 0 ? clamp(len * 0.88 - rise0 - 4 * z, 0, up) : clamp(rise0 - 24 * z, 0, 34 * z);
+    let r = 0;
+    let at = p;
+    let stop = hit.i;
+    for (let i = hit.i; i < edge.length; i += 1) {
+      stop = i;
+      const g = dirOf(i);
+      const turnIn = clamp((go[0] * g[0] + go[1] * g[1] - 0.8) / 0.2, 0, 1); // 1 derecho, 0 ya dobló
+      const goal = max * k * (0.45 + 0.55 * turnIn);
+      const l = Math.hypot(edge[i][0] - at[0], edge[i][1] - at[1]);
+      if (r + l >= goal) { if (goal > r) { at = mix2(at, edge[i], (goal - r) / l); r = goal; } break; }
+      if ((edge[i][0] - at[0]) * g[0] + (edge[i][1] - at[1]) * g[1] < 0) break;
+      at = edge[i]; r += l;
+    }
+    if (r < 1) continue;
+    // El vértice de la curva está donde se cruzan la orilla del cuerpo y la dirección del brazo: así toca a los dos sin quiebre
+    const seg = Math.hypot(edge[stop][0] - edge[stop - 1][0], edge[stop][1] - edge[stop - 1][1]) || 1;
+    const g = mix2(dirOf(stop - 1), dirOf(stop), clamp(Math.hypot(at[0] - edge[stop - 1][0], at[1] - edge[stop - 1][1]) / seg, 0, 1));
+    const rise = g[0] * n[0] + g[1] * n[1];
+    const s1 = rise > 0.12 * Math.hypot(...g) ? out(at) / rise : 0;
+    const q = s1 ? [at[0] - g[0] * s1, at[1] - g[1] * s1] : p;
+    const A = [q[0] + u[0] * way * r - n[0] * 0.6, q[1] + u[1] * way * r - n[1] * 0.6];
+    const core = [mid.p[0] - n[0] * 12 * z, mid.p[1] - n[1] * 12 * z];
+    const tail = [A[0] + (u[0] * way * 9 - n[0] * 1.6) * z, A[1] + (u[1] * way * 9 - n[1] * 1.6) * z]; // se pierde dentro del cuerpo, sin escalón
+    d += `M${pt([A[0] - n[0] * 6 * z, A[1] - n[1] * 6 * z])}L${pt(tail)}L${pt(A)}Q${pt(q)} ${pt(at)}L${pt(mix2(at, mid.p, 0.2))}L${pt(core)}Z`;
   }
-  const [x, y] = turn(0, 15 + 9 * open, side * (62 + 22 * open));
-  return `${d}M${pt([-side * 6, 4])}L${pt([x, y + 2])}`;
+  return d;
 }
-const handAngle = (arm, extra) => Math.atan2(arm.end[1] - arm.mid[1], arm.end[0] - arm.mid[0]) * DEG - 90 + extra;
+// El traje llega hasta esta curva, paralela al óvalo de la cara; de ahí para abajo cubre todo el cuerpo
+function neckline({ head, headAng, sp }) {
+  const a = mix(sp.at(1).a, headAng, 0.5);
+  const q = (x, y) => { const o = turn(x, y, a); return pt([head[0] + o[0], head[1] + o[1]]); };
+  return `M${q(-300, -21)}L${q(-118, -21)}C${q(-118, 0)} ${q(-65, 17)} ${q(0, 17)}C${q(65, 17)} ${q(118, 0)} ${q(118, -21)}L${q(300, -21)}L${q(300, 400)}L${q(-300, 400)}Z`;
+}
 
 // Boca paramétrica: ancho, sonrisa y apertura en una sola forma
 function mouth(cx, cy, w, smile, open, unit) {
@@ -91,8 +134,8 @@ function mouth(cx, cy, w, smile, open, unit) {
 }
 // Medidas de cada cara. par y mpar: cuánto se corren ojos y boca al girar la cabeza.
 const HEADS = {
-  p: { eye: [147, 253, 146], rx: 39, ry: 42, inner: 5, pr: [25, 28], look: [12, 12], par: 17, arc: [28, 25], hl: [9, -11, 9.5, -9, 12, 4.5], mouth: [200, 216, 27, 1], mpar: 22 },
-  t: { eye: [-18, 18, -9], rx: 18, ry: 18, inner: 1, pr: [11, 12], look: [5.5, 5], par: 6, arc: [10, 11], hl: [4, -4.5, 4.2, -4, 5, 2], mouth: [0, 20, 13, 0.5], mpar: 8 }
+  p: { eye: [166, 234, 137], rx: 30, ry: 37, inner: 5, pr: [14.5, 22], look: [11, 12], par: 14, arc: [22, 21], hl: [-7, -13, 8], mouth: [200, 202, 31, 1.2], mpar: 18 },
+  t: { eye: [-17, 17, -7], rx: 14.5, ry: 17.5, inner: 2, pr: [7, 10.5], look: [5.2, 5], par: 6, arc: [10, 10], hl: [-3.4, -6, 3.9], mouth: [0, 19, 14.5, 0.58], mpar: 7 }
 };
 
 function face(out, id, q, clock) {
@@ -121,8 +164,8 @@ function face(out, id, q, clock) {
     if (q.ec) out[`${id}.pupil${side}`].transform = place([cx + dir * (H.inner + q.ec * H.look[0]) + q.ex * H.look[0] * (1 - q.ec), y + 2 + q.ey * H.look[1]], 0, q.pu);
     const love = q.eh > 0.5 && !closed;
     const whirl = !love && q.ed > 0.5 && !closed;
-    out[`${id}.love${side}`] = { ...show(love), transform: place([cx, y], 0, (H.rx / 39) * (1 + 0.09 * Math.sin(clock * 7))) };
-    out[`${id}.whirl${side}`] = { ...show(whirl), transform: place([cx, y], (clock * 300 * dir) % 360, H.rx / 39) };
+    out[`${id}.love${side}`] = { ...show(love), transform: place([cx, y], 0, (H.ry / 43) * (1 + 0.09 * Math.sin(clock * 7))) };
+    out[`${id}.whirl${side}`] = { ...show(whirl), transform: place([cx, y], (clock * 300 * dir) % 360, H.ry / 41) };
     out[`${id}.star${side}`] = show(q.es > 0.5);
     out[`${id}.spark${side}`] = show(q.es <= 0.5);
     const [aw, ah] = H.arc;
@@ -132,7 +175,10 @@ function face(out, id, q, clock) {
   const [mx, my, mw, unit] = H.mouth;
   const at = [mx + q.tx * H.mpar, my + q.ty * H.mpar * 0.5];
   const d = mouth(at[0], at[1], mw * q.mw, q.ms, Math.max(0, q.mo), unit);
-  out[`${id}.mouth`] = { d };
+  const gape = clamp(q.mo * 3.4 - 0.25, 0, 1); // de labio cerrado a boca abierta con dientes
+  const lip = Math.round((id === 'p' ? 8 : 4.4) * (1 - gape * gape) * 10) / 10;
+  out[`${id}.mouth`] = { d, 'stroke-width': lip };
+  out[`${id}.teeth`] = { ...show(gape > 0.35), d: d.slice(0, d.indexOf('C')), 'stroke-width': n1((id === 'p' ? 21 : 10.5) * clamp((gape - 0.3) / 0.7, 0, 1)) };
   out[`${id}.mclip`] = { d };
   out[`${id}.tongue`] = { transform: place([at[0], at[1] + (3 + q.mo * 33) * unit]), ...show(q.mo > 0.15) };
   out[`${id}.mask`] = { transform: place([q.tx * H.par * 0.55, q.ty * H.par * 0.35]) };
@@ -146,19 +192,12 @@ function face(out, id, q, clock) {
 function clothes(out, id, S, k, sk, wear, sway) {
   const { sp } = sk;
   if (wear.shirt) {
-    out[`${id}.shirt`] = { d: hull(sp, SHIRT, k) };
-    const c = sp.at(0.44);
+    out[`${id}.shirt`] = { d: neckline(sk) };
+    const c = sp.at(0.4);
     out[`${id}.chest`] = { transform: place([c.p[0] + sk.q.tx * 5 * k, c.p[1]], c.a, k) };
     if (wear.shirt[0] === 'stripes') {
-      out[`${id}.stripes`] = { d: STRIPES.map(([a, b]) => {
-        const at = (t, side) => { const { p, a: ang } = sp.at(t); const o = turn(side * (shirtWidth(t) - 1) * k * sp.fat, 0, ang); return pt([p[0] + o[0], p[1] + o[1]]); };
-        return `M${at(a, -1)}L${at(a, 1)}L${at(b, 1)}L${at(b, -1)}Z`;
-      }).join('') };
-    }
-    for (const s of ['L', 'R']) {
-      const { start, mid } = sk[`arm${s}`];
-      const end = mix2(start, mid, wear.shirt[0] === 'gown' ? 0.8 : 0.62);
-      out[`${id}.sleeve${s}`] = { d: `M${pt(start)}L${pt(end)}` };
+      out[`${id}.stripes`] = { d: STRIPES.map(([a, b]) => band(id, sp, a, b, 14 * k, 0.12)).join('') };
+      for (const s of ['L', 'R']) { const [x, y] = sk[`arm${s}`].start; out[`p.join${s}`] = { cx: n1(x), cy: n1(y) }; }
     }
   }
   if (wear.neck) {
@@ -168,37 +207,98 @@ function clothes(out, id, S, k, sk, wear, sway) {
   }
 }
 
-function limbs(out, id, S, k, sk, clock) {
+// Medidas de los brazos: medio ancho del brazo y de la mano, y sombras
+const ARMS = {
+  p: { half: 21, hand: 22, cast: 6.5, own: 8, begin: 34, full: 84 },
+  t: { half: 11.3, hand: 11.6, cast: 3.6, own: 0, begin: 14, full: 38 }
+};
+function armPaths(out, id, s, dir, sk, bone, open, z, wrist, pinch) {
+  const M = ARMS[id];
+  const fall = [bone.end[0] - bone.start[0], bone.end[1] - bone.start[1]];
+  const beyond = (q) => turn(q[0] - sk.chest.p[0], q[1] - sk.chest.p[1], -sk.chest.a)[0] * dir; // cuánto sale hacia su lado
+  // Colgando, el codo se abre menos: el brazo baja despegado, siguiendo la línea del cuerpo
+  const hang = id === 'p' && z === 1 ? clamp((fall[1] / (Math.hypot(...fall) || 1) - 0.6) / 0.3, 0, 1) * clamp((beyond(bone.end) - 62) / 24, 0, 1) : 0;
+  // El bracito del peluche en brazos cae flojo, casi derecho
+  const loose = id === 't' ? 0.3 + 0.3 * clamp(sk.q.c, 0, 1) * clamp(fall[1] / 30, 0, 1) : 0.3 * hang;
+  const arm = { ...bone, mid: mix2(bone.mid, mix2(bone.start, bone.end, 0.5), loose) };
+  if (id === 't') { const o = turn(-dir * 0, 4, sk.chest.a); arm.start = [bone.start[0] + o[0], bone.start[1] + o[1]]; } // el hombro nace en el pecho: el cuello queda libre
+  const line = centerline(arm, clamp(wrist, -50, 50), M.half * 1.2);
+  const fx = arm.end[0] - arm.mid[0];
+  const fy = arm.end[1] - arm.mid[1];
+  let thumb = 0;
+  if (id === 'p') {
+    // El pulgar va hacia adentro si el brazo cuelga y hacia arriba o hacia la cara si se levanta. Al cambiar de lado se esconde un instante.
+    const f = Math.atan2(fx * dir, fy) * DEG; // 0 abajo, 90 hacia afuera, 180 arriba, -90 hacia adentro
+    const up = clamp((f - 34) / 12, -1, 1) * clamp((Math.abs(f + 160)) / 10, 0, 1);
+    thumb = dir * (f < -160 ? -up : up) * (0.86 + 0.3 * clamp((open - 0.3) / 0.6, 0, 1));
+  }
+  const raised = clamp(-fy / (M.half * 2), 0, 1);
+  thumb *= 1 - pinch; // al escribir, el pulgar es el que se apoya en el lápiz (p.pinch)
+  // Mano levantada justo en la orilla del cuerpo: el pulgar se encoge para no dejar un huequito entre los dos
+  const side = beyond(arm.end);
+  thumb *= mix(1, Math.max(1 - clamp((side - 62) / 18, 0, 1), clamp((side - 118) / 16, 0, 1)), clamp(0.5 - fy / M.half, 0, 1));
+  const lay = clamp((Math.abs(fx) / (Math.hypot(fx, fy) || 1) - 0.4) * 2.4, 0, 1);
+  const shape = { ...M, thumb };
+  const whole = limb(line, shape);
+  out[`${id}.rim${s}`] = { d: castShadow(whole.pts, M.cast, M.begin + 14 * lay + M.half * 2 * raised, M.full + M.half * raised, lay), ...(id === 't' ? show(z > 0) : {}) };
+  out[`${id}.arm${s}`] = { d: smooth(whole.pts.map((q) => q.p)) };
+  if (id !== 'p') { out[`t.web${s}`] = { d: web(sk, line, dir, M.half * 2, 22, 't', 0.5) }; return; }
+  const flat = clamp((Math.abs(fx) / (Math.hypot(fx, fy) || 1) - 0.75) * 5, 0, 1);
+  out[`p.dim${s}`] = { ...show(z >= 3 && z < 5), d: underShade(limb(line, { ...M, thumb: 0 }).pts, M.own, M.begin, M.full, flat) };
+  out[`p.web${s}`] = { d: web(sk, line, dir, M.half * 2, 40) };
+  // El antebrazo empieza justo pasando el codo
+  let from = 1;
+  for (let i = 1; i < line.length - 5; i += 1) if (Math.hypot(line[i][0] - arm.mid[0], line[i][1] - arm.mid[1]) < Math.hypot(line[from][0] - arm.mid[0], line[from][1] - arm.mid[1])) from = i;
+  from += 1;
+  // Codo muy cerrado: espera a que termine la vuelta, o el borde del antebrazo saldría con una punta
+  const heading = (i) => Math.atan2(line[i + 1][1] - line[i][1], line[i + 1][0] - line[i][0]);
+  for (let i = from; i < line.length - 5; i += 1) if (Math.cos(heading(i) - heading(i - 1)) < 0.9) from = i + 1;
+  const fore = limb(line, { ...shape, from });
+  out[`p.fore${s}`] = { d: smooth(fore.pts.map((q) => q.p)) };
+  out[`p.near${s}`] = { d: castShadow(fore.pts, M.cast, fore.start - 1, fore.start + 24, lay) };
+  out[`p.nip${s}`] = { d: castShadow(whole.mitt, 5, whole.total - 30, whole.total - 16) };
+  out[`p.touch${s}`] = show(z >= 3 && z < 5);
+  out[`p.mitt${s}`] = { d: `${smooth(whole.mitt.map((q) => q.p), false)}Z` };
+  out[`p.ring${s}`] = { d: smooth(line, false) };
+}
+
+function limbs(out, id, S, k, sk, clock, holds = () => false, pinch = 0) {
   const { q } = sk;
-  out[`${id}.torso`] = { d: hull(sk.sp, TORSO, k) };
-  out[`${id}.belly`] = { d: hull(sk.sp, BELLY, k, q.tx * 8 * k) };
+  out[`${id}.base`] = { d: bodyPath(id, S, sk) };
+  out[`${id}.under`] = { d: bowlShade(id, S, sk, 16 * k) };
+  out[`${id}.belly`] = { d: bellyPath(id, sk.sp, q.tx * 8 * k) };
   for (const [s, dir, lo] of [['L', -1, 'l'], ['R', 1, 'r']]) {
-    const arm = sk[`arm${s}`];
-    const leg = sk[`leg${s}`];
-    out[`${id}.arm${s}`] = { d: tube(arm, S.aw) };
-    out[`${id}.hand${s}`] = { transform: place(arm.end, handAngle(arm, -dir * q[`${lo}h`])) };
-    if (id === 'p') { const d = fingers(clamp(q[`${lo}o`], 0, 1), dir); out[`p.fb${s}`] = { d }; out[`p.ft${s}`] = { d }; out[`p.fore${s}`] = { d: tube(arm, S.aw, true), ...show(q[`z${lo}`] !== 4) }; }
-    out[`${id}.leg${s}`] = { d: tube(leg, S.lw) };
+    armPaths(out, id, s, dir, sk, sk[`arm${s}`], q[`${lo}o`], q[`z${lo}`], holds(s) ? 0 : -dir * q[`${lo}h`], s === 'R' ? pinch : 0);
+    const leg = sk[`leg${s}`]; // los pies van sueltos: la pierna no se dibuja
     out[`${id}.foot${s}`] = { transform: place(leg.end, dir * q[`f${lo}r`]) };
   }
+  if (id === 't') for (const [s, lo] of [['L', 'l'], ['R', 'r']]) { const { mid, end } = sk[`arm${s}`]; out[`t.hand${s}`] = { transform: place(end, Math.atan2(end[1] - mid[1], end[0] - mid[0]) * DEG - 90 + (s === 'L' ? 1 : -1) * q[`${lo}h`]) }; }
+  out[`${id}.headB`] = { transform: place(sk.head, sk.headAng, S.head || 1) };
   out[`${id}.head`] = { transform: place(sk.head, sk.headAng, S.head || 1) };
   face(out, id, q, clock);
 }
 
-function capePath(sk, clock, part, z = 1) {
+// Capa de Punch: una sola forma por detrás, de los hombros a los pies, que se mece entera
+function bigCape(sk, clock) {
+  const { p, a } = sk.sp.at(0.86);
+  const s = Math.sin(clock * 2.2) * 9;
+  const q = (x, y) => { const o = turn(x, y, a * 0.6); return pt([p[0] + o[0], p[1] + o[1]]); };
+  return `M${q(-92, -14)}C${q(-126, 30)} ${q(-132 + s, 96)} ${q(-146 + s, 146)}Q${q(-150 + s, 164)} ${q(-130 + s, 164)}C${q(-60 + s, 156)} ${q(60 + s, 156)} ${q(130 + s, 164)}Q${q(150 + s, 164)} ${q(146 + s, 146)}C${q(132 + s, 96)} ${q(126, 30)} ${q(92, -14)}Z`;
+}
+function capePath(sk, clock, part, z = 1, w0 = 38) {
   const left = [];
   const right = [];
   const { p, a } = sk.sp.at(0.95);
   for (let i = 0; i <= 6; i += 1) {
     const u = (i / 6) * part;
     const wave = Math.sin(clock * 11 - u * 5) * 15 * u * z;
-    const w = (24 + 26 * u + Math.sin(clock * 11 - u * 5 + 1.2) * 4 * u) * z;
+    const w = (w0 + 26 * u + Math.sin(clock * 11 - u * 5 + 1.2) * 4 * u) * z;
     const l = turn(-w + wave, (u * 112 + Math.sin(clock * 9) * 6 * u) * z, a);
     const r = turn(w + wave, (u * 112 + Math.cos(clock * 9) * 6 * u) * z, a);
     left.push([p[0] + l[0], p[1] + l[1]]);
     right.unshift([p[0] + r[0], p[1] + r[1]]);
   }
-  return smooth([...left, ...right]);
+  return `${smooth(left, false)}L${smooth(right, false).slice(1)}Z`; // las puntas de abajo quedan marcadas
 }
 
 // Efectos que acompañan una actuación. Van pegados a la cabeza de Punch (P) o del peluche (T); `fx` los hace aparecer.
@@ -223,7 +323,7 @@ function effects(out, { punch, toy, scene, clock }, extra) {
   if (name === 'achu') for (const i of [0, 1, 2, 3, 4]) out[`s.fx${i}`] = { ...show(fx > 0.02 && fx < 0.99), transform: place([(i - 2) * (22 + fx * 46), fx * (34 + (i % 2) * 26)], 0, (0.5 + fx * 1.05) * (1 - (i % 2) * 0.35)), opacity: n1((1 - fx) * 0.95) };
 }
 
-const P_GROUPS = ['gCape', 'gArmL', 'gArmR', 'gForeL', 'gForeR', 'gLegs', 'gTorso', 'gHead'];
+const P_GROUPS = ['gCape', 'gArmL', 'gArmR', 'gForeL', 'gForeR', 'gLegs', 'gTorso', 'gHead', 'gripL', 'gripR'];
 
 // cast: 'both', 'punch' o 'toy'
 // wear: ropa puesta, ver wear.js
@@ -236,33 +336,43 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
   const pq = punch.q;
   const tq = toy.q;
   const is = (name) => scene.prop === PROP[name];
+  let back = '';
+  const holds = (s) => (is('book') && scene[`grip${s}`] > 0.5) || (is('sheet') && s === 'L'); // manos puestas en el objeto
 
   if (withP) {
     const root = { transform: place([punch.root.x, punch.root.y], punch.root.a) };
     for (const g of P_GROUPS) out[`p.${g}`] = root;
-    limbs(out, 'p', PUNCH, 1, punch, clock);
+    const pinch = is('sheet') ? 1 - clamp((scene.pa - 20) / 40, 0, 1) : 0; // 1 escribiendo o pensando, 0 con el lápiz en alto: vuelve la manopla de siempre
+    limbs(out, 'p', PUNCH, 1, punch, clock, holds, pinch);
     clothes(out, 'p', PUNCH, 1, punch, wear.p || {}, sim.pTuft.v);
-    if (wear.p?.cape) out['p.cape'] = { d: capePath(punch, clock * 0.55, 1, 1.5) };
-    const ear = (v, x) => ({ transform: `translate(${n1(-pq.tx * 9)} ${n1(-pq.ty * 7)}) rotate(${n1(v)} ${x} 160)` });
-    out['p.earL'] = ear(sim.pEarL.v, 96);
-    out['p.earR'] = ear(sim.pEarR.v, 304);
-    out['p.tuft'] = { transform: `rotate(${n1(sim.pTuft.v)} 200 58)` };
-    const brow = (cx, dir) => ({ transform: `translate(${n1(cx + pq.tx * 15)} ${n1(90 - pq.br * 13 + pq.ty * 8)}) rotate(${n1(dir * pq.ba * 16)})` });
-    out['p.browL'] = brow(143, -1);
-    out['p.browR'] = brow(257, 1);
-    out['p.shades'] = { ...show(is('shades')), transform: `translate(${n1(pq.sx + pq.tx * 17)} ${n1(pq.sy + pq.ty * 10)}) rotate(${n1(pq.sr)} 200 140) translate(-24 -15) scale(1.12)` };
+    if (wear.p?.cape) out['p.cape'] = { d: bigCape(punch, clock) };
+    const ear = (v, x) => ({ transform: `translate(${n1(-pq.tx * 9)} ${n1(-pq.ty * 7)}) rotate(${n1(v)} ${x} 146)` });
+    out['p.earL'] = ear(sim.pEarL.v, 100);
+    out['p.earR'] = ear(sim.pEarR.v, 300);
+    out['p.tuft'] = { transform: `rotate(${n1(sim.pTuft.v)} 200 62)` };
+    const brow = (cx, dir) => ({ transform: `translate(${n1(cx + pq.tx * 14)} ${n1(88 - pq.br * 12 + pq.ty * 8)}) rotate(${n1(dir * pq.ba * 17)})` });
+    out['p.browL'] = brow(163, -1);
+    out['p.browR'] = brow(237, 1);
+    out['p.shades'] = { ...show(is('shades')), transform: `translate(${n1(pq.sx + pq.tx * 17)} ${n1(pq.sy + pq.ty * 10)}) rotate(${n1(pq.sr)} 200 138) translate(200 138) scale(.84) translate(-200 -150)` };
     const cry = (clock % 1.9) / 1.9;
     out['p.tear'] = { ...show(scene.tear > 0.5), transform: `translate(-26 ${n1(cry * cry * 46)})`, opacity: n1(cry < 0.15 ? cry / 0.15 : cry > 0.8 ? (1 - cry) / 0.2 : 1) };
-    out['p.face'] = { transform: `translate(${n1(pq.tx * 17)} ${n1(pq.ty * 10)})` };
-    out['p.pencil'] = show(is('sheet'));
+    out['p.face'] = { transform: `translate(${n1(pq.tx * 14)} ${n1(pq.ty * 8)})` };
+    out['p.pinch'] = { ...show(pinch > 0.05), transform: place(punch.armR.end, scene.pa) };
+    // La mitad de la punta, en su sitio, para recortar la sombra del puño
+    const onPen = (x, y) => { const [a, b] = turn(x, y, 64); const [u, v] = turn(a + 4.4, b + 4.5, scene.pa); return pt([punch.armR.end[0] + u, punch.armR.end[1] + v]); };
+    out['p.penShape'] = { d: `M${onPen(-11.4, 0)}L${onPen(11.4, 0)}L${onPen(11.4, 32)}L${onPen(0, 59)}L${onPen(-11.4, 32)}Z`, ...show(is('sheet')) };
+    out['p.pinchLine'] = { d: `M-10 0L${pt([-9, -23 * pinch])}` };
+    out['p.pencil'] = { ...show(is('sheet')), transform: place(punch.armR.end, scene.pa) }; // con ángulo propio: la punta va a la hoja, no a donde gire la mano
     const prop = (name, x, y, a = 0, k = 1) => { out[`s.${name}`] = { ...show(is(name)), transform: place(toWorld(punch.root, pq.x * 0.5 + x, y + scene.py), scene.pr + a, k) }; };
     prop('book', 0, -78, 0, 0.88);
     prop('laptop', 0, -82);
     prop('guitar', 4, -104, 24);
-    out['s.gripL'] = show(scene.gripL > 0.5);
-    out['s.gripR'] = show(scene.gripR > 0.5);
-    // La mano que sujeta se dibuja con el objeto (gripHand): se oculta la suelta para no verla dos veces
-    for (const s of ['L', 'R']) if ((is('book') && scene[`grip${s}`] > 0.5) || (is('sheet') && s === 'L')) Object.assign(out[`p.hand${s}`], show(false)); else Object.assign(out[`p.hand${s}`], show(true));
+    // Al sujetar un libro o una lámina, la misma manopla se repite por delante del objeto y deja su sombra en él
+    for (const s of ['L', 'R']) out[`p.grip${s}`] = { ...root, ...show(holds(s)) };
+    // Las medidas del objeto y del peluche, vistas desde Punch, para recortar esas sombras
+    back = `rotate(${n1(-punch.root.a)}) translate(${pt([-punch.root.x, -punch.root.y])})`;
+    out['p.onBook'] = { ...show(is('book')), transform: `${back} ${out['s.book'].transform}` };
+    out['p.onSheet'] = { ...show(is('sheet')), transform: `${back} ${place(toWorld(punch.root, pq.x * 0.6, scene.py))} translate(-14 -92) rotate(-4)` };
     // Lo que lleva en las manos queda derecho aunque gire la muñeca
     out['p.itemR'] = { transform: place(punch.armR.end, scene.pa) };
     out['p.itemL'] = { transform: place(punch.armL.end, scene.pb) };
@@ -292,9 +402,26 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
   if (withT) {
     out['t.root'] = { transform: place([toy.root.x, toy.root.y], toy.root.a, tq.k) };
     limbs(out, 't', TOY, 0.5, toy, clock);
+    out['t.over'] = { transform: out['t.root'].transform };
+    out['t.shape'] = { transform: `${back} ${out['t.root'].transform}` };
+    // En brazos los pies cuelgan parejos y derechos aunque el cuerpo vaya inclinado
+    const level = clamp(tq.c, 0, 1) * (1 - tq.zleg);
+    if (level > 0) {
+      const [l, r] = [toy.legL.end, toy.legR.end];
+      const slope = (toy.root.a * Math.PI) / 180;
+      const y = (l[1] + r[1]) / 2;
+      const flat = (p, dir, turned) => place([p[0], mix(p[1], y - (dir * (r[0] - l[0]) * Math.tan(slope)) / 2, level)], mix(dir * turned, -toy.root.a, level));
+      out['t.footL'] = { transform: flat(l, -1, tq.flr) };
+      out['t.footR'] = { transform: flat(r, 1, tq.frr) };
+    }
+    out['t.skull'] = { transform: `${out['t.head'].transform} translate(0 -36)` };
+    out['t.faceL'] = show(tq.zl > 1);
+    out['t.faceR'] = show(tq.zr > 1);
     clothes(out, 't', TOY, 0.5, toy, wear.t || {}, sim.tTuft.v);
+    const wag = Math.sin(clock * 2.6) * 7 + sim.tTuft.v * 0.6;
+    const hang = tq.limp * 26;
+    out['t.tail'] = { transform: place([tq.x, tq.y], tq.lean), d: `M${pt([26 * tq.tw, 14])}C${pt([50 * tq.tw, 24])} ${pt([(60 + wag * 0.3) * tq.tw, -2 + hang])} ${pt([(66 + wag * 0.6) * tq.tw, -16 + hang])}S${pt([(82 + wag) * tq.tw, -34 + hang])} ${pt([(92 + wag * 1.5) * tq.tw, -20 + hang * 1.4])}` };
     out['t.ears'] = { transform: place([-tq.tx * 4, -tq.ty * 3]) };
-    out['t.sockets'] = { transform: place([tq.tx * HEADS.t.par, tq.ty * HEADS.t.par * 0.6]) };
     out['t.tuft'] = { transform: `rotate(${n1(sim.tTuft.v)} 0 -42)` };
     out['t.cap'] = show(is('cap'));
     out['t.capTip'] = { transform: `rotate(${n1(sim.tTuft.v * 1.1)} 16 -52)` };
@@ -315,7 +442,6 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
     const top = [hand[0] + 14 + sway, hand[1] - 58];
     out['t.string'] = { ...show(is('balloon')), d: `M${pt(hand)}Q${pt([hand[0] - sway * 0.6, hand[1] - 28])} ${pt(top)}` };
     out['t.balloon'] = { ...show(is('balloon')), transform: place([top[0], top[1] - 50], sway * 0.9) };
-    for (const s of ['L', 'R']) Object.assign(out[`t.hand${s}`], show(!is('tbook')));
     out['t.tbook'] = { ...show(is('tbook')), transform: place([tq.x * 0.5, -38 + scene.py], scene.pr) };
     out['s.skate'] = { ...show(is('skate')), transform: place([toy.root.x, scene.py], scene.pr) };
     for (const i of [0, 1]) out[`s.wheel${i}`] = { transform: place([i ? 40 : -40, 14], (clock * 620) % 360) };
@@ -332,8 +458,8 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
     const h = clamp(-sk.root.y / 260, 0, 1);
     return { cx: n1(sk.root.x + sk.q.x), rx: n1(w * (1 - h * 0.55)), opacity: Math.round(10 * (1 - h * 0.7)) / 100 };
   };
-  if (withP) out['s.shadeP'] = shade(punch, 104);
-  if (withT) out['s.shadeT'] = { ...shade(toy, 46), ...show(tq.c < 0.5 && scene.shade > 0.5) };
+  if (withP) out['s.shadeP'] = shade(punch, 112);
+  if (withT) out['s.shadeT'] = { ...shade(toy, 50), ...show(tq.c < 0.5 && scene.shade > 0.5) };
 
   for (const i of [0, 1]) {
     const k = ((clock + i * 1.4) % 2.8) / 2.8;
@@ -357,13 +483,15 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
   const order = [];
   const armsAt = (q, z, l, r) => [...(q.zl === z ? [l] : []), ...(q.zr === z ? [r] : [])];
   // 3: el antebrazo rodea al peluche por delante. 4: el brazo pasa por detrás y solo asoma la mano
-  const pArms = (z) => {
+  const pArms = (z, only) => {
     if (!withP) return;
     for (const [zz, s] of [[pq.zl, 'L'], [pq.zr, 'R']]) {
-      if (zz === 3 || zz === 4 ? z === 1 : zz === z) order.push(`p.gArm${s}`);
-      if ((zz === 4 ? 3 : zz) === z) order.push(`p.gFore${s}`);
+      if (!only && (zz === 3 || zz === 4 ? z === 1 : zz === z)) order.push(`p.gArm${s}`);
+      if (only ? zz === only : (zz === 4 ? 3 : zz) === z && !(carried && zz === 4)) order.push(`p.gFore${s}`);
     }
   };
+  // En un brazo: cuerpo del peluche, antebrazo de Punch y, por delante, el bracito y la cabeza del peluche
+  const carried = withP && withT && (pq.zl === 4 || pq.zr === 4);
   const toyAt = (z) => withT && (withP ? tq.z === z : z === 0) && order.push('t.root');
   if (withP && wear.p?.cape) order.push('p.gCape');
   toyAt(0);
@@ -373,17 +501,22 @@ export function paint(skeleton, cast, wear = {}, extra = '') {
   toyAt(1);
   if (withP) order.push('p.gHead');
   pArms(5);
-  if (withP) order.push('s.book', 's.laptop', 's.sheet', 's.guitar');
+  if (withP) order.push('s.book', 's.laptop', 's.sheet', 's.guitar', 'p.gripL', 'p.gripR');
   pArms(2);
   toyAt(2);
+  if (carried) pArms(3, 4);
+  if (withT) order.push('t.over');
   pArms(3);
   const tArms = (z) => armsAt(tq, z, 't.gArmL', 't.gArmR');
-  const toyOrder = withT ? ['t.gCape', ...tArms(0), ...(tq.zleg ? ['t.gTorso', 't.gLegs'] : ['t.gLegs', 't.gTorso']), ...tArms(1), 't.gHead', 't.heart', 't.tbook', ...tArms(2)] : [];
-  return { out, order, toyOrder };
+  const full = withT ? ['t.gCape', ...tArms(0), ...(tq.zleg ? ['t.gTorso', 't.gLegs'] : ['t.gLegs', 't.gTorso']), ...tArms(1), 't.gHead', 't.heart', 't.tbook', ...tArms(2)] : [];
+  const near = pq.zl === 4 ? 't.gArmL' : 't.gArmR';
+  const up = (k) => carried && tq.z === 2 && ((k === near && (k === 't.gArmL' ? tq.zl : tq.zr) > 0) || full.indexOf(k) >= full.indexOf('t.gHead'));
+  return { out, order, toyOrder: full.filter((k) => !up(k)), overOrder: full.filter(up) };
 }
 
 // ---------- Plantilla ----------
-export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
+const SHADE = { stripes: '#C3D0DC', gown: '#1F2A4E' }; // sombra de los trajes cuyo segundo color es un adorno
+export function markup({ out, order, toyOrder, overOrder }, uid, extra = '', wear = {}) {
   const worn = { p: wear.p || {}, t: wear.t || {} };
   const attrs = (k) => Object.entries(out[k] || {}).map(([a, v]) => ` ${a}="${v}"`).join('');
   const N = (tag, k, more = '', inner = '') => `<${tag} data-k="${k}" ${more}${attrs(k)}>${inner}</${tag}>`;
@@ -391,110 +524,118 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
 
   const eyes = (id, white) => ['L', 'R'].map((s) => {
     const H = HEADS[id];
-    const [hx, hy, hr, sx, sy, sr] = H.hl;
+    const [hx, hy, hr] = H.hl;
     return `<clipPath id="${uid}${id}${s}">${N('ellipse', `${id}.clip${s}`)}</clipPath>
       ${G(`${id}.eye${s}`, `${N('ellipse', `${id}.ball${s}`, `fill="${white}"`)}<g clip-path="url(#${uid}${id}${s})">${G(`${id}.pupil${s}`, `
-        ${el(0, 0, H.pr[0], H.pr[1], C.ink)}${G(`${id}.spark${s}`, el(hx, hy, hr, hr * 1.1, C.white) + el(sx, sy, sr, sr, C.white))}${G(`${id}.star${s}`, star(0, -1, H.pr[0] * 0.66, C.white))}`)}${N('path', `${id}.lid${s}`, `fill="${id === 'p' ? '#F6B8A2' : '#FFCF94'}"`)}${N('path', `${id}.lash${s}`, pen(id === 'p' ? C.ink : '#8A4310', id === 'p' ? 7 : 2.8))}</g>`)}
+        <rect x="${-H.pr[0]}" y="${-H.pr[1]}" width="${H.pr[0] * 2}" height="${H.pr[1] * 2}" rx="${H.pr[0]}" fill="${C.ink}"/>${G(`${id}.spark${s}`, el(hx, hy, hr, hr, C.white))}${G(`${id}.star${s}`, star(0, -1, H.pr[0] * 0.8, C.white))}`)}${N('path', `${id}.lid${s}`, `fill="${id === 'p' ? C.skinDark : C.creamDark}"`)}${N('path', `${id}.lash${s}`, pen(C.ink, id === 'p' ? 7 : 3))}</g>`)}
       ${G(`${id}.love${s}`, `${el(0, 0, 39, 42, white)}${path('M0 -14C-9 -34 -37 -28 -34 -5C-31 14 -12 22 0 36C12 22 31 14 34 -5C37 -28 9 -34 0 -14Z', C.red)}${line('M-22 -9Q-21 -17 -14 -18', C.white, 5, 'opacity=".8"')}`)}${G(`${id}.whirl${s}`, `${el(0, 0, 39, 39, white)}${line('M0 0C6 -8 16 0 10 9C3 19 -15 15 -17 1C-19 -17 4 -27 19 -16C34 -4 30 22 8 29', C.ink, 6.5)}`)}
-      ${N('path', `${id}.arc${s}`, pen(C.ink, id === 'p' ? 12.5 : 6))}`;
+      ${N('path', `${id}.arc${s}`, pen(C.ink, id === 'p' ? 10.5 : 5))}`;
   }).join('');
   const mouthArt = (id) => {
     const u = HEADS[id].mouth[3];
     return `<clipPath id="${uid}${id}m">${N('path', `${id}.mclip`)}</clipPath>
-      ${N('path', `${id}.mouth`, `fill="${C.ink}" stroke="${C.ink}" stroke-width="${id === 'p' ? 8 : 4.5}" stroke-linejoin="round"`)}
-      <g clip-path="url(#${uid}${id}m)">${G(`${id}.tongue`, el(0, 6 * u, 21 * u, 15 * u, C.red))}</g>`;
+      ${N('path', `${id}.mouth`, `fill="${C.lip}" stroke="${C.lip}" stroke-linejoin="round" stroke-linecap="round"`)}
+      <g clip-path="url(#${uid}${id}m)">${G(`${id}.tongue`, el(0, 7 * u, 22 * u, 15 * u, C.tongue))}${N('path', `${id}.teeth`, `fill="none" stroke="${C.white}"`)}</g>`;
   };
 
-  const pencil = `<g transform="translate(-4 14) rotate(64)"><rect x="-11" y="-60" width="22" height="92" fill="${C.gold}"/><rect x="-11" y="-60" width="8" height="92" fill="${C.goldDark}"/><rect x="-11" y="-71" width="22" height="12" fill="${C.line}"/>${path('M-11 -71V-76Q-11 -88 0 -88Q11 -88 11 -76V-71Z', C.pink)}${path('M-11 32H11L0 58Z', C.wood)}${path('M-5 46H5L0 58Z', C.ink)}</g>`;
+  const pencil = `<g transform="translate(4.4 4.5) rotate(64)"><rect x="-11" y="-60" width="22" height="92" fill="${C.gold}"/><rect x="-11" y="-60" width="8" height="92" fill="${C.goldDark}"/><rect x="-11" y="-71" width="22" height="12" fill="${C.line}"/>${path('M-11 -71V-76Q-11 -88 0 -88Q11 -88 11 -76V-71Z', C.pink)}${path('M-11 32H11L0 58Z', C.wood)}${path('M-5 46H5L0 58Z', C.ink)}</g>`;
   const lens = `${el(0, -78, 46, 46, '#DDF4FF', 'opacity=".55"')}${G('p.bigEye', `${el(0, -78, 43, 43, C.white)}${G('p.bigPupil', el(0, 0, 27, 29, C.ink) + el(9, -11, 9, 10, C.white) + el(-9, 12, 4.5, 4.5, C.white))}`)}<circle cx="0" cy="-78" r="46" fill="none" stroke="#5B7C99" stroke-width="10"/>${line('M-26 -98Q-18 -112 -4 -114', C.white, 6, 'opacity=".85"')}${ART.lens}`;
   const steam = [0, 1].map((i) => `<g transform="translate(${-50 + i * 20} -48)">${N('path', `p.steam${i}`, `d="M0 0q-7 -9 0 -18t0 -18" ${pen('#fff', 6)}`)}</g>`).join('');
   const held = G('p.mug', steam + ART.mug) + G('p.lens', lens);
-  // Mangas, camiseta y lo que va al cuello
-  const sleeve = (id, s) => {
-    const w = worn[id].shirt;
-    if (!w) return '';
-    const size = id === 'p' ? 49 : 28;
-    return N('path', `${id}.sleeve${s}`, pen(w[0] === 'gown' || w[0] === 'stripes' ? w[1] : w[2], size));
-  };
-  const shirt = (id) => {
-    const w = worn[id].shirt;
-    if (!w) return '';
-    return N('path', `${id}.shirt`, `fill="${w[1]}"`) + (w[0] === 'stripes' ? N('path', `${id}.stripes`, `fill="${w[2]}"`) : '') + G(`${id}.chest`, chestArt[w[0]](w[1], w[2]));
-  };
+  // Una sola silueta por pieza: la ropa y las sombras se recortan con ella, no se dibujan encima ni corridas
+  const suit = worn.p.shirt;
+  const cloth = suit ? suit[1] : C.fur;
+  const clothDark = suit ? SHADE[suit[0]] || suit[2] : C.furDark;
+  const id = (k) => `${uid}-${k}`;
+  const use = (k, more = '') => `<use href="#${id(k)}" ${more}/>`;
+  const clip = (k, shapes, inner) => `<clipPath id="${id(k)}">${shapes}</clipPath><g clip-path="url(#${id(k)})">${inner}</g>`;
+  const inside = (k, inner) => `<g clip-path="url(#${id(k)})">${inner}</g>`;
+  const striped = suit?.[0] === 'stripes';
+  const rings = (s) => (striped ? N('path', `p.ring${s}`, `fill="none" stroke="${suit[2]}" stroke-width="${ARMS.p.half * 2 + 2}" stroke-dasharray="14 16" stroke-dashoffset="-8"`) : '');
+  // De la orilla del traje para abajo
+  const dressed = (inner) => (suit ? inside('neck', inner) : '');
+  const clothed = () => (suit ? `<clipPath id="${id('neck')}">${N('path', 'p.shirt')}</clipPath>` : '');
   const neck = (id) => {
     const w = worn[id].neck;
     if (!w) return '';
     const art = neckArt[w[0]](w[1], w[2]);
-    return G(`${id}.neck`, `${art.tail ? G(`${id}.tail`, art.tail) : ''}${art.body}${art.knot}`);
+    return G(`${id}.neck`, `${id === 'p' && w[0] === 'bow' ? '<g transform="translate(0 8) scale(1.25)">' : '<g>'}${art.tail ? G(`${id}.tail`, art.tail) : ''}${art.body}${art.knot}</g>`);
   };
   const hat = (id) => (worn[id].hat ? hatArt(id, worn[id].hat) : '');
   const tuft = (id, art) => (coversTuft(worn[id].hat) ? '' : art);
-  const arm = (s) => {
-    const d = s === 'L' ? 1 : -1;
-    return G(`p.gFore${s}`, `${N('path', `p.fore${s}`, `fill="${C.limb}"`)}${G(`p.item${s}`, G(`p.dumb${s}`, ART.dumbbell) + (s === 'R' ? held : ''))}${G(`p.hand${s}`, `${s === 'R' ? G('p.pencil', pencil) : ''}${N('path', `p.fb${s}`, pen(C.skinDark, 16))}${el(0, 5, 20, 18, C.skinDark)}${N('path', `p.ft${s}`, pen(C.skin, 11.5))}${el(0, 5, 17.5, 15.5, C.skin)}${line(`M${-7 * d} 3Q0 9 ${7 * d} 5`, C.skinDark, 3.2, 'opacity=".7"')}`)}`);
-  };
-  const leg = (s) => {
-    const d = s === 'L' ? -1 : 1;
-    const toes = (rx, ry, y, c) => [-1, 0, 1].map((i) => el(d * 16 + i * 17, y, rx, ry, c)).join('');
-    return `${N('path', `p.leg${s}`, `fill="${C.limb}"`)}${G(`p.foot${s}`, `${toes(12, 10, 8, C.skinDark)}${el(d * 9, 0, 37, 17, C.skinDark)}${toes(9.5, 7.5, 6.5, C.skin)}${el(d * 9, -1, 34, 14, C.skin)}`)}`;
-  };
-  const toyArm = (s) => `<g data-k="t.gArm${s}">${N('path', `t.arm${s}`, `fill="${C.plushLimb}"`)}${sleeve('t', s)}${s === 'R' ? toyHeld : ''}${G(`t.hand${s}`, `${s === 'R' ? G('t.banana', banana) : ''}${el(0, 4, 13.5, 12.5, C.cream)}${line('M-4 10v4M3 10v4', C.plushDark, 2.4, 'opacity=".45"')}`)}</g>`;
+  // Sombra de un brazo sobre lo que ya está pintado: el cuerpo, la cara y el otro brazo
+  const other = (s) => (s === 'L' ? 'R' : 'L');
+  const upper = (s) => G(`p.gArm${s}`, clip(`on${s}`, use('pbase') + use(`arm${other(s)}`), N('path', `p.rim${s}`, `id="${id(`rim${s}`)}" fill="${C.furDark}"`) + dressed(`<g fill="${clothDark}">${N('path', `p.rim${s}`)}</g>`))
+    + N('path', `p.web${s}`, `fill="${C.fur}"`) + dressed(N('path', `p.web${s}`, `fill="${cloth}"`))
+    + N('path', `p.arm${s}`, `id="${id(`arm${s}`)}" fill="${cloth}"`) + clip(`in${s}`, use(`arm${s}`), rings(s) + N('path', `p.dim${s}`, `fill="${clothDark}"`)) + joint(s));
+  // El puño rodea el lápiz: su sombra también cae sobre él
+  const grasp = inside('onR', clip('pen', N('path', 'p.penShape'), N('path', 'p.nearR', `fill="${C.furDark}"`) + dressed(N('path', 'p.nearR', `fill="${clothDark}"`))));
+  const arm = (s) => G(`p.gFore${s}`, G(`p.touch${s}`, (out['t.root'] ? clip(`toy${s}`, N('use', 't.shape', `href="#${id('tbase')}"`), N('path', `p.near${s}`, `fill="${C.plushDark}"`)) + clip(`tum${s}`, N('use', 't.shape', `href="#${id('tbelly')}"`), N('path', `p.near${s}`, `fill="${C.creamDark}"`)) : '') + clip(`ov${s}`, use(`fore${other(s)}`), N('path', `p.near${s}`, `fill="${clothDark}"`)))
+    + (s === 'R' ? G('p.pencil', pencil) + grasp : '')
+    + N('path', `p.fore${s}`, `id="${id(`fore${s}`)}" fill="${cloth}"`) + clip(`fo${s}`, use(`fore${s}`), rings(s) + N('path', `p.dim${s}`, `fill="${clothDark}"`))
+    + G(`p.item${s}`, G(`p.dumb${s}`, ART.dumbbell) + (s === 'R' ? held : '')) + mitten(s) + (s === 'R' ? G('p.pinch', `<g transform="translate(4.4 4.5) rotate(64)">${N('path', 'p.pinchLine', pen(C.fur, 15))}</g>`) : ''));
+  const mitten = (s, front = '') => N('path', `p.mitt${s}`, `${front ? '' : `id="${id(`mitt${s}`)}"`} fill="${C.fur}" ${suit ? `stroke="${C.fur}"` : ''}`) + clip(`mi${s}${front}`, use(`mitt${s}`), N('path', `p.dim${s}`, `fill="${C.furDark}"`));
+  const grip = (s) => G(`p.grip${s}`, clip(`bk${s}`, N('path', 'p.onBook', `d="${BOOK}"`), N('path', `p.nip${s}`, `fill="${C.greenDark}"`))
+    + (s === 'L' ? clip('sheet', N('rect', 'p.onSheet', 'x="-66" y="-70" width="132" height="142" rx="10"'), N('path', 'p.nipL', `fill="${C.line}"`)) : '') + mitten(s, 'g'));
+  // Trajes a rayas: en el hombro siguen las del cuerpo, para que la manga no las tape
+  const joint = (s) => (striped ? clip(`jo${s}`, N('circle', `p.join${s}`, 'r="31"'), inside('body', N('path', 'p.shirt', `fill="${cloth}"`) + dressed(N('path', 'p.stripes', `fill="${suit[2]}"`)))) : '');
+  const foot = (d, w, h, c) => `<rect x="${n1(d * w * 0.1 - w / 2)}" y="${n1(16 * (h / 23) - h)}" width="${w}" height="${h}" rx="${h / 2}" fill="${c}"/>`;
+  const leg = (s) => G(`p.foot${s}`, foot(s === 'L' ? -1 : 1, 58, 23, C.fur));
+  const toyArm = (s) => `<g data-k="t.gArm${s}">${G(`t.face${s}`, clip(`tf${s}`, N('ellipse', 't.skull', 'rx="53" ry="47"'), N('path', `t.rim${s}`, `fill="${C.plushDark}"`)))}${N('path', `t.web${s}`, `fill="${C.plush}"`)}${N('path', `t.arm${s}`, `fill="${C.plush}"`)}${s === 'R' ? `${toyHeld}${G('t.handR', G('t.banana', banana + el(0, 1, 11.6, 11.4, C.plush)))}` : ''}</g>`;
   const toyHeld = `${N('path', 't.string', pen('#9AA7B4', 2.4))}${G('t.balloon', `<g transform="scale(.9)">${ART.balloon}</g>`)}${G('t.item', G('t.can', [0, 1, 2].map((i) => N('path', `t.drop${i}`, `d="M0 -8C5 -1 6 2 6 5A6 6 0 0 1 -6 5C-6 2 -5 -1 0 -8Z" fill="${C.tear}"`)).join('') + ART.can))}`;
-  const toyLeg = (s) => {
-    const d = s === 'L' ? -1 : 1;
-    return `${N('path', `t.leg${s}`, `fill="${C.plushLimb}"`)}${G(`t.foot${s}`, el(d * 4, 0, 19, 12, C.cream) + line(`M${d * 4 - 5} 4v4M${d * 4 + 3} 4v4`, C.plushDark, 2.4, 'opacity=".45"'))}`;
-  };
+  const toyLeg = (s) => G(`t.foot${s}`, foot(s === 'L' ? -1 : 1, 31, 13, C.plush));
   const banana = `<g transform="translate(0 6) rotate(96)">
     ${G('t.flesh0', path('M-11 0C-14 -24 -10 -44 0 -54C10 -44 14 -24 11 0Z', '#FFEFB5'))}${G('t.flesh1', path('M-11 0L-12 -22Q-7 -15 -2 -23Q3 -15 7 -24L12 -20L11 0Z', '#FFEFB5'))}${G('t.flesh2', path('M-11 0L-11 -6Q-6 0 -1 -7Q4 0 11 -5V0Z', '#FFEFB5'))}
     ${path('M-11 -8C-22 -8 -32 2 -32 12C-24 10 -16 10 -10 14L-7 30C-5 38 5 38 7 30L10 14C16 10 24 10 32 12C32 2 22 -8 11 -8C6 -2 -6 -2 -11 -8Z', C.gold)}${path('M-5 32C-4 40 4 40 5 32Z', C.ink)}</g>`;
 
   const parts = {
-    'p.gArmL': () => G('p.gArmL', N('path', 'p.armL', `fill="${C.limb}"`) + sleeve('p', 'L')),
-    'p.gArmR': () => G('p.gArmR', N('path', 'p.armR', `fill="${C.limb}"`) + sleeve('p', 'R')),
+    'p.gArmL': () => upper('L'),
+    'p.gArmR': () => upper('R'),
     'p.gCape': () => G('p.gCape', worn.p.cape ? N('path', 'p.cape', `fill="${worn.p.cape[0]}"`) : ''),
     'p.gForeL': () => arm('L'),
     'p.gForeR': () => arm('R'),
+    'p.gripL': () => grip('L'),
+    'p.gripR': () => grip('R'),
     'p.gLegs': () => G('p.gLegs', leg('L') + leg('R')),
-    'p.gTorso': () => G('p.gTorso', N('path', 'p.torso', `fill="url(#${uid}fur)"`) + N('path', 'p.belly', `fill="${C.furLight}"`) + shirt('p') + neck('p')),
+    'p.gTorso': () => G('p.gTorso', G('p.headB', `<g transform="translate(-200 -240)">${G('p.earL', el(90, 146, 35, 35, C.fur) + el(90, 146, 21, 22, C.skin))}${G('p.earR', el(310, 146, 35, 35, C.fur) + el(310, 146, 21, 22, C.skin))}</g>`) + N('path', 'p.base', `id="${id('pbase')}" fill="${C.fur}"`) + N('path', 'p.belly', `fill="${C.furLight}"`) + clothed()
+      + clip('body', use('pbase'), dressed(`${N('path', 'p.shirt', `fill="${cloth}"`)}${striped ? N('path', 'p.stripes', `fill="${suit[2]}"`) : ''}`) + N('path', 'p.under', `fill="${clothDark}"`)) + (suit ? G('p.chest', chestArt[suit[0]](suit[1], suit[2])) : '') + neck('p')),
     'p.gHead': () => G('p.gHead', G('p.head', `<g transform="translate(-200 -240)">
-      ${G('p.earL', el(72, 152, 32, 36, C.furDark) + el(75, 152, 23, 27, C.skin) + el(80, 156, 14, 18, C.skinDark, 'opacity=".5"'))}
-      ${G('p.earR', el(328, 152, 32, 36, C.furDark) + el(325, 152, 23, 27, C.skin) + el(320, 156, 14, 18, C.skinDark, 'opacity=".5"'))}
-      ${tuft('p', G('p.tuft', path('M172 66C176 46 166 34 150 29C168 22 186 28 194 40C196 24 208 14 226 12C216 24 218 34 222 42C232 34 242 34 250 38C238 44 232 54 230 66Z', C.fur)))}
-      ${path('M200 46C286 46 326 98 326 158C326 224 278 254 200 254C122 254 74 224 74 158C74 98 114 46 200 46Z', C.fur)}
-      ${path('M74 158C74 224 122 254 200 254C278 254 326 224 326 158C318 208 272 236 200 236C128 236 82 208 74 158Z', C.furDark, 'opacity=".45"')}
-      ${G('p.mask', `${path('M150 88C178 88 190 106 200 106C210 106 222 88 250 88C286 88 308 114 308 148C308 176 294 196 270 204C262 232 234 246 200 246C166 246 138 232 130 204C106 196 92 176 92 148C92 114 114 88 150 88Z', C.skin)}${el(112, 198, 16, 10, C.pink, 'opacity=".6"')}${el(288, 198, 16, 10, C.pink, 'opacity=".6"')}`)}
+      ${tuft('p', G('p.tuft', path('M176 66C170 44 162 28 160 18A13 13 0 0 1 185 10C190 22 194 30 197 36C202 18 214 2 228 -8A14 14 0 0 1 246 13C238 20 232 27 229 33C238 28 248 27 256 29A12 12 0 0 1 254 53C242 53 234 58 230 68Z', C.fur)))}
+      ${el(200, 215, 62, 41, C.furDark)}
+      ${G('p.mask', path('M163 82C181 82 194 91 200 101C206 91 219 82 237 82C267 82 290 107 290 139C290 173 266 197 238 197H162C134 197 110 173 110 139C110 107 133 82 163 82Z', C.skin))}
       ${eyes('p', C.white)}
-      ${G('p.browL', line('M-22 4Q0 -9 22 2', C.furDark, 11))}${G('p.browR', line('M22 4Q0 -9 -22 2', C.furDark, 11))}${hat('p')}
-      ${G('p.nose', el(200, 212, 60, 33, C.muzzle))}${G('p.nostrils', line('M190 194Q193 190 196 194M204 194Q207 190 210 194', C.ink, 6))}
-      ${G('p.blush', el(114, 194, 25, 16, C.red, 'opacity=".34"') + el(286, 194, 25, 16, C.red, 'opacity=".34"') + line('M104 200l6 -11M116 202l6 -11M276 202l6 -11M288 200l6 -11', C.red, 3.5, 'opacity=".5"'))}
+      ${G('p.browL', line('M-17 4Q0 -7 17 1', C.ink, 14))}${G('p.browR', line('M17 4Q0 -7 -17 1', C.ink, 14))}${hat('p')}
+      ${G('p.nose', el(200, 205, 60, 40, C.muzzle) + el(200, 176, 25, 17, C.muzzle))}${G('p.nostrils', `<ellipse cx="191" cy="176" rx="5" ry="6.5" fill="${C.skinDark}" transform="rotate(-18 191 176)"/><ellipse cx="209" cy="176" rx="5" ry="6.5" fill="${C.skinDark}" transform="rotate(18 209 176)"/>`)}
+      ${G('p.blush', el(134, 178, 17, 11, C.red, 'opacity=".42"') + el(266, 178, 17, 11, C.red, 'opacity=".42"'))}
       ${mouthArt('p')}${G('p.lick', path('M-15 0H15V20A15 15 0 0 1 -15 20Z', C.red) + line('M0 4V18', C.redDark, 4))}
-      ${G('p.tear', path('M286 178C296 192 298 198 298 204A11 11 0 0 1 276 204C276 198 279 190 286 178Z', C.tear))}
+      ${G('p.tear', path('M272 160C282 174 284 180 284 186A11 11 0 0 1 262 186C262 180 265 172 272 160Z', C.tear))}
       ${worn.p.face ? G('p.face', faceArt[worn.p.face]) : ''}${G('p.shades', path('M84 116H316V130H84Z', C.ink) + path('M94 118H192Q196 180 146 184Q96 182 94 118ZM208 118H306Q304 182 254 184Q204 180 208 118Z', C.ink, `stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"`) + path('M112 130H136L118 164Q109 148 112 130ZM226 130H250L232 164Q223 148 226 130Z', C.white, 'opacity=".32"'))}
     </g>`)),
-    's.book': () => G('s.book', `${path('M0 42C-30 20 -74 20 -106 32V-50C-74 -62 -30 -62 0 -40C30 -62 74 -62 106 -50V32C74 20 30 20 0 42Z', C.greenDark)}
+    's.book': () => G('s.book', `${path(BOOK, C.greenDark)}
       ${path('M0 30C-28 10 -70 10 -98 20V-62C-70 -72 -28 -72 0 -52C28 -72 70 -72 98 -62V20C70 10 28 10 0 30Z', C.white)}${line('M0 -50V28', C.line, 4)}
       ${N('path', 's.page', `fill="#F3F6F9" stroke="${C.line}" stroke-width="3" stroke-linejoin="round"`)}
       ${path('M0 42C-30 20 -74 20 -106 32V-44C-74 -56 -30 -54 0 -32C30 -54 74 -56 106 -44V32C74 20 30 20 0 42Z', C.green)}
-      ${line('M0 -32V42', C.greenDark, 5)}${star(53, -10, 19, C.gold)}${line('M-84 -20Q-58 -25 -34 -18M-84 0Q-60 -4 -44 0', C.white, 8, 'opacity=".55"')}${G('s.gripL', gripHand(-106, 1, [-25, -12, 1, 14]))}${G('s.gripR', gripHand(106, -1, [-25, -12, 1, 14]))}`),
+      ${line('M0 -32V42', C.greenDark, 5)}${star(53, -10, 19, C.gold)}${line('M-84 -20Q-58 -25 -34 -18M-84 0Q-60 -4 -44 0', C.white, 8, 'opacity=".55"')}`),
     's.laptop': () => G('s.laptop', ART.laptop),
     's.guitar': () => G('s.guitar', ART.guitar),
-    't.tbook': () => G('t.tbook', ART.toyBook + toyGrip(-46, 1, [-8, 0, 8]) + toyGrip(46, -1, [-8, 0, 8])),
+    't.tbook': () => G('t.tbook', ART.toyBook + toyGrip(-46, 1) + toyGrip(46, -1)),
     's.sheet': () => G('s.sheet', `<g transform="translate(-14 -92) rotate(-4)"><rect x="-66" y="-66" width="132" height="142" rx="10" fill="#C9D3DC"/><rect x="-66" y="-70" width="132" height="142" rx="10" fill="#fff" stroke="${C.line}" stroke-width="3"/><rect x="-24" y="-80" width="48" height="18" rx="6" fill="${C.blue}"/>
-      ${[0, 1, 2].map((i) => { const y = -44 + i * 37; return `<rect x="-52" y="${y}" width="26" height="26" rx="7" fill="#F1F5F8" stroke="${C.line}" stroke-width="3"/>${line(`M-12 ${y + 8}H48M-12 ${y + 20}H26`, C.line, 6)}${N('path', `s.tick${i}`, `d="M-47 ${y + 12}l8 9 17 -20" stroke-dasharray="44" ${pen(C.green, 8)}`)}`; }).join('')}${gripHand(-68, 1, [-13, 0, 13, 26])}</g>`),
+      ${[0, 1, 2].map((i) => { const y = -44 + i * 37; return `<rect x="-52" y="${y}" width="26" height="26" rx="7" fill="#F1F5F8" stroke="${C.line}" stroke-width="3"/>${line(`M-12 ${y + 8}H48M-12 ${y + 20}H26`, C.line, 6)}${N('path', `s.tick${i}`, `d="M-47 ${y + 12}l8 9 17 -20" stroke-dasharray="44" ${pen(C.green, 8)}`)}`; }).join('')}</g>`),
     't.root': () => G('t.root', toyOrder.map((k) => parts[k]()).join('')),
+    't.over': () => G('t.over', overOrder.map((k) => parts[k]()).join('')),
     't.gCape': () => `<g data-k="t.gCape">${N('path', 't.cape', `fill="${C.red}"`)}${N('path', 't.collar', `fill="${C.redDark}"`)}</g>`,
     't.gArmL': () => toyArm('L'),
     't.gArmR': () => toyArm('R'),
     't.gLegs': () => `<g data-k="t.gLegs">${toyLeg('L')}${toyLeg('R')}</g>`,
-    't.gTorso': () => `<g data-k="t.gTorso">${N('path', 't.torso', `fill="${C.plush}"`)}${N('path', 't.belly', `fill="${C.cream}"`)}${shirt('t')}${neck('t')}</g>`,
+    't.gTorso': () => `<g data-k="t.gTorso">${N('path', 't.tail', pen(C.plush, 12))}${N('path', 't.base', `id="${id('tbase')}" fill="${C.plush}"`)}${N('path', 't.belly', `id="${id('tbelly')}" fill="${C.cream}"`)}${clip('tin', use('tbase'), ['under', 'rimL', 'rimR'].map((k) => N('path', `t.${k}`, `fill="${C.plushDark}"`)).join(''))}${neck('t')}</g>`,
     't.heart': () => G('t.heart', path('M0 -20C-12 -46 -46 -38 -42 -8C-39 16 -14 26 0 42C14 26 39 16 42 -8C46 -38 12 -46 0 -20Z', C.red) + line('M-28 -14Q-27 -24 -19 -26', C.white, 6, 'opacity=".75"')),
     't.gHead': () => `<g data-k="t.gHead">${G('t.head', `<g transform="translate(0 -36)">
-      ${G('t.ears', [-1, 1].map((d) => el(d * 49, -2, 13, 14, C.plushDark) + el(d * 48, -2, 7, 8, C.cream)).join(''))}
-      ${tuft('t', G('t.tuft', path('M-14 -38C-12 -56 -6 -64 4 -66C2 -60 4 -56 8 -54C12 -60 18 -60 22 -58C16 -52 14 -46 14 -38Z', C.plushDark)))}
-      ${el(0, 0, 50, 45, C.plush)}${path('M-50 2C-48 34 -24 45 0 45C24 45 48 34 50 2C44 26 24 35 0 35C-24 35 -44 26 -50 2Z', C.plushDark, 'opacity=".5"')}
-      ${G('t.mask', el(-36, 14, 7, 5, C.pink, 'opacity=".8"') + el(36, 14, 7, 5, C.pink, 'opacity=".8"'))}
-      ${G('t.sockets', el(-18, -9, 18, 18, C.cream) + el(18, -9, 18, 18, C.cream))}${G('t.nose', el(0, 18, 31, 21, C.cream))}
-      ${eyes('t', C.cream)}${G('t.nostrils', line('M-5 9v1M5 9v1', C.ink, 5))}${G('t.blush', el(-36, 14, 10, 7, C.red, 'opacity=".45"') + el(36, 14, 10, 7, C.red, 'opacity=".45"'))}${mouthArt('t')}${G('t.lick', path('M-15 0H15V20A15 15 0 0 1 -15 20Z', C.red) + line('M0 4V18', C.redDark, 4))}
+      ${G('t.ears', [-1, 1].map((d) => el(d * 52, 0, 17, 17, C.plush) + el(d * 52, 0, 10, 10.5, C.cream)).join(''))}
+      ${tuft('t', G('t.tuft', path('M-20 -38C-26 -56 -10 -71 7 -72A4 4 0 0 1 10 -65C9 -60 12 -59 16 -57C23 -53 26 -46 24 -38Z', C.plush)))}
+      ${el(0, 5, 47, 45, C.plushDark)}${el(0, 0, 53, 47, C.plush)}
+      ${G('t.mask', path('M-19 -33C-10 -33 -3 -28 0 -22C3 -28 10 -33 19 -33C34 -33 44 -21 44 -6C44 10 34 21 20 21H-20C-34 21 -44 10 -44 -6C-44 -21 -34 -33 -19 -33Z', C.cream))}
+      ${G('t.nose', el(0, 21, 29, 19, C.creamLight) + el(0, 8, 12, 8, C.creamLight))}
+      ${eyes('t', C.white)}${G('t.nostrils', el(-4, 8.5, 2.3, 3, C.creamDark) + el(4, 8.5, 2.3, 3, C.creamDark))}${G('t.blush', el(-33, 12, 8, 5.5, C.red, 'opacity=".45"') + el(33, 12, 8, 5.5, C.red, 'opacity=".45"'))}${mouthArt('t')}${G('t.lick', path('M-15 0H15V20A15 15 0 0 1 -15 20Z', C.red) + line('M0 4V18', C.redDark, 4))}
       ${hat('t')}${G('t.cap', `${path('M-44 -20C-40 -58 0 -72 30 -52C40 -44 44 -32 43 -20Z', C.blue)}${G('t.capTip', path('M4 -64C34 -70 70 -58 84 -26C62 -42 46 -40 34 -34Z', C.blue) + path('M30 -52C54 -56 74 -44 84 -26C66 -38 50 -40 38 -36Z', C.blueDark) + el(85, -22, 11, 11, C.sky))}${line('M-43 -20Q0 -36 43 -20', C.sky, 14)}`)}
     </g>`)}</g>`
   };
@@ -528,8 +669,7 @@ export function markup({ out, order, toyOrder }, uid, extra = '', wear = {}) {
     wind: () => [-30, -78, -124].map((y, i) => at(0, y, 1, N('path', `s.wind${i}`, `d="M0 0h${34 + i * 12}" ${pen('#B9D9EE', 6)}`))).join(''),
     ask: () => at(74, -176, 1, G('s.ask', line('M-11 -10Q-9 -26 5 -24Q19 -20 13 -6Q5 2 5 12', C.blue, 8) + el(5, 27, 5, 5, C.blue)))
   };
-  return `<defs><linearGradient id="${uid}fur" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="${C.fur}"/><stop offset="1" stop-color="${C.furDark}"/></linearGradient></defs>
-    ${out['s.shadeP'] ? N('ellipse', 's.shadeP', 'cy="0" ry="10" fill="#000"') : ''}${out['s.shadeT'] ? N('ellipse', 's.shadeT', 'cy="0" ry="6" fill="#000"') : ''}
+  return `${out['s.shadeP'] ? N('ellipse', 's.shadeP', 'cy="0" ry="10" fill="#000"') : ''}${out['s.shadeT'] ? N('ellipse', 's.shadeT', 'cy="0" ry="6" fill="#000"') : ''}
     ${out['s.skate'] ? G('s.skate', `${G('s.wheel0', ART.wheel)}${G('s.wheel1', ART.wheel)}${ART.deck}`) : ''}
     ${extra === 'wind' ? extras.wind() : ''}<g data-k="cast">${order.map((k) => parts[k]()).join('')}</g>${out['s.ball0'] ? [0, 1, 2].map((i) => G(`s.ball${i}`, ART.banana)).join('') : ''}${out['s.plant'] ? G('s.plant', `${G('s.stem', `${line('M0 0V-60', C.greenDark, 6)}${path('M0 -14C-22 -18 -28 -32 -28 -38C-12 -38 -2 -30 0 -14ZM0 -28C20 -30 26 -42 26 -50C12 -50 2 -42 0 -28Z', C.green)}`)}${G('s.flower', `${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-14" rx="9" ry="12" fill="${C.pink}" transform="rotate(${i * 72})"/>`).join('')}${el(0, 0, 8, 8, C.gold)}`)}${ART.pot}`) : ''}${extra === 'wind' ? '' : out['s.fx'] ? G('s.fx', effect[extra.slice(0, -1)]?.() || '') : extras[extra]?.() || ''}`.replace(/\n\s*/g, '');
 }

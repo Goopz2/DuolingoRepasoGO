@@ -15,6 +15,17 @@ export const CLIPS = {
     base: [{ ...SIDE_ARM, zr: 1, rx: 15, ry: 106, ro: 0.28, ms: 0.9 }, { ...SIDE, limp: 0.35, tx: 0.15 }],
     keys: [[0, { tx: 0 }, { ha: 0 }], [3, { tx: 0.06 }, { ha: 2 }]]
   },
+  // Descansos: lo que hacen después de actuar, mientras la persona lee
+  toyRest: {
+    cast: 'toy', box: T_BOX, dur: 6, still: 0.2, life: 1.15,
+    base: [null, { zr: 2, lx: 12, ly: 52, rx: 10, ry: 52, ms: 0.9 }],
+    keys: solo([[0, { ha: 0, tx: 0 }], [2.6, { ha: 2.5, tx: 0.08 }], [4.4, { ha: -1.5, tx: -0.04 }]])
+  },
+  proud: {
+    box: [-290, -620, 580, 650], dur: 5, still: 0.2, life: 1.15,
+    base: [{ ...SIDE_ARM, zr: 1, rx: 15, ry: 106, ro: 0.28, ms: 1, flx: 44, frx: 44 }, { ...SIDE, k: 1.05, limp: 0.3, tx: 0.15 }, { prop: PROP.cape }],
+    keys: [[0, { tx: 0, ha: 0 }, { ha: 0 }], [2.4, { tx: 0.08, ha: 3 }, { ha: 4 }]]
+  },
   // Saluda con el brazo entero y luego comparte la risa con su peluche
   wave: {
     box: P_BOX, dur: 5.4, still: 1.25,
@@ -146,27 +157,28 @@ export const CLIPS = {
 
   // Examen: marca las respuestas, se queda pensando y acierta la última
   exam: {
-    box: [-206, -440, 392, 460], dur: 7, still: 1.7,
-    base: [{ zl: 5, zr: 2, lx: 42, ly: 84, lh: 50, lo: 0.1, ro: 0.1, ms: 0.6 }, { jx: -152, jy: 0, jr: 0, z: 2 }, { prop: PROP.sheet }],
+    box: [-242, -440, 428, 460], dur: 7, still: 2.1,
+    base: [{ zl: 5, zr: 2, lx: 42, ly: 84, lh: 50, lo: 0.1, ro: 0.1, ms: 0.6 }, { jx: -152, jy: 0, jr: 0, z: 2, tw: -0.9 }, { prop: PROP.sheet }],
     keys: [
-      [0, { rx: 0, ry: 52, ty: 0.7, ey: 0.9, ex: -0.5, tx: -0.2, ha: -3, ba: -0.6, br: -0.1, mo: 0, lean: 0, y: -90, rh: 0, ms: 0.5, mw: 0.8 }, { y: -50, ha: 6, tx: 0.7, ty: 0, ex: 0.5, lean: 4, mo: 0, jy: 0, lx: 10, ly: 52, rx: 10, ry: 52, fly: -11, fry: -11 }, { ck: 0 }],
-      [0.3, { rx: -22, ry: 62 }, {}, { ck: 0 }], [0.45, { rx: -18, ry: 74 }], [0.68, { rx: -2, ry: 52 }, {}, { ck: [1, 'lin'] }],
-      [1.1, { rx: -28, ry: 88 }, {}, { ck: 1 }], [1.25, { rx: -24, ry: 100 }], [1.48, { rx: -8, ry: 80 }, { y: -50, fly: -11, fry: -11 }, { ck: [2, 'lin'] }],
-      // piensa, con el lápiz en el mentón
-      [2, { rx: 2, ry: 2, rh: 34, ty: -0.5, ey: -0.8, ex: 0.7, tx: 0.45, ha: 9, ba: 0.2, br: 0.6, ms: 0.1, mw: 0.55, lean: 3 }, { y: -56, fly: -14, fry: -14, flr: 20, frr: 20, ty: -0.2 }],
-      [2.25, { rx: -2, ry: 8 }], [2.45, { rx: 3, ry: 1 }], [2.65, { rx: -2, ry: 8, ex: 0.7, ha: 9 }], [2.85, { rx: 3, ry: 1 }],
-      [3.1, { ex: -0.6, ha: 5, tx: 0, ms: 0.1 }, { y: -50, fly: -11, fry: -11, flr: 0, frr: 0 }],
+      // escribe: la punta sigue el dibujo de cada visto (entra, baja a la esquina y sube)
+      [0, { rx: -10, ry: 40, ty: 0.7, ey: 0.9, ex: -0.5, tx: -0.2, ha: -3, ba: -0.6, br: -0.1, mo: 0, lean: 0, y: -90, rh: 0, ms: 0.5, mw: 0.8 }, { y: -50, ha: 6, tx: 0.7, ty: 0, ex: 0.5, lean: 4, mo: 0, jy: 0, lx: 10, ly: 52, rx: 10, ry: 52, fly: -11, fry: -11 }, { ck: 0, pa: -6 }],
+      [0.34, { rx: -69, ry: 26 }, {}, { ck: 0 }], [0.46, { rx: -62, ry: 35 }, {}, { ck: [0.27, 'lin'] }], [0.64, { rx: -46, ry: 13 }, {}, { ck: [0.88, 'lin'], pa: -6 }], [0.72, {}, {}, { ck: 1 }],
+      [1.04, { rx: -74, ry: 57 }, {}, { ck: 1, pa: -16 }], [1.16, { rx: -66, ry: 67 }, {}, { ck: [1.27, 'lin'] }], [1.34, { rx: -52, ry: 47 }, { y: -50, fly: -11, fry: -11 }, { ck: [1.88, 'lin'], pa: -16 }], [1.42, {}, {}, { ck: 2 }],
+      // piensa, con la goma del lápiz en el mentón
+      [2, { rx: -4, ry: 27, rh: 34, ty: -0.5, ey: -0.8, ex: 0.7, tx: 0.45, ha: 9, ba: 0.2, br: 0.6, ms: 0.1, mw: 0.55, lean: 3 }, { y: -56, fly: -14, fry: -14, flr: 20, frr: 20, ty: -0.2 }, { pa: -84 }],
+      [2.25, { rx: -7, ry: 33 }], [2.45, { rx: -4, ry: 27 }], [2.65, { rx: -7, ry: 33, ex: 0.7, ha: 9 }], [2.85, { rx: -4, ry: 27 }],
+      [3.1, { ex: -0.6, ha: 5, tx: 0, ms: 0.1 }, { y: -50, fly: -11, fry: -11, flr: 0, frr: 0 }, { pa: -84 }],
       [3.35, { br: 1.2, ms: 0.9, eo: 1.1, hy: -7, ty: -0.2, ha: -2, mw: 0.9, lean: 0, rh: 20 }],
-      [3.75, { rx: -34, ry: 114, rh: 0, ty: 0.8, ey: 0.9, ex: -0.4, ba: -0.5, br: 0, hy: 0, eo: 1, y: -86 }, { ha: 8 }, { ck: 2 }],
-      [3.9, { rx: -30, ry: 124 }], [4.14, { rx: -14, ry: 108 }, {}, { ck: [3, 'lin'] }],
+      [3.78, { rx: -75, ry: 87, rh: 0, ty: 0.8, ey: 0.9, ex: -0.4, ba: -0.5, br: 0, hy: 0, eo: 1, y: -86 }, { ha: 8 }, { ck: 2, pa: -22 }],
+      [3.9, { rx: -66, ry: 95 }, {}, { ck: [2.27, 'lin'] }], [4.08, { rx: -52, ry: 71 }, {}, { ck: [2.88, 'lin'], pa: -22 }], [4.16, {}, {}, { ck: 3 }],
       // ¡listo! lápiz en alto
-      [4.4, { y: -74, rx: 20, ry: 90, ha: 0, tx: 0 }, { y: -36, lx: 14, ly: 46, rx: 14, ry: 46, jy: 0 }],
-      [4.7, { y: -98, rx: 66, ry: -60, ty: -0.2, ey: 0, ex: 0, mo: 0.8, ms: 1, mw: 1, br: 1, ba: 0, ha: 8, lean: 4 }, { y: -54, jy: [-58, 'up'], lx: 44, ly: -40, rx: 44, ry: -40, mo: 0.9, ha: 0, fly: -20, fry: -20 }],
+      [4.4, { y: -74, rx: 62, ry: 40, ha: 0, tx: 0 }, { y: -36, lx: 14, ly: 46, rx: 14, ry: 46, jy: 0 }, { pa: 50 }],
+      [4.7, { y: -98, rx: 66, ry: -60, ty: -0.2, ey: 0, ex: 0, mo: 0.8, ms: 1, mw: 1, br: 1, ba: 0, ha: 8, lean: 4 }, { y: -54, jy: [-58, 'up'], lx: 44, ly: -40, rx: 44, ry: -40, mo: 0.9, ha: 0, fly: -20, fry: -20 }, { pa: 160 }],
       [5, { y: -90, rx: 72, ry: -50, ha: 5 }, { jy: [0, 'down'], fly: -11, fry: -11 }],
       [5.1, {}, { y: -36 }],
       [5.3, { y: -95, rx: 62, ry: -62, ha: 9, mo: 0.8 }, { y: -50, jy: 0, lx: 40, ly: -34, rx: 40, ry: -34 }],
-      [5.8, { y: -90, rx: 66, ry: -54, mo: 0.6, ha: 5, ty: -0.1 }, { mo: 0.8, lx: 44, ly: -40, rx: 44, ry: -40 }, { ck: 3 }],
-      [6.25, { rx: 40, ry: 40, mo: 0.1 }, { mo: 0.1 }, { ck: 0 }]
+      [5.8, { y: -90, rx: 66, ry: -54, mo: 0.6, ha: 5, ty: -0.1 }, { mo: 0.8, lx: 44, ly: -40, rx: 44, ry: -40 }, { ck: 3, pa: 160 }],
+      [6.25, { rx: 40, ry: 40, mo: 0.1 }, { mo: 0.1 }, { ck: 0, pa: 60 }]
     ]
   },
 
@@ -254,7 +266,7 @@ export const CLIPS = {
       [3.12, { y: -46, st: 0.92, hy: 6, ha: -2, lean: 0, fly: -16, fry: -16, flr: 0, frr: 0, flx: 50, frx: 50, jy: 0, mo: 0.2, gr: 1 }, { jy: -44, jx: -10, ha: -6 }],
       [3.28, { eo: 0, y: -58 }, { eo: 0 }],
       [3.36, { eo: 1, gr: 0, zr: 2, rx: 30, ry: 40, ro: 0 }, { eo: 1 }],
-      [3.55, { y: -102, st: 1.05, hy: -3, rx: 60, ry: -84, ha: 8, ty: -0.2, mo: 0.95, br: 1.1, lean: 4, gl: 1, zl: 4, glx: -30, gly: -62, lh: 150 }, { jx: -84, jy: -30, jr: -8, limp: 0.3, lx: 42, ly: -36, mo: 0.9, ha: 6, ty: 0, tx: 0 }],
+      [3.55, { y: -102, st: 1.05, hy: -3, rx: 60, ry: -84, ha: 8, ty: -0.2, mo: 0.95, br: 1.1, lean: 4, gl: 1, zl: 4, glx: 12, gly: -36, lh: 0 }, { jx: -84, jy: -30, jr: -8, limp: 0.3, lx: 42, ly: -36, mo: 0.9, ha: 6, ty: 0, tx: 0 }],
       [3.8, { y: -82, st: 0.98, rx: 66, ry: -60 }, { lx: 46, ly: -26 }],
       [4.05, { y: -97, st: 1.01, rx: 60, ry: -78 }, { lx: 38, ly: -42 }],
       [4.3, { y: -90, st: 1, rx: 62, ry: -70, flx: 44, frx: 44, jx: 0 }, { jy: -24 }]

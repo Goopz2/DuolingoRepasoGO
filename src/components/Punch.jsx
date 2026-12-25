@@ -12,7 +12,7 @@ const NAP_POKE = { sleep: 'sleepPoke', toyNap: 'toyNapPoke' };
 // Punch con vida propia: hace una sola cosa, la que pega con el momento, sigue el dedo con la mirada y reacciona según dónde lo toquen.
 // scene: momento de la app (mascot/cast.js). elige una actuación distinta cada vez. clip: una actuación fija. toy: que actúe el peluche.
 // label: lo vuelve un botón para el teclado y el lector de pantalla; sin label es solo un adorno que también se puede tocar.
-export default function Punch({ scene, clip, toy, outfit, className = '', box, label, phrases, quiet = false }) {
+export default function Punch({ scene, clip, toy, outfit, className = '', box, label, phrases, quiet = false, pace }) {
   const cast = useMemo(() => casting(scene, clip, toy), [scene, clip, toy]);
   const stage = useRef(null);
   const press = useRef(null);
@@ -95,7 +95,7 @@ export default function Punch({ scene, clip, toy, outfit, className = '', box, l
 
   return <>
     <Mascot
-      stageRef={stage} alive clip={cast.clip} outfit={outfit} box={box || cast.box}
+      stageRef={stage} alive pace={pace} clip={cast.clip} outfit={outfit} box={box || cast.box}
       className={`is-live ${className}`} button={label}
       onMouseDown={(e) => e.preventDefault()} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onKeyDown={label ? key : undefined}
       onClick={label ? undefined : (e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}

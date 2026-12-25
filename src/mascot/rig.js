@@ -19,7 +19,7 @@ export const PUNCH_POSE = {
 };
 export const TOY_POSE = {
   ...COMMON, y: -50, lx: 10, ly: 54, rx: 10, ry: 54, flx: 17, fly: -11, frx: 17, fry: -11,
-  c: 0, limp: 0, z: 2, k: 1 // c: lo lleva Punch; limp: extremidades de trapo; k: tamaño
+  c: 0, limp: 0, z: 2, k: 1, tw: 1 // c: lo lleva Punch; limp: extremidades de trapo; k: tamaño; tw: lado y largo de la cola (-1, a la izquierda)
 };
 export const SCENE_POSE = { prop: 0, pg: 0, ck: 0, bite: 0, heart: 1, hx: 0, hy: 0, tear: 0, shade: 1,
   py: 0, pr: 0, pa: 0, pb: 0, // objeto: altura, giro y ángulo de lo que va en cada mano
@@ -31,8 +31,9 @@ export const PROP = { book: 1, sheet: 2, shades: 3, heart: 4, cape: 5, banana: 6
 // Punto de agarre de cada objeto: [centro x, centro y, giro, distancia al borde, altura]
 export const GRIPS = { book: [0, -78, 0, 98, -5], sheet: [-14, -92, -4, 78, 6], tbook: [0, -38, 0, 52, -1] };
 
-export const PUNCH = { len: 118, sw: 50, st: 0.8, u: 68, l: 66, aw: [42, 32], head: 0.86, hip: 34, hu: 44, hl: 43, lw: [52, 38], pref: [0.75, 0.65] };
-export const TOY = { len: 60, sw: 25, st: 0.86, u: 33, l: 31, aw: [24, 21], hip: 15, hu: 22, hl: 22, lw: [28, 24], pref: [0.75, 0.65] };
+// sw: desde dónde se miden los destinos de las manos; arm: dónde nace el brazo, ya en el borde del cuerpo; out: cuánto se abren las manos que cuelgan
+export const PUNCH = { len: 118, sw: 50, arm: 72, drop: 12, out: 44, up: 1.05, st: 0.8, u: 70, l: 68, aw: 42, head: 0.86, hip: 34, hu: 44, hl: 43, lw: [52, 38], pref: [0.75, 0.65] };
+export const TOY = { len: 60, sw: 25, arm: 30, drop: 7, out: 11, up: 0.6, st: 0.86, u: 33, l: 31, aw: [23, 22], hip: 15, hu: 22, hl: 22, lw: [28, 24], pref: [0.75, 0.65] };
 
 const R = Math.PI / 180;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -89,8 +90,23 @@ function legs(S, q) {
   };
 }
 // held: con las manos en el libro, los codos salen hacia afuera y el brazo se ve completo
-const armJoint = (S, from, to, side, held = 0) => joint(from, to, S.u, S.l, [side * S.pref[0], mix(S.pref[1], -0.5, held)]);
+function armJoint(S, from, to, side, held = 0) {
+  const pref = [side * S.pref[0], mix(S.pref[1], -0.5, held)];
+  const bone = joint(from, to, S.u, S.l, pref);
+  // Con la mano pegada al hombro no hay una línea clara que doblar: el codo se queda abajo y afuera, y la mano no da vueltas
+  const reach = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const near = 1 - ramp(reach, (S.u + S.l) * 0.2, (S.u + S.l) * 0.5);
+  if (near <= 0) return bone;
+  const h = Math.sqrt(Math.max(0, S.u * S.u - (reach * reach) / 4)) / Math.hypot(...pref);
+  const c = mix2(from, to, 0.5);
+  return { ...bone, mid: mix2(bone.mid, [c[0] + pref[0] * h, c[1] + pref[1] * h], near), end: mix2(bone.end, to, near) };
+}
 const shoulder = (S, c, side) => { const o = turn(side * S.sw, 0, c.a); return [c.p[0] + o[0], c.p[1] + o[1]]; };
+const armpit = (S, c, side) => { const o = turn(side * S.arm, S.drop, c.a); return [c.p[0] + o[0], c.p[1] + o[1]]; };
+const ramp = (v, a, b) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+// El cuerpo es ancho: las manos que cuelgan a los lados se abren para no quedar encima de la barriga.
+// Las que se juntan al frente o van hacia la cara se quedan donde están.
+const spread = (S, x, y) => x + S.out * (1 - ramp(x, S.sw, S.sw * 2.2)) * (ramp(x, -S.sw * 0.8, S.sw * 0.3) * ramp(y, -S.u * 0.2, S.u * 0.7) + S.up * ramp(x, S.sw * 0.3, S.sw * 1.1) * ramp(-y, 0, S.u));
 
 export function solve(pose, sim, clock) {
   const p = pick(pose, 'p.');
@@ -117,9 +133,14 @@ export function solve(pose, sim, clock) {
   const tSp = spine(TOY, t);
   const tc = tSp.at(TOY.st);
   const rag = (from, posed, s, len) => mix2(posed, [from[0] - Math.sin(s.v * R) * len, from[1] + Math.cos(s.v * R) * len], t.limp);
-  const tHand = (from, side, x, y, s) => { const o = turn(side * x, y, tc.a); return rag(from, [from[0] + o[0], from[1] + o[1]], s, 58); };
-  const tSL = shoulder(TOY, tc, -1);
-  const tSR = shoulder(TOY, tc, 1);
+  const tHand = (from, side, x, y, s) => { const o = turn(side * spread(TOY, x, y), y, tc.a); return rag(from, [from[0] + o[0], from[1] + o[1]], s, 48); };
+  // Manos juntas en el pecho: quedan un poco más abajo que el hombro, para que se vean como manos y no se pierdan en él
+  const front = (from, side, hand) => {
+    const k = 1 - ramp(Math.hypot(hand[0] - from[0], hand[1] - from[1] - 4), 10, 40);
+    const o = turn(-side * 9 * k, 20 * k, tc.a);
+    return [hand[0] + o[0], hand[1] + o[1]];
+  };
+  const tArm = (side, x, y, s) => { const from = armpit(TOY, tc, side); return armJoint(TOY, from, front(from, side, tHand(shoulder(TOY, tc, side), side, x, y, s)), side); };
   // Al sujetar un libro o una lámina, la mano va al borde aunque el objeto se mueva o se incline
   const hold = (name, side, x) => {
     const [cx, cy, a, edge, y] = GRIPS[name];
@@ -129,8 +150,8 @@ export function solve(pose, sim, clock) {
   const reading = scene.prop === PROP.tbook;
   const toy = {
     q: t, root: tRoot, sp: tSp, chest: tc, ...legs(TOY, t),
-    armL: armJoint(TOY, tSL, reading ? hold('tbook', -1, t.x * 0.5) : tHand(tSL, -1, t.lx, t.ly, sim.tArmL), -1),
-    armR: armJoint(TOY, tSR, reading ? hold('tbook', 1, t.x * 0.5) : tHand(tSR, 1, t.rx, t.ry, sim.tArmR), 1)
+    armL: reading ? armJoint(TOY, armpit(TOY, tc, -1), hold('tbook', -1, t.x * 0.5), -1) : tArm(-1, t.lx, t.ly, sim.tArmL),
+    armR: reading ? armJoint(TOY, armpit(TOY, tc, 1), hold('tbook', 1, t.x * 0.5), 1) : tArm(1, t.rx, t.ry, sim.tArmR)
   };
   if (t.limp > 0) {
     for (const [k, s, side] of [['legL', sim.tLegL, 1], ['legR', sim.tLegR, -1]]) {
@@ -148,7 +169,7 @@ export function solve(pose, sim, clock) {
   const pSL = shoulder(PUNCH, pc, -1);
   const pSR = shoulder(PUNCH, pc, 1);
   const reach = (from, side, x, y, g, gx, gy) => {
-    const o = turn(side * x, y, pc.a);
+    const o = turn(side * spread(PUNCH, x, y), y, pc.a);
     const free = [from[0] + o[0], from[1] + o[1]];
     if (g <= 0) return free;
     const w = toWorld(tRoot, gx * t.k, gy * t.k);
@@ -161,12 +182,19 @@ export function solve(pose, sim, clock) {
     handR = mix2(handR, hold('book', 1, p.x * 0.5), scene.gripR);
   }
   if (scene.prop === PROP.sheet) handL = hold('sheet', -1, p.x * 0.6);
-  if (p.gg > 0) handR = mix2(handR, toWorld({ x: head[0], y: head[1], a: pHeadA }, (112 + p.sx) * PUNCH.head, (-104 + p.sy) * PUNCH.head), p.gg);
+  if (p.gg > 0) handR = mix2(handR, toWorld({ x: head[0], y: head[1], a: pHeadA }, (94 + p.sx) * PUNCH.head, (-102 + p.sy) * PUNCH.head), p.gg);
 
   const book = scene.prop === PROP.book ? 1 : 0;
+  // Peluche en un brazo: el brazo le pasa por detrás, da la vuelta por su costado y lo sostiene por debajo
+  const carry = (arm, side, z, g) => {
+    if (z !== 4 || g <= 0) return arm;
+    const w = toWorld(tRoot, side * 84 * t.k, -33 * t.k);
+    return { ...arm, mid: mix2(arm.mid, toLocal(pRoot, w[0], w[1]), g) };
+  };
   const punch = {
     q: p, root: pRoot, sp: pSp, chest: pc, ...legs(PUNCH, p),
-    armL: armJoint(PUNCH, pSL, handL, -1, book * scene.gripL), armR: armJoint(PUNCH, pSR, handR, 1, book * scene.gripR),
+    armL: carry(armJoint(PUNCH, armpit(PUNCH, pc, -1), handL, -1, book * scene.gripL), -1, p.zl, p.gl),
+    armR: carry(armJoint(PUNCH, armpit(PUNCH, pc, 1), handR, 1, book * scene.gripR), 1, p.zr, p.gr),
     head, headAng: pHeadA, headW: toWorld(pRoot, head[0], head[1]), headAngW: pHeadA + pRoot.a
   };
   return { punch, toy, scene, sim, clock };

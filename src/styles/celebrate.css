@@ -39,7 +39,7 @@
 .lvl-coins { left: 50%; bottom: 30%; }
 .lvl-coins span { position: absolute; width: clamp(30px, 8vmin, 52px); margin-left: -20px; animation: lvl-coin-x 1.7s linear calc(var(--burst) + var(--d)) both; }
 .lvl-coins i { display: block; animation: lvl-coin-y 1.7s calc(var(--burst) + var(--d)) both; }
-.lvl-coins svg { display: block; width: 100%; animation: lvl-coin-flip .5s linear infinite; }
+.lvl-coins svg { display: block; width: 100%; animation: lvl-coin-flip .5s linear calc(var(--burst) + var(--d)) 4; }
 
 /* Punch y su peluche, parados sobre la nube del centro */
 .lvl-cast { inset: 0; z-index: 4; animation: lvl-enter .7s cubic-bezier(.2, .8, .3, 1) both; }
@@ -56,37 +56,38 @@
   background: repeating-conic-gradient(rgba(255, 255, 255, .13) 0 9deg, transparent 9deg 24deg);
   -webkit-mask: radial-gradient(#000 10%, transparent 48%); mask: radial-gradient(#000 10%, transparent 48%);
   opacity: 0;
-  animation: lvl-fade .6s ease-out var(--burst) forwards, lvl-spin 50s linear infinite;
+  animation: lvl-fade .6s ease-out var(--burst) forwards;
 }
-.lvl-spark { position: absolute; color: #ffe23c; animation: lvl-spark 1.7s ease-in-out calc(3s + var(--d) + var(--s)) infinite both; }
+.lvl-spark { position: absolute; color: #ffe23c; animation: lvl-spark 4.2s ease-in-out calc(4.2s + var(--d) + var(--s)) infinite both; }
 
 /* Texto */
 .lvl-info { position: relative; z-index: 5; width: min(100%, 460px); margin: 0 auto; padding: 8px 24px calc(28px + var(--safe-bottom)); display: grid; justify-items: center; gap: 10px; }
-.lvl-info small { font-weight: 800; font-size: var(--text-nav-label); letter-spacing: var(--tracking-nav-label); text-transform: uppercase; opacity: .9; }
+.lvl-info small { font-weight: 800; font-size: var(--text-nav-label); letter-spacing: var(--tracking-nav-label); text-transform: uppercase; opacity: .9; animation: lvl-label .3s ease-out calc(2.95s + var(--s)) backwards; }
+.lvl-num, .lvl-bar { animation: lvl-label .3s ease-out calc(.5s + var(--s)) backwards; }
 .lvl-num { display: grid; font-family: var(--font-feather); font-weight: 900; font-size: clamp(64px, calc(13 * var(--vh)), 104px); line-height: 1; text-shadow: 0 5px 0 rgba(4, 30, 100, .35); }
 .lvl-num b { grid-area: 1 / 1; font-weight: 900; }
 .lvl-num .is-old { animation: lvl-old .25s ease-in calc(2.45s + var(--s)) both; }
-.lvl-num .is-new { color: #ffe23c; animation: lvl-new .7s calc(2.75s + var(--s)) both; }
+.lvl-num .is-new { color: #ffe23c; animation: lvl-new .7s calc(2.89s + var(--s)) both; }
 .lvl-swap { width: 100%; display: grid; align-items: center; min-height: 58px; }
 .lvl-swap > * { grid-area: 1 / 1; }
-.lvl-swap p { font-weight: 800; font-size: var(--text-subheading); line-height: 1.35; color: #fff; animation: lvl-rise .45s ease-out calc(3.15s + var(--s)) both; }
-.lvl-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-weight: 900; animation: lvl-out .25s ease-in calc(2.45s + var(--s)) forwards; }
+.lvl-prize { animation: lvl-rise .5s var(--spring) calc(3.6s + var(--s)) both; }
+.lvl-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-weight: 900; animation: lvl-label .3s ease-out calc(.5s + var(--s)) backwards, lvl-out .25s ease-in calc(2.45s + var(--s)) forwards; }
 .lvl-bar div { height: 16px; border-radius: 99px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .lvl-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #58cc02, #ffe23c); transform-origin: 0 50%; animation: lvl-fill 1.9s cubic-bezier(.5, 0, .3, 1) calc(.5s + var(--s)) both; }
-.lvl .btn { margin-top: 6px; animation: lvl-rise .45s ease-out calc(3.5s + var(--s)) both; }
+.lvl .btn { margin-top: 6px; animation: lvl-rise .5s var(--spring) calc(4s + var(--s)) both; }
 
 @keyframes lvl-fade { to { opacity: .9; } }
+@keyframes lvl-label { from { opacity: 0; } }
 @keyframes lvl-out { to { opacity: 0; } }
-@keyframes lvl-spin { to { transform: rotate(1turn); } }
 @keyframes lvl-far { from { transform: translateY(calc(30 * var(--vh))); } to { transform: none; } }
 @keyframes lvl-enter { from { transform: translateY(calc(60 * var(--vh))); } to { transform: none; } }
 @keyframes lvl-near { from { transform: translateY(calc(50 * var(--vh))); } to { transform: none; } }
 @keyframes lvl-coin-x { from { transform: none; } to { transform: translateX(var(--x)); } }
-@keyframes lvl-coin-y { 0% { transform: translateY(calc(20 * var(--vh))); animation-timing-function: cubic-bezier(.15, .7, .4, 1); } 48% { transform: translateY(var(--h)); animation-timing-function: cubic-bezier(.6, 0, .85, .3); } 100% { transform: translateY(calc(30 * var(--vh))); opacity: 0; } }
+@keyframes lvl-coin-y { 0% { transform: translateY(calc(20 * var(--vh))); opacity: 0; animation-timing-function: cubic-bezier(.333, .667, .667, 1); } 4% { opacity: 1; } 48% { transform: translateY(var(--h)); opacity: 1; animation-timing-function: cubic-bezier(.333, 0, .667, .333); } 100% { transform: translateY(calc(30 * var(--vh))); opacity: 0; } }
 @keyframes lvl-coin-flip { 50% { transform: scaleX(.12); } }
 @keyframes lvl-flash { 0% { transform: scale(0); opacity: 1; } 34% { transform: scale(2.6); opacity: 1; } 100% { transform: scale(2.9); opacity: 0; } }
 @keyframes lvl-ring { from { transform: scale(.1); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
-@keyframes lvl-spark { 0%, 100% { transform: scale(0) rotate(0); } 50% { transform: scale(1) rotate(60deg); } }
+@keyframes lvl-spark { 0%, 40%, 100% { transform: scale(0) rotate(0); } 20% { transform: scale(1) rotate(60deg); } }
 @keyframes lvl-old { to { transform: translateY(-70%) scale(.6); opacity: 0; } }
 @keyframes lvl-new { 0% { transform: translateY(60%) scale(.4); opacity: 0; } 45% { transform: translateY(-10%) scale(1.3); opacity: 1; } 72% { transform: scale(.92); } 100% { transform: none; opacity: 1; } }
 @keyframes lvl-rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -102,13 +103,13 @@
 .combo-pop { position: fixed; inset: 0; z-index: 110; overflow: hidden; pointer-events: none; }
 .combo-pop-in { position: absolute; display: grid; justify-items: center; }
 .combo-pop b { padding: 8px 18px; border-radius: 99px; background: var(--orange); color: #fff; font-weight: 900; font-size: var(--text-subheading); white-space: nowrap; box-shadow: 0 4px 0 var(--orange-lip); }
-.combo-pop.is-fly .combo-pop-in { left: 0; top: 30%; animation: combo-fly 1.9s cubic-bezier(.35, .1, .65, .9) both; }
+.combo-pop.is-fly .combo-pop-in { left: 0; top: 30%; animation: combo-fly 1.9s cubic-bezier(.35, .1, .65, .9) .45s both; }
 .combo-pop.is-fly .mascot { width: clamp(150px, calc(24 * var(--vw)), 220px); }
 /* Se asoma por detrás de la barra de respuesta, sin tapar el botón */
 .combo-pop.is-cool { position: absolute; inset: auto 0 100%; height: 340px; }
-.combo-pop.is-cool .combo-pop-in { right: clamp(8px, calc(6 * var(--vw)), 90px); bottom: 0; animation: combo-peek 2.3s cubic-bezier(.3, 0, .3, 1) both; }
+.combo-pop.is-cool .combo-pop-in { right: clamp(8px, calc(6 * var(--vw)), 90px); bottom: 0; animation: combo-peek 2.3s cubic-bezier(.3, 0, .3, 1) .45s both; }
 .combo-pop.is-cool .mascot { width: clamp(170px, calc(26 * var(--vw)), 250px); order: 2; margin-top: 6px; }
-.combo-pop.is-ride .combo-pop-in { top: auto; bottom: 24%; animation: combo-ride 2.1s cubic-bezier(.3, .2, .7, .8) both; }
+.combo-pop.is-ride .combo-pop-in { top: auto; bottom: 24%; animation: combo-ride 2.1s cubic-bezier(.3, .2, .7, .8) .45s both; }
 @keyframes combo-ride {
   0% { transform: translateX(-110%); }
   45% { transform: translateX(calc(calc(40 * var(--vw)) - 50%)) rotate(-3deg); }
@@ -128,6 +129,9 @@
 .level-row b { display: block; margin-bottom: 8px; font-weight: 800; font-size: var(--text-body-size); color: var(--text-strong); }
 .level-row small { display: block; margin-top: 6px; font-weight: 700; font-size: var(--text-caption); color: var(--text-body); }
 .level-row .progress { --bar: var(--purple); }
+.result .level-row { animation: slide-up .3s ease-out .95s both; }
+.result .level-row .progress > i { animation: bar-in .45s var(--rise) 1s both; }
+@keyframes bar-in { from { width: 0; } }
 
 /* Mascotas que responden al tocarlas */
 .mascot.is-live { pointer-events: auto; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; border-radius: 24px; }

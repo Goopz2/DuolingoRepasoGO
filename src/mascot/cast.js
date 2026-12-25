@@ -5,6 +5,9 @@ import { CLIPS } from './clips.js';
 // Conjunto que llevan puesto durante toda una lección (lo define App y lo lee Mascot).
 export const Look = createContext(null);
 
+// Alguien más es el foco (la racha que pasa volando): la mascota de la pregunta se queda tranquila.
+export const Quiet = createContext(false);
+
 const DECKS = {
   outfit: [null, 'scholar', 'sport', 'hero', 'party', 'explorer', 'artist', 'street', 'winter'],
   // Rachas de aciertos
@@ -42,6 +45,8 @@ const SCENES = {
   home: { punch: ['wave', 'bow', 'salute', 'kiss', 'cradle', 'shy', 'peekaboo', 'guitar'] },
   // Presenta la pregunta: tranquilo, para no distraer
   ask: { punch: ['wave', 'study', 'search', 'cocoa', 'laptop', 'exam', 'idea', 'salute'], toy: ['toyRead', 'toyWave', 'toyPlant', 'toyBanana', 'toySkate', 'toyIdea', 'toyThink', 'toySalute'] },
+  // Se queda atento sin actuar, cuando el foco está en otro lado
+  still: { punch: ['rest'], toy: ['toyRest'] },
   // Acertó
   yes: { punch: ['celebrate', 'fist', 'clap', 'groove', 'highfive', 'love', 'kiss', 'bow'], toy: ['toyDance', 'toyClap', 'toySpin', 'toyHeart', 'toyFive', 'toyLove', 'toyKiss', 'toyBow'] },
   // Falló: cariño y ánimo, nunca burla

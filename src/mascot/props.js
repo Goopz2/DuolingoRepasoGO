@@ -1,19 +1,10 @@
 // Objetos que usan Punch y su peluche. Arte fijo; draw.js los ubica y los mueve cuadro a cuadro.
 import { C, el, path, line, star } from './svg.js';
 
-// Mano cerrada sobre el borde de un objeto: palma por fuera y dedos por delante, en una sola pieza.
-// Mientras sujeta, la mano suelta del brazo no se dibuja (draw.js) y el brazo llega justo aquí (rig.js).
-const grip = (x, dir, ys, w, reach, dark, light) => {
-  const top = ys[0] - w * 0.35;
-  const low = ys.at(-1) + w * 0.35;
-  const palm = `M${x - dir * w * 0.5} ${top}V${low}`;
-  const finger = (y) => `M${x} ${y}h${dir * reach}`;
-  const edge = w * 0.36;
-  return line(palm, dark, w * 1.9 + edge) + ys.map((y) => line(finger(y), dark, w + edge)).join('') + line(palm, light, w * 1.9) + ys.map((y) => line(finger(y), light, w)).join('')
-    + ys.slice(1).map((y, i) => line(`M${x + dir * w * 0.2} ${(y + ys[i]) / 2}h${dir * reach * 0.9}`, dark, edge * 0.8)).join('');
-};
-export const gripHand = (x, dir, ys) => grip(x, dir, ys, 12, 20, C.skinDark, C.skin);
-export const toyGrip = (x, dir, ys) => grip(x, dir, ys, 7.5, 9, '#EBCB9F', C.cream);
+// Tapa del libro
+export const BOOK = 'M0 42C-30 20 -74 20 -106 32V-50C-74 -62 -30 -62 0 -40C30 -62 74 -62 106 -50V32C74 20 30 20 0 42Z';
+// Mano del peluche sobre el borde de su libro: una bolita lisa. x: el borde; dir: hacia dónde queda el libro
+export const toyGrip = (x, dir) => el(x + dir * 2, 0, 11.6, 11.6, C.plush);
 
 const banana = `${path('M-34 -8C-30 16 -8 30 18 24C30 21 38 12 38 4C24 12 -4 8 -20 -16C-26 -22 -36 -18 -34 -8Z', C.gold)}${path('M-34 -8C-36 -18 -26 -22 -20 -16L-24 -4ZM30 15L38 4L42 7L35 18Z', C.ink)}${line('M-20 4Q-4 18 18 16', C.goldDark, 4, 'opacity=".7"')}`;
 

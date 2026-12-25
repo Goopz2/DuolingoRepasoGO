@@ -18,6 +18,8 @@ const PARTS = [
 ];
 // Lo que cambia de golpe (textos, botones) avanza por pasos; lo demás es movimiento continuo.
 const STEPS = [[0, 'pregunta'], [1.55, 'elegida'], [2.55, 'bien'], [4.3, 'dormida'], [5.35, 'despierta'], [6.75, 'vuela'], [7.95, 'puesta'], [10.75, 'cambia'], [12.75, 'cierre'], [13.42, 'pregunta']];
+// Punch celebra solo dos veces (acertar y ganarse la medalla); en lo demás mira y deja ver.
+const ACTS = { pregunta: 'wave', elegida: 'wave', bien: 'celebrate', dormida: 'celebrate', despierta: 'celebrate', vuela: 'rest', puesta: 'celebrate', cambia: 'celebrate', cierre: 'celebrate' };
 const stepAt = (t) => STEPS.reduce((name, [at, next]) => (t >= at ? next : name), 'pregunta');
 const partAt = (t) => PARTS.reduce((n, p, i) => (t >= p.from ? i : n), 0);
 
@@ -36,7 +38,7 @@ const SPOTS = [[74, 150, -9], [452, 132, 8], [58, 288, 6], [464, 262, -6], [88, 
 function phoneAt(t) {
   const far = go(t, 8.2, 9.05) - go(t, 12.5, 13.5);
   const bob = Math.sin((t / END) * Math.PI * 4);
-  return { x: mix(198, 260, far), y: mix(46, 104, far) + bob * 3, s: mix(1, 0.76, far), r: mix(-3.5, 0, far) + bob * 0.5 };
+  return { x: mix(198, 260, far), y: mix(46, 104, far) + bob, s: mix(1, 0.76, far), r: mix(-3.5, 0, far) + bob * 0.15 };
 }
 // De un punto dentro del celular a su lugar en el lienzo (gira y crece desde el centro de su borde superior).
 function toStage(px, py, c) {
@@ -117,7 +119,7 @@ export default function HeroShow() {
       const el = heads.current[n];
       const inn = part(t, 8.75 + n * 0.085, 9.4 + n * 0.085); const out = glide(part(t, 12.1 + n * 0.04, 12.5 + n * 0.04));
       const k = back(inn) * (1 - out);
-      const sway = Math.sin(t * 2.1 + n * 1.7) * clamp(inn * 2 - 1);
+      const sway = Math.sin(t * 2.1 + n * 1.7) * clamp(inn * 2 - 1) * (1 - go(t, 9.9, 10.6)); // se quedan quietas cuando el foco vuelve al celular
       el.style.visibility = inn <= 0 || out >= 1 ? 'hidden' : 'visible';
       el.style.transform = `translate(${mix(260, sx, k) - 62}px, ${mix(300, sy, k) - 62 + sway * 5}px) rotate(${turn * k + sway * 3 + (1 - k) * 40}deg) scale(${mix(0.35, 1, clamp(k, 0, 1.2))})`;
     });
@@ -214,7 +216,7 @@ export default function HeroShow() {
           </div>
         </div>
         <span className="show-xp" ref={xp}>+XP</span>
-        <div className="show-punch" ref={punch}><Mascot clip={step === 'bien' || step === 'despierta' || step === 'puesta' || step === 'cambia' ? 'celebrate' : 'wave'} outfit={null} /></div>
+        <div className="show-punch" ref={punch}><Mascot clip={ACTS[step]} outfit={null} pace="once" /></div>
         <div className="show-fly" ref={fly} style={{ width: MEDAL.size, height: MEDAL.size }}><div className="medal-coin" ref={coin}><div><Medal id="curious" size="100%" still /></div><div className="is-flip"><MedalBack id="curious" size="100%" /></div></div></div>
       </div>
     </div>

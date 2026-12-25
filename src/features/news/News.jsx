@@ -86,6 +86,24 @@ function Fit({ w, h, children, className = '', ...rest }) {
 
 const hop = (el) => !calm() && el.animate([{ transform: 'none' }, { transform: 'scale(1.14, .84)', offset: 0.2 }, { transform: 'translateY(-26px) scale(.94, 1.1) rotate(-8deg)', offset: 0.48 }, { transform: 'scale(1.08, .9)', offset: 0.78 }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
 
+/* ---------- Punch estrena look ---------- */
+const MOVES = [['wave', null], ['disco', null], ['muscles', 'hero'], ['celebrate', 'party'], ['study', 'scholar'], ['kiss', null], ['groove', 'street'], ['celebrate', 'king']];
+
+// Cada toque: otra actuación, a veces con disfraz.
+function LookSlide({ next, end }) {
+  const [n, setN] = useState(0);
+  const [clip, outfit] = MOVES[n % MOVES.length];
+  const more = () => { playSound('tap', true); setN(n + 1); };
+  return <Page
+    title="Punch estrena look"
+    stage={<button type="button" className="news-look" onClick={more} aria-label="Punch. Tócalo para ver otra animación"><Mascot clip={clip} outfit={outfit} box={[-206, -452, 440, 476]} /></button>}
+    main={<button type="button" className="btn" onClick={next}>{end}</button>}
+    second={<button type="button" className="btn btn-ghost" onClick={more}>Ver otra animación</button>}
+  >
+    <p>Más redondito y expresivo, y su peluche ahora tiene cola. Tócalo para verlo actuar.</p>
+  </Page>;
+}
+
 /* ---------- Trofeos y certificado ---------- */
 const PLATES = ['arithmetic', 'python', 'english', 'chess', 'geometry', 'javascript', 'fractions'].map((id) => courseList.find((c) => c.id === id));
 const TODAY = new Date().toLocaleDateString('en-CA'); // AAAA-MM-DD
@@ -221,4 +239,4 @@ function TeacherSlide({ next, end, onCreate }) {
   </Page>;
 }
 
-const SLIDES = [['trophy', TrophySlide], ['math', MathSlide], ['medals', MedalSlide], ['faces', AvatarSlide]];
+const SLIDES = [['look', LookSlide], ['trophy', TrophySlide], ['math', MathSlide], ['medals', MedalSlide], ['faces', AvatarSlide]];

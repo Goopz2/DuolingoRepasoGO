@@ -10,14 +10,14 @@ export const OUTFITS = {
   hero: { p: { cape: ['#FF4B4B', '#D93636'], shirt: ['star', '#1CB0F6', '#1899D6'] }, t: { hat: ['mask', '#1CB0F6', '#1899D6'] } },
   party: { p: { hat: ['party', '#FF86D0', '#FFC800'], neck: ['bow', '#CE82FF', '#8E4FC4'] }, t: { hat: ['party', '#1CB0F6', '#FFC800'] } },
   explorer: { p: { hat: ['safari', '#E5C58F', '#C49A5A'], neck: ['bandana', '#FF4B4B', '#D93636'] }, t: { hat: ['safari', '#E5C58F', '#C49A5A'] } },
-  artist: { p: { hat: ['beret', '#FF4B4B', '#D93636'], shirt: ['stripes', '#FFFFFF', '#2B70C9'] }, t: { hat: ['beret', '#2B70C9', '#1F56A0'] } },
+  artist: { p: { hat: ['beret', '#FF4B4B', '#D93636'], shirt: ['stripes', '#E8F0F7', '#2B70C9'] }, t: { hat: ['beret', '#2B70C9', '#1F56A0'] } },
   street: { p: { hat: ['cap', '#58CC02', '#46A302'], shirt: ['tee', '#4B5563', '#374151'] }, t: { hat: ['cap', '#FF4B4B', '#D93636'] } },
   grad: { p: { hat: ['grad', '#2B3A67', '#FFC800'], shirt: ['gown', '#2B3A67', '#FFC800'] }, t: { hat: ['grad', '#2B3A67', '#FFC800'] } },
   // Exclusivos de la tienda
   king: { p: { hat: ['crown', '#FFC800', '#E5A400'], cape: ['#CE2B37', '#A01F2A'] }, t: { hat: ['crown', '#FFC800', '#E5A400'], neck: ['bow', '#CE2B37', '#A01F2A'] } },
   wizard: { p: { hat: ['wizard', '#5B3FD6', '#FFC800'], cape: ['#5B3FD6', '#3F2AA3'] }, t: { hat: ['wizard', '#1CB0F6', '#FFC800'] } },
-  pirate: { p: { hat: ['pirate', '#2E3440', '#FFC800'], shirt: ['stripes', '#FFFFFF', '#E0353F'] }, t: { hat: ['pirate', '#A01F2A', '#FFC800'] } },
-  viking: { p: { hat: ['viking', '#B8C0CC', '#8A5A34'], neck: ['scarf', '#8A5A34', '#6B4526'] }, t: { hat: ['viking', '#B8C0CC', '#8A5A34'] } }
+  pirate: { p: { hat: ['pirate', '#2E3440', '#FFC800'], shirt: ['stripes', '#E8F0F7', '#E0353F'] }, t: { hat: ['pirate', '#A01F2A', '#FFC800'] } },
+  viking: { p: { hat: ['viking', '#B8C0CC', '#8A5A34'], neck: ['scarf', '#D9A05B', '#B37A38'] }, t: { hat: ['viking', '#B8C0CC', '#8A5A34'] } }
 };
 
 // Une el conjunto con lo que exige la actuación (p. ej. audífonos para bailar).
@@ -41,7 +41,7 @@ const punchHat = {
   cap: (a, b) => `${path('M98 88C96 30 142 6 200 6C258 6 304 30 302 88Z', a)}${line('M200 8V66M146 20Q134 46 136 72M254 20Q266 46 264 72', b, 4, 'opacity=".5"')}${path('M84 92C110 60 160 50 214 52C276 54 342 74 372 106C378 116 366 120 356 116C300 96 240 86 180 88C140 90 104 96 84 92Z', b)}${star(196, 34, 15, C.white)}`,
   grad: (a, b) => `${path('M110 88V44H290V88Q200 54 110 88Z', a)}${path('M200 -34L352 22L200 74L48 22Z', a)}${path('M200 -34L352 22L200 74L48 22Z', C.white, 'opacity=".12"')}${line('M200 20L312 40V92', b, 6)}${path('M304 90H320L324 124H300Z', b)}${el(200, 20, 8, 5, b)}`,
   crown: (a, b) => `${path('M112 86L98 8L152 42L200 -24L248 42L302 8L288 86Q200 50 112 86Z', a)}${line('M112 84Q200 48 288 84', b, 13)}${[[98, 6], [200, -26], [302, 6]].map(([x, y]) => el(x, y, 11, 11, a)).join('')}${el(200, 34, 12, 14, '#FF4B4B')}${el(146, 50, 8, 9, '#1CB0F6')}${el(254, 50, 8, 9, '#58CC02')}`,
-  wizard: (a, b) => `${path('M122 74C138 20 170 -30 226 -66C248 -80 270 -66 262 -50C254 -38 240 -44 236 -34C248 0 264 36 280 74Z', a)}${line('M122 66Q200 38 280 66', b, 13)}${path('M48 106C92 70 148 62 200 62C252 62 308 70 352 106C304 92 252 88 200 88C148 88 96 92 48 106Z', a)}${star(188, 14, 17, b)}${star(226, -22, 10, C.white)}${star(236, 34, 9, C.white)}`,
+  wizard: (a, b) => `${path('M122 74C136 28 168 -14 222 -42C244 -54 266 -42 258 -26C250 -15 238 -20 234 -10C246 14 264 42 280 74Z', a)}${line('M122 66Q200 38 280 66', b, 13)}${path('M48 106C92 70 148 62 200 62C252 62 308 70 352 106C304 92 252 88 200 88C148 88 96 92 48 106Z', a)}${star(188, 14, 17, b)}${star(217, -10, 9, C.white)}${star(236, 34, 9, C.white)}`,
   pirate: (a, b) => `${path('M58 104C66 22 130 -18 200 -18C270 -18 334 22 342 104C296 74 246 66 200 66C154 66 104 74 58 104Z', a)}${line('M60 98C106 70 154 62 200 62C246 62 294 70 340 98', b, 8)}${el(200, 14, 22, 20, C.white)}<rect x="189" y="26" width="22" height="16" rx="5" fill="${C.white}"/>${el(192, 14, 5.5, 6.5, a)}${el(208, 14, 5.5, 6.5, a)}${line('M162 40L176 34M238 40L224 34', C.white, 7)}`,
   viking: (a, b) => `${path('M112 58C66 60 30 30 34 -34C56 2 84 12 124 14Z', '#FFF3D9')}${path('M288 58C334 60 370 30 366 -34C344 2 316 12 276 14Z', '#FFF3D9')}${path('M98 90C96 26 142 0 200 0C258 0 304 26 302 90Q200 54 98 90Z', a)}${line('M200 4V66', b, 15)}${line('M100 86Q200 50 300 86', b, 17)}${[[128, 73], [164, 64], [236, 64], [272, 73]].map(([x, y]) => el(x, y, 4.5, 4.5, '#FFC800')).join('')}`,
   sleuth: (a, b) => `${path('M104 86C100 24 142 0 200 0C258 0 300 24 296 86Z', a)}${line('M150 10V72M200 0V68M250 10V72M112 46H288', b, 5, 'opacity=".55"')}${path('M70 104C96 72 148 64 200 64C252 64 304 72 330 104C290 92 244 88 200 88C156 88 110 92 70 104Z', b)}${el(200, -2, 13, 9, b)}`,
@@ -64,16 +64,16 @@ const toyHat = {
   viking: (a, b) => `${path('M-38 -38C-60 -38 -72 -54 -68 -82C-58 -64 -46 -60 -32 -58Z', '#FFF3D9')}${path('M38 -38C60 -38 72 -54 68 -82C58 -64 46 -60 32 -58Z', '#FFF3D9')}${path('M-42 -23C-44 -56 -22 -69 0 -69C22 -69 44 -56 42 -23Q0 -41 -42 -23Z', a)}${line('M0 -68V-36', b, 7)}${line('M-41 -25Q0 -43 41 -25', b, 8)}`,
   phones: (a, b) => `${line('M-53 -4C-54 -44 -28 -58 0 -58C28 -58 54 -44 53 -4', b, 7)}<rect x="-64" y="-18" width="19" height="34" rx="9.5" fill="${a}"/><rect x="45" y="-18" width="19" height="34" rx="9.5" fill="${a}"/>`
 };
-export const hatArt = (id, [kind, a, b]) => (id === 'p' ? punchHat : toyHat)[kind](a, b);
+export const hatArt = (id, [kind, a, b]) => (id === 'p' ? `<g transform="translate(200 85) scale(.9) translate(-200 -92)">${punchHat[kind](a, b)}</g>` : toyHat[kind](a, b));
 
 export const faceArt = {
-  round: `${[147, 253].map((x) => `<circle cx="${x}" cy="147" r="49" fill="#fff" opacity=".14"/><circle cx="${x}" cy="147" r="49" fill="none" stroke="#3A2A22" stroke-width="8"/>${line(`M${x - 30} 128Q${x - 24} 114 ${x - 10} 110`, C.white, 5, 'opacity=".7"')}`).join('')}${line('M196 141Q200 136 204 141M98 141L78 134M302 141L322 134', C.ink, 8)}`
+  round: `${[166, 234].map((x) => `<ellipse cx="${x}" cy="138" rx="35" ry="41" fill="none" stroke="#2F2F2F" stroke-width="7"/>`).join('')}${line('M131 134L106 128M269 134L294 128', '#2F2F2F', 7)}`
 };
 
 // Cuello: origen en la base del cuello, a tamaño de Punch. `tail` cuelga y se balancea.
 export const neckArt = {
-  scarf: (a, b) => ({ body: line('M-54 -6Q0 24 54 -6', a, 32) + line('M-50 2Q0 32 50 2', b, 5, 'opacity=".55"'), tail: `${path('M14 8L48 2L56 74L24 78Z', a)}${line('M24 78L25 88M35 77L36 87M46 75L47 85', b, 5)}${line('M22 56L53 51', C.white, 7, 'opacity=".75"')}`, knot: el(30, 8, 18, 16, b) }),
-  bandana: (a, b) => ({ body: path('M-58 -14Q0 16 58 -14Q44 34 0 62Q-44 34 -58 -14Z', a) + [[-24, 14], [0, 34], [22, 14], [0, 12]].map(([x, y]) => el(x, y, 4, 4, C.white, 'opacity=".85"')).join(''), tail: '', knot: line('M-54 -10Q0 18 54 -10', b, 6, 'opacity=".6"') }),
+  scarf: (a, b) => ({ body: line('M-84 -11Q0 26 84 -11', a, 32) + line('M-84 0Q0 37 84 0', b, 5, 'opacity=".55"'), tail: `${path('M14 8L48 2L56 74L24 78Z', a)}${line('M24 78L25 88M35 77L36 87M46 75L47 85', b, 5)}${line('M22 56L53 51', C.white, 7, 'opacity=".75"')}`, knot: el(30, 8, 18, 16, b) }),
+  bandana: (a, b) => ({ body: path('M-98 -20Q0 22 98 -20Q72 34 0 70Q-72 34 -98 -20Z', a) + [[-46, 14], [-20, 32], [0, 52], [20, 32], [46, 14]].map(([x, y]) => el(x, y, 4, 4, C.white, 'opacity=".85"')).join(''), tail: '', knot: line('M-95 -16Q0 24 95 -16', b, 7, 'opacity=".6"') }),
   bow: (a, b) => ({ body: path('M0 14L-36 -8Q-42 14 -36 36ZM0 14L36 -8Q42 14 36 36Z', a) + line('M-26 6L-12 12M26 6L12 12M-26 22L-12 16M26 22L12 16', b, 4), tail: '', knot: el(0, 14, 11, 11, b) })
 };
 

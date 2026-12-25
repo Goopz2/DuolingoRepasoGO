@@ -85,7 +85,7 @@ export default function CourseUnit({ module, index, seed, lessons, done, mastery
             </button>
           </div>
         </div>
-        <Punch label="Saludar a la mascota" className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} {...mascot} phrases={asleep ? NAP_PHRASES : undefined} />
+        <Punch label="Saludar a la mascota" className={`path-mascot ${dir > 0 ? 'is-right' : 'is-left'}`} {...mascot} pace="breathe" phrases={asleep ? NAP_PHRASES : undefined} />
       </div>
     </section>
   );

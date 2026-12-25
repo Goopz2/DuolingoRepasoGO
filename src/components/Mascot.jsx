@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef } from 'react';
-import { Player } from '../mascot/engine';
+import { Player, canPause } from '../mascot/engine';
 import { paint, markup } from '../mascot/draw';
 import { CLIPS } from '../mascot/clips';
 import { dress } from '../mascot/wear';
@@ -28,23 +28,37 @@ function start(step) {
 
 // Dibuja la plantilla una vez y después solo toca los atributos que cambian.
 class Stage {
-  constructor(svg, clip, uid, outfit, alive) {
+  constructor(svg, clip, uid, outfit, alive, pace) {
     this.svg = svg;
     this.outfit = outfit;
     this.uid = uid;
     this.home = clip;
     this.player = new Player(clip, { live: alive });
     this.alive = alive;
+    this.pace = pace;
+    this.player.breath = pace === 'breathe';
     this.reacting = null;
     this.build(clip);
-    if (alive) {
-      this.sparks = new Sparks(svg);
+    if (alive) this.sparks = new Sparks(svg);
+    if (alive || pace) {
       this.player.onEnd = (name) => {
         if (this.reacting?.hold) return null;
+        const back = !!this.reacting;
         this.reacting = null;
-        return name === this.home ? null : this.home;
+        const to = this.after(name, back);
+        return to === name ? null : to;
       };
     }
+  }
+
+  // Qué sigue al terminar una vuelta. pace: 'once' actúa una vez y descansa; 'breathe' actúa, descansa unos segundos y repite.
+  after(name, back) {
+    const { home, pace } = this;
+    if (!pace) return home;
+    const idle = home === 'levelup' ? 'proud' : (CLIPS[home].cast || 'both') === 'toy' ? 'toyRest' : 'rest';
+    if (pace === 'once') { if (!back) this.done = true; return this.done ? idle : home; }
+    if (canPause(home) || CLIPS[home].wear || CLIPS[home].base?.[2]?.prop) return home;
+    return name === home && !back ? idle : home;
   }
 
   build(clip) {
@@ -65,7 +79,7 @@ class Stage {
       this.nodes.set(n.dataset.k, list);
     });
     this.values = {};
-    this.order = `${view.order}|${view.toyOrder}`;
+    this.order = `${view.order}|${view.toyOrder}|${view.overOrder}`;
     this.sparks?.attach();
   }
 
@@ -79,6 +93,7 @@ class Stage {
   play(clip, outfit) {
     this.outfit = outfit;
     this.home = clip;
+    this.done = false;
     this.reacting = null;
     this.player.set(clip);
     this.adapt(clip);
@@ -129,15 +144,15 @@ class Stage {
   step(dt) {
     if (this.alive) this.watch();
     const skeleton = this.player.tick(dt);
-    if (this.alive && this.player.name !== this.now) {
+    if ((this.alive || this.pace) && this.player.name !== this.now) {
       const before = `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`;
       this.adapt(this.player.name);
       this.prop = this.player.pose['s.prop'];
       // Al sacar o guardar un objeto o un gorro, una nubecita tapa el cambio
-      if (before !== `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`) this.sparks.puff(skeleton, this.cast);
+      if (before !== `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`) this.sparks?.puff(skeleton, this.cast);
     } else this.prop = this.player.pose['s.prop'];
     this.sparks?.step(dt);
-    const { out, order, toyOrder } = paint(skeleton, this.cast, this.wear, this.extra);
+    const { out, order, toyOrder, overOrder } = paint(skeleton, this.cast, this.wear, this.extra);
     for (const key in out) {
       const nodes = this.nodes.get(key);
       if (!nodes) continue;
@@ -145,11 +160,11 @@ class Stage {
       const next = out[key];
       for (const a in next) if (old[a] !== next[a]) { old[a] = next[a]; nodes.forEach((n) => n.setAttribute(a, next[a])); }
     }
-    const now = `${order}|${toyOrder}`;
+    const now = `${order}|${toyOrder}|${overOrder}`;
     if (now !== this.order) {
       this.order = now;
       const put = (parent, keys) => keys.forEach((k) => parent.appendChild(this.nodes.get(k)[0]));
-      if (toyOrder.length) put(this.nodes.get('t.root')[0], toyOrder);
+      if (toyOrder.length) { put(this.nodes.get('t.root')[0], toyOrder); put(this.nodes.get('t.over')[0], overOrder); }
       put(this.nodes.get('cast')[0], order);
     }
   }
@@ -158,8 +173,9 @@ class Stage {
 // Punch y su peluche articulados. `clip` es el nombre de una actuación de mascot/clips.js;
 // al cambiarlo, el personaje pasa de una pose a la otra sin cortes. `outfit` es un conjunto de mascot/wear.js;
 // si no se indica, lleva el de la lección en curso.
+// `pace` da el ritmo: 'once' actúa una sola vez y se queda tranquilo; 'breathe' alterna actuación y descanso.
 // Con `alive` sigue el dedo, descansa entre vuelta y vuelta y reacciona al tocarlo; lo usa Punch.jsx.
-export default function Mascot({ clip, outfit, className = '', box, title, alive = false, button, stageRef, ...events }) {
+export default function Mascot({ clip, outfit, className = '', box, title, alive = false, pace, button, stageRef, ...events }) {
   const look = useContext(Look);
   const worn = outfit === undefined ? look : outfit;
   const svg = useRef(null);
@@ -169,7 +185,7 @@ export default function Mascot({ clip, outfit, className = '', box, title, alive
   const view = box || CLIPS[clip].box;
 
   useEffect(() => {
-    const s = new Stage(svg.current, clip, uid, worn, alive);
+    const s = new Stage(svg.current, clip, uid, worn, alive, pace);
     stage.current = s;
     if (stageRef) stageRef.current = s;
     if (import.meta.env.DEV) svg.current.stage = s; // para las pruebas

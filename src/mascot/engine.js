@@ -30,6 +30,15 @@ function snapEyes(keys) {
   }
 }
 
+// Reparto: nadie reacciona en el mismo instante. Los ojos de Punch van primero, su brazo izquierdo llega un poco
+// después que el derecho y el peluche lo sigue con retraso: cabeza y mirada, luego la cara, y cada brazo a su tiempo.
+// Donde se tocan las manos o se sostiene algo entre dos (TOUCH) todo sigue junto.
+const LAG = { 'p.ex': -0.05, 'p.ey': -0.05, 't.ha': 0.08, 't.tx': 0.08, 't.ty': 0.08, 't.ex': 0.06, 't.ey': 0.06, 't.br': 0.11, 't.mo': 0.11, 't.lx': 0.05, 't.ly': 0.05, 't.lo': 0.05, 't.rx': 0.09, 't.ry': 0.09, 't.ro': 0.09 };
+const LATE_ARM = { 'p.lx': 0.035, 'p.ly': 0.035, 'p.lo': 0.035 };
+const TOUCH = new Set(['highfive', 'clap', 'peekaboo', 'patted', 'bighug', 'hug', 'levelup', 'rest', 'sleep', 'sleepPoke']);
+const TWINS = new Set(['celebrate', 'shrug', 'sad', 'fist', 'groove', 'disco', 'muscles', 'dizzy', 'laugh']);
+const lagOf = (name, clip, channel) => ((clip.cast || 'both') !== 'both' || TOUCH.has(name) ? 0 : LAG[channel] ?? (TWINS.has(name) ? LATE_ARM[channel] : 0) ?? 0);
+
 // Cada clave es [tiempo, canales de Punch, canales del peluche, canales de la escena].
 function compile(name, clip) {
   const base = { ...DEFAULTS };
@@ -68,7 +77,7 @@ function compile(name, clip) {
       if (loop && n > 2) { if (i === 0) a = slope(n - 2); if (i === n - 1) b = slope(0); }
       key.m = a * b <= 0 ? 0 : (2 * a * b) / (a + b);
     });
-    tracks[k] = { keys, step: isStep(k) };
+    tracks[k] = { keys, step: isStep(k), lag: lagOf(name, clip, k) };
   }
   return { ...clip, loop, base, tracks: Object.entries(tracks) };
 }
@@ -112,7 +121,11 @@ function blink(t, seed) {
 
 function evaluate(clip, t, clock) {
   const pose = { ...clip.base };
-  for (const [name, track] of clip.tracks) pose[name] = sample(track, t);
+  for (const [name, track] of clip.tracks) {
+    let at = t - track.lag;
+    if (track.lag && clip.loop) at = (at + clip.dur) % clip.dur;
+    pose[name] = sample(track, at);
+  }
   // Vida: respiración, balanceo leve y parpadeo, para que nunca quede congelado.
   const amount = clip.life ?? 1;
   const breath = Math.sin(clock * 2.3);
@@ -130,8 +143,8 @@ function evaluate(clip, t, clock) {
 
 const FREE = () => ({ v: 0, d: 0 });
 const newSim = () => ({
-  pEarL: FREE(), pEarR: FREE(), pTuft: FREE(), tTuft: FREE(),
-  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null, elbows: {}
+  pEarL: FREE(), pEarR: FREE(), pTuft: FREE(), tTuft: FREE(), tHead: FREE(),
+  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null, elbows: {}, hands: {}, aims: {}
 });
 const spring = (s, target, k, c, push, dt, limit) => {
   s.d += (k * (target - s.v) - c * s.d + push) * dt;
@@ -155,6 +168,8 @@ function simulate(sim, { punch, toy }, dt) {
   spring(sim.pEarR, 0, 330, 13, -acc.pa * 0.35 - acc.py * 0.16, dt, 24);
   spring(sim.pTuft, 0, 210, 9, -acc.pa * 0.5 - acc.px * 0.28, dt, 34);
   spring(sim.tTuft, 0, 170, 8, -acc.ta * 0.5 - acc.tx * 0.4, dt, 38);
+  // La cabeza del peluche se queda atrás cuando Punch arranca o frena, y luego lo alcanza
+  spring(sim.tHead, 0, 130, 10, clamp(-acc.pa * 0.5 - acc.px * 0.12, -700, 700), dt, 9);
   // Brazos y piernas de trapo: péndulos hacia la gravedad aparente
   const pull = clamp((Math.atan2(acc.tx, Math.max(600, 2600 - acc.ty)) * 180) / Math.PI, -70, 70);
   const down = wrap(pull - toy.root.a - toy.chest.a);
@@ -164,26 +179,49 @@ function simulate(sim, { punch, toy }, dt) {
   spring(sim.tLegR, clamp(down, -55, 55) - 6, 140, 8.5, 0, dt, 70);
 }
 
-// Al cruzar la mano por delante del hombro, el codo cambia de lado. Aquí se acompaña ese cambio
-// en varios cuadros para que se vea como un giro y no como un salto.
-function easeElbows(sim, skeleton) {
-  for (const [id, most] of [['punch', 20], ['toy', 12]]) {
+// Freno suave: hasta `free` px por cuadro el brazo va a su ritmo; más rápido se va conteniendo y nunca pasa de `most`.
+// Así ninguna mano ni codo da saltos, y los gestos tranquilos quedan igual. Se mide respecto al cuerpo.
+function brake(memory, key, to, free, most) {
+  const old = memory[key];
+  if (old) {
+    const [dx, dy] = [to[0] - old[0], to[1] - old[1]];
+    const d = Math.hypot(dx, dy);
+    if (d > free) {
+      const go = (free + (most - free) * (1 - Math.exp((free - d) / (most - free)))) / d;
+      to = [old[0] + dx * go, old[1] + dy * go];
+    }
+  }
+  memory[key] = to;
+  return to;
+}
+// Lo mismo para el giro de la mano: gira por el lado corto y nunca se voltea de un cuadro a otro
+function swivel(memory, key, to, free = 7, most = 14) {
+  const old = memory[key];
+  if (old != null) {
+    const d = wrap(to - old);
+    const far = Math.abs(d);
+    if (far > free) to = old + Math.sign(d) * (free + (most - free) * (1 - Math.exp((free - far) / (most - free))));
+  }
+  memory[key] = to;
+  return to;
+}
+function easeArms(sim, skeleton) {
+  for (const [id, free, most] of [['punch', 11, 18], ['toy', 9, 15]]) {
     for (const arm of ['armL', 'armR']) {
       const bone = skeleton[id][arm];
-      const rel = [bone.mid[0] - (bone.start[0] + bone.end[0]) / 2, bone.mid[1] - (bone.start[1] + bone.end[1]) / 2];
-      const key = id + arm;
-      const old = sim.elbows[key];
-      if (old) {
-        const [dx, dy] = [rel[0] - old[0], rel[1] - old[1]];
-        const d = Math.hypot(dx, dy);
-        if (d > most) { rel[0] = old[0] + (dx / d) * most; rel[1] = old[1] + (dy / d) * most; }
-      }
-      sim.elbows[key] = rel;
-      bone.mid = [(bone.start[0] + bone.end[0]) / 2 + rel[0], (bone.start[1] + bone.end[1]) / 2 + rel[1]];
+      const bend = [bone.mid[0] - (bone.start[0] + bone.end[0]) / 2, bone.mid[1] - (bone.start[1] + bone.end[1]) / 2];
+      const hand = brake(sim.hands, id + arm, [bone.end[0] - bone.start[0], bone.end[1] - bone.start[1]], free, most);
+      const elbow = brake(sim.elbows, id + arm, bend, free * 0.7, most * 0.7);
+      bone.end = [bone.start[0] + hand[0], bone.start[1] + hand[1]];
+      bone.mid = [(bone.start[0] + bone.end[0]) / 2 + elbow[0], (bone.start[1] + bone.end[1]) / 2 + elbow[1]];
+      bone.aim = swivel(sim.aims, id + arm, Math.atan2(bone.end[1] - bone.mid[1], bone.end[0] - bone.mid[0]) * 180 / Math.PI);
     }
   }
 }
 
+// Actuaciones que terminan casi quietas: se pueden pausar entre vuelta y vuelta sin que se note
+const PAUSES = new Set(['search', 'cocoa', 'love', 'cradle', 'study', 'sad', 'guitar', 'toyFly', 'toyHeart', 'toyThink', 'toyBalloon', 'toySkate', 'toyRead', 'toyPlant', 'toyLove', 'toyGlide', 'toyBanana']);
+export const canPause = (name) => PAUSES.has(name) || !!CLIPS[name].calm;
 const STEP = 1 / 60;
 const BLEND = 0.22;
 
@@ -194,6 +232,7 @@ export class Player {
     this.sim = newSim();
     this.life = live ? newLife() : null;
     this.look = null; // punto del dibujo al que mira
+    this.breath = false; // con true, también descansa en las actuaciones que se pueden pausar
     this.onEnd = null; // al terminar cada vuelta: devuelve a cuál pasar, o nada para seguir con la misma
     this.clock = 0;
     this.left = 0;
@@ -225,7 +264,7 @@ export class Player {
       if (follow) { this.set(follow, 0.4); return; }
       if (this.clip.loop) {
         this.t %= this.clip.dur;
-        if (this.life && this.clip.calm) { this.t = 0; this.pause = 2.5 + Math.random() * 2; }
+        if ((this.life && this.clip.calm) || (this.breath && PAUSES.has(this.name))) { this.t = 0; this.pause = 2.5 + Math.random() * (this.breath ? 4 : 2); }
       }
       else if (this.clip.next) {
         const extra = this.t - this.clip.dur;
@@ -246,9 +285,11 @@ export class Player {
       if (k >= 1) this.from = null;
     }
     this.pose = pose;
-    this.skeleton = solve(this.life ? enliven(this, { ...pose }, dt) : pose, this.sim, this.clock);
+    const shown = this.life ? enliven(this, { ...pose }, dt) : { ...pose };
+    if ((this.clip.cast || 'both') === 'both' && !TOUCH.has(this.name)) shown['t.ha'] += this.sim.tHead.v;
+    this.skeleton = solve(shown, this.sim, this.clock);
     if (dt > 0) {
-      easeElbows(this.sim, this.skeleton);
+      easeArms(this.sim, this.skeleton);
       simulate(this.sim, this.skeleton, dt);
     }
   }

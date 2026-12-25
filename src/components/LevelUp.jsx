@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { playSound } from '../utils/audio';
+import { haptic, playSound } from '../utils/audio';
 import Mascot from './Mascot';
 import { Prize, prizeName } from '../features/shop/LevelPath';
 import { rewardAt } from '../features/shop/catalog';
@@ -8,10 +8,11 @@ import { rewardAt } from '../features/shop/catalog';
 // y el abrazo dispara el estallido de luz. La actuación está en mascot/clips.js (levelup y triumph);
 // el cielo, las monedas y los textos, en styles/celebrate.css.
 const BURST_MS = 2460;
-const END_MS = 3900;
+const SOUND_MS = 1850; // la música arranca antes: su primer golpe cae en el estallido y el más fuerte en el número
+const END_MS = 4350;
 
-const COINS = [[-38, 62, 0], [-24, 78, 0.12], [-10, 70, 0.04], [6, 84, 0.18], [18, 66, 0.08], [32, 76, 0.22], [44, 58, 0.14], [-48, 50, 0.26]];
-const SPARKS = [[-46, -30, 18, 0], [44, -38, 24, 0.5], [-38, 26, 14, 0.9], [50, 14, 16, 0.3], [-8, -56, 14, 1.2], [26, 44, 12, 0.7]];
+const COINS = [[-38, 62, 0], [-10, 70, 0.04], [18, 66, 0.08], [44, 58, 0.14], [-48, 50, 0.26]];
+const SPARKS = [[-46, -30, 18, 0], [44, -38, 24, 0.5], [-38, 26, 14, 1.1]];
 
 function Star(props) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...props}><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" fill="currentColor" /></svg>;
@@ -33,9 +34,10 @@ export default function LevelUp({ level, sound, onClaim, onClose }) {
 
   useEffect(() => {
     playSound('tap', sound);
-    const burst = setTimeout(() => playSound('complete', sound), BURST_MS);
+    const music = setTimeout(() => playSound('complete', sound), SOUND_MS);
+    const burst = setTimeout(() => haptic('correct'), BURST_MS);
     const end = setTimeout(() => buttonRef.current?.focus({ preventScroll: true }), END_MS);
-    return () => { clearTimeout(burst); clearTimeout(end); };
+    return () => { clearTimeout(music); clearTimeout(burst); clearTimeout(end); };
   }, [sound]);
 
   return <div className={`lvl ${skipped ? 'is-skipped' : ''}`} role="dialog" aria-modal="true" aria-label={`Subiste al nivel ${level}`} onClick={() => setSkipped(true)}>
@@ -49,7 +51,7 @@ export default function LevelUp({ level, sound, onClaim, onClose }) {
       <div className="lvl-coins">{COINS.map(([x, h, d], i) => <span key={i} style={{ '--x': `${x}vmin`, '--h': `-${h}vh`, '--d': `${d}s` }}><i><Coin /></i></span>)}</div>
       <div className="lvl-cast">
         <Cloud className="is-floor" />
-        <Mascot clip={skipped ? 'triumph' : 'levelup'} />
+        <Mascot clip={skipped ? 'proud' : 'levelup'} pace="once" />
         {SPARKS.map(([x, y, size, d], i) => <Star key={i} className="lvl-spark" style={{ left: `${50 + x}%`, top: `${55 + y}%`, width: size, '--d': `${d}s` }} />)}
       </div>
       <Cloud className="is-near" style={{ '--x': '-42%', '--y': '-12%', '--w': '62%' }} />

@@ -68,7 +68,7 @@
 .price.is-far { color: var(--text-body); }
 .price.is-far .gem { filter: grayscale(1); opacity: .6; }
 .price.is-level { color: #7a3fb5; }
-.shop-item.is-outfit { padding-top: 10px; }
+.shop-item.is-outfit { padding-top: 16px; }
 .shop-item.is-outfit .mascot { height: 180px; }
 .shop-item.is-frame { padding-top: 28px; gap: 18px; }
 .buy-view.is-frame { padding: 34px 0 20px; }

@@ -182,7 +182,7 @@
 .picker-hero .copy { align-self: center; padding-bottom: 24px; }
 .picker-hero h1 { font-weight: 900; font-size: var(--text-title); line-height: 1.15; letter-spacing: -.01em; }
 .picker-hero p { margin-top: 8px; font-weight: 700; font-size: var(--text-body-size); line-height: 1.35; }
-.picker-hero .mascot { width: 136px; margin: 0 0 -10px -16px; }
+.picker-hero .mascot { width: 134px; margin: 0 0 -1px -4px; }
 .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .course-card {
   --course: var(--color-eager-green);
@@ -238,7 +238,7 @@
   .picker-hero { grid-template-columns: 1fr 260px; padding: 28px 40px 0 48px; min-height: 260px; }
   .picker-hero h1 { font-size: clamp(38px, calc(4 * var(--vw)), 54px); }
   .picker-hero p { font-size: var(--text-subheading); max-width: 560px; }
-  .picker-hero .mascot { width: 286px; margin: 0 0 -22px -22px; }
+  .picker-hero .mascot { width: 286px; margin: 0 0 -2px -22px; }
   .course-grid { gap: 20px; }
   .course-card { grid-template-columns: 96px 1fr; gap: 20px; padding: 24px; min-height: 170px; }
   .course-card .course-flag { width: 96px; height: 88px; border-radius: 22px; }

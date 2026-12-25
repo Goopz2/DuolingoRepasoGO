@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import Punch from './Punch';
 import Gem from './Gem';
@@ -11,6 +11,9 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
   const passed = pct >= 70;
   const level = levelInfo(xpTotal);
   const [levelClip] = useState(() => deal('level'));
+  // Orden de lectura: Punch, título, tarjetas y al final el nivel, que es cuando saluda el peluche
+  const [turn, setTurn] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setTurn(true), 1350); return () => clearTimeout(t); }, []);
   const title = mode === 'exam' ? 'Simulacro terminado' : passed ? '¡Lección completada!' : '¡Buen intento!';
   const tone = mode === 'exam' ? (passed ? 'is-good' : 'is-low') : passed ? '' : 'is-low';
   const hasCombo = result.combo != null;
@@ -24,7 +27,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
 
   return <div className="result">
     <main className="result-main">
-      <Punch scene={pct === 100 ? 'perfect' : passed ? 'passed' : 'failed'} />
+      <Punch scene={pct === 100 ? 'perfect' : passed ? 'passed' : 'failed'} pace="once" />
       <h1 className={`result-title ${tone}`}>{title}</h1>
       <p className="result-sub">{passed ? 'Sigue así: cada repaso fortalece tu memoria.' : hasMistakes ? 'Los retos que fallaste quedaron guardados para repasarlos.' : 'Repite la lección: la segunda vez se te quedará mejor.'}</p>
       <div className="stat-boxes">
@@ -37,7 +40,7 @@ export default function ResultScreen({ xpTotal = 0, result, data, hasMistakes, o
         </div>
       </div>
       <div className="level-row">
-        <Punch clip={levelClip} />
+        <Punch clip={turn ? levelClip : 'toyRest'} pace="once" />
         <div>
           <b>Nivel {level.level}</b>
           <div className={`progress ${level.pct ? '' : 'is-empty'}`}><i style={{ width: `${level.pct}%` }} /></div>

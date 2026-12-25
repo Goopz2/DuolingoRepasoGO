@@ -56,7 +56,7 @@
 
 /* Entrega del trofeo */
 .tro { position: fixed; inset: 0; z-index: 120; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .3), transparent 62vmin), #1899D6; color: #fff; text-align: center; user-select: none; }
-.tro-head { position: relative; z-index: 2; padding: calc(24px + var(--safe-top, 0px)) 24px 0; animation: tro-fade .45s ease-out 1.05s both; }
+.tro-head { position: relative; z-index: 2; padding: calc(24px + var(--safe-top, 0px)) 24px 0; animation: tro-fade .4s ease-out 1.2s both; }
 .tro-head h1 { font-family: var(--font-feather); font-weight: 900; font-size: clamp(27px, 7vmin, 48px); line-height: 1.12; outline: none; overflow-wrap: break-word; text-wrap: balance; }
 .tro-head p { max-width: 34ch; margin: 8px auto 0; font-weight: 700; font-size: clamp(16px, 2.6vmin, 20px); line-height: 1.35; text-wrap: balance; }
 .tro-stage { position: relative; z-index: 1; display: grid; place-items: center; min-height: 0; margin: 0; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; perspective: 900px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -71,11 +71,11 @@
 .tro-bits i { position: absolute; width: 14px; height: 9px; border-radius: 3px; background: var(--c); opacity: 0; animation: tro-bit 2.1s cubic-bezier(.15, .7, .5, 1) calc(.68s + var(--d)); }
 .tro-bits i:nth-child(3n) { width: 11px; height: 11px; border-radius: 50%; }
 .tro-spark { position: absolute; left: 50%; top: 48%; width: 26px; height: 26px; pointer-events: none; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
-.tro-foot { position: relative; z-index: 2; display: grid; justify-items: center; gap: 4px; padding: 4px 20px calc(16px + var(--safe-bottom, 0px)); animation: tro-fade .4s ease-out 1.25s both; }
+.tro-foot { position: relative; z-index: 2; display: grid; justify-items: center; gap: 4px; padding: 4px 20px calc(16px + var(--safe-bottom, 0px)); animation: tro-fade .4s ease-out 1.75s both; }
 .tro-foot .btn { width: min(100%, 360px); --btn-ink: #1577AA; }
 .tro-skip { min-height: 44px; padding: 0 20px; border: 0; background: none; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
 @keyframes tro-rise { from { transform: translateY(1400px); } to { transform: none; } }
-@keyframes tro-drop { 0% { transform: translateY(-2500px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 46% { transform: scale(1, 1.02); animation-timing-function: ease-out; } 58% { transform: scale(1.13, .85); animation-timing-function: ease-in-out; } 76% { transform: translateY(-44px) scale(.97, 1.04); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+@keyframes tro-drop { 0% { transform: translateY(-2500px) scale(.96, 1.06); animation-timing-function: var(--fall); } 46% { transform: scale(1, 1.02); animation-timing-function: ease-out; } 56% { transform: scale(1.13, .85); animation-timing-function: var(--rise); } 78% { transform: translateY(-52px) scale(.97, 1.04); animation-timing-function: var(--fall); } 100% { transform: none; } }
 @keyframes tro-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes tro-bit { 0% { transform: translate(0, 0) scale(.4); opacity: 1; } 35% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .8, .6); } 100% { transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 80vmin)) rotate(calc(var(--r) * 2)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {

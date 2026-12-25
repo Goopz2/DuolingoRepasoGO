@@ -15,7 +15,7 @@ const SCENES = [
   { from: 0, rest: 3.1, icon: 'key', text: 'Crea un salón y comparte el código' },
   { from: 3.8, rest: 7.3, icon: 'check', text: 'Tus alumnos practican a su ritmo' },
   { from: 7.8, rest: 11.3, icon: 'target', text: 'Ves qué tema no se entendió' },
-  { from: 11.9, rest: 14.6, icon: 'heart', text: 'Y quién necesita apoyo' }
+  { from: 11.6, rest: 14.6, icon: 'heart', text: 'Y quién necesita apoyo' }
 ];
 const sceneAt = (t) => SCENES.reduce((n, s, i) => (t >= s.from ? i : n), 0);
 
@@ -61,21 +61,22 @@ export default function TeacherShow() {
       el.style.visibility = inn <= 0 || out >= 1 ? 'hidden' : 'visible';
       if (inn <= 0 || out >= 1) return;
       let at = SPOTS[n][0];
-      [[3.8, 4.4], [7.8, 8.4], [11.9, 12.6]].forEach(([a, b], i) => { const k = go(t, a + order * 0.03, b + order * 0.03); if (k > 0) at = at.map((v, j) => mix(v, SPOTS[n][i + 1][j], k)); });
+      [[3.8, 4.4], [7.8, 8.4], [11.55, 12.2]].forEach(([a, b], i) => { const k = go(t, a + order * 0.03, b + order * 0.03); if (k > 0) at = at.map((v, j) => mix(v, SPOTS[n][i + 1][j], k)); });
       // Cada respuesta se siente: brinca si acierta, niega con la cabeza si falla
       let y = 0; let turn = 0;
-      [[4.75, SUMS], [6.35, FRACTIONS]].forEach(([from, list]) => { const u = part(t, from + order * 0.08, from + 0.5 + order * 0.08); if (u > 0 && u < 1) { if (list[n]) y -= Math.sin(u * Math.PI) * 20; else turn += Math.sin(u * Math.PI * 4) * 9 * (1 - u); } });
-      const k = back(inn); const sway = Math.sin(t * 2.1 + n * 1.7);
-      el.style.zIndex = NEED[n] && t > 11.9 ? 4 : 2;
+      [[4.75, SUMS], [6.35, FRACTIONS]].forEach(([from, list]) => { const u = part(t, from + order * 0.08, from + 0.5 + order * 0.08); if (u > 0 && u < 1) { if (list[n]) y -= 88 * u * (1 - u); else turn += Math.sin(u * Math.PI * 4) * 9 * (1 - u); } });
+      // Se mecen al entrar y se aquietan cuando toca leer respuestas, anillos o nombres
+      const still = Math.max(go(t, 4.4, 4.75) - go(t, 7.6, 7.9), go(t, 8.3, 8.9) - go(t, 11.4, 11.7), NEED[n] ? 0 : go(t, 12.2, 12.6)); const k = back(inn); const sway = Math.sin(t * 2.1 + n * 1.7) * (1 - still);
+      el.style.zIndex = NEED[n] && t > 11.55 ? 4 : 2;
       el.style.transform = `translate(${at[0] - 54 + (1 - k) * (n % 2 ? 60 : -60)}px, ${at[1] - 54 + (1 - k) * 260 + out * 330 + y + sway * 3 * at[2]}px) rotate(${turn + sway * 2 + (1 - k) * 30}deg) scale(${at[2]})`;
       const pop = (a, b) => clamp(back(part(t, a + order * 0.08, a + 0.32 + order * 0.08)) - go(t, b, b + 0.2), 0, 1.2);
       firsts.current[n].style.transform = `scale(${pop(4.75, 5.95)})`;
       seconds.current[n].style.transform = `scale(${pop(6.35, 7.6)})`;
-      if (names.current[n]) names.current[n].style.transform = `translateX(-50%) scale(${clamp(back(part(t, 12.7, 13)) - go(t, 14.75, 14.95), 0, 1.2)})`;
+      if (names.current[n]) names.current[n].style.transform = `translateX(-50%) scale(${clamp(back(part(t, 12.35, 12.65)) - go(t, 14.75, 14.95), 0, 1.2)})`;
     });
 
     // Carteles: tema que practican, resultado y ayuda
-    [[4.3, 5.95], [6.05, 7.65], [10.5, 11.75], [12.4, 14.8]].forEach(([a, b], i) => {
+    [[4.3, 5.95], [6.05, 7.65], [10.5, 11.75], [12, 14.8]].forEach(([a, b], i) => {
       const k = back(part(t, a, a + 0.32)) - go(t, b, b + 0.22);
       pills.current[i].style.visibility = k <= 0 ? 'hidden' : 'visible';
       pills.current[i].style.transform = `translateX(-50%) scale(${Math.max(0, k)})`;
@@ -150,7 +151,7 @@ export default function TeacherShow() {
           <span className="class-mark" ref={(el) => { seconds.current[n] = el; }}>{mark(FRACTIONS[n])}</span>
           {NEED[n] && <em ref={(el) => { names.current[n] = el; }}>{NEED[n]}</em>}
         </div>)}
-        <div className="class-punch" ref={punch}><Mascot clip="search" outfit={null} /></div>
+        <div className="class-punch" ref={punch}><Mascot clip="search" outfit={null} pace="breathe" /></div>
       </div>
     </div>
     <div className="class-side">

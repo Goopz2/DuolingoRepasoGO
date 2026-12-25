@@ -1,4 +1,4 @@
-const CACHE='repaso-go-v25-1';
+const CACHE='repaso-go-v26-0';
 const CORE=['/','/manifest.webmanifest','/app-icon.svg','/sounds/tap.wav','/sounds/correct.mp3','/sounds/wrong.mp3','/sounds/complete.mp3'];
 
 self.addEventListener('install',(event)=>{

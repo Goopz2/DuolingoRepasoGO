@@ -231,7 +231,8 @@ button:disabled { cursor: default; }
 
 @keyframes pop-in { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes slide-up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+/* Dos brinquitos y una pausa: llama la atención sin estar siempre moviéndose */
+@keyframes hop-hop { 0%, 11%, 20%, 100% { transform: translate(-50%, 0); animation-timing-function: var(--rise); } 5.5% { transform: translate(-50%, -8px); animation-timing-function: var(--fall); } 15.5% { transform: translate(-50%, -5px); animation-timing-function: var(--fall); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

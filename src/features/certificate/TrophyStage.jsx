@@ -18,7 +18,7 @@ export default function TrophyStage({ course, sound, onNext, onClose }) {
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
-    const t = setTimeout(() => playSound('complete', sound), calm() ? 0 : 640); // suena al aterrizar
+    const t = setTimeout(() => playSound('complete', sound), calm() ? 0 : 50); // el primer golpe de la música cae justo al aterrizar
     return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
