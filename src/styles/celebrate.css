@@ -1,102 +1,21 @@
 /* =========================================================
    Celebraciones animadas: nivel nuevo y rachas de aciertos.
-   Solo se animan transform y opacity. --s adelanta toda la
-   escena cuando el estudiante la salta con un toque.
    ========================================================= */
-.lvl {
-  --s: 0s;
-  --burst: calc(2.46s + var(--s));
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
-  background: linear-gradient(#0a2472, #1463dc 52%, #53b4ff);
-  color: #fff;
-  text-align: center;
-  user-select: none;
-}
-.lvl.is-skipped { --s: -4s; }
-.lvl-stars {
-  position: absolute;
-  inset: 0 0 45%;
-  background-image: radial-gradient(#fff 1.5px, transparent 2px), radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ffe27a 1.5px, transparent 2px);
-  background-size: 173px 139px, 97px 211px, 229px 181px;
-  background-position: 10px 20px, 50px 70px, 120px 40px;
-  opacity: 0;
-  animation: lvl-fade 1s ease-out calc(1s + var(--s)) forwards;
-}
-.lvl-stage { position: relative; margin-bottom: calc(6.5 * var(--vh)); }
-.lvl-stage > * { position: absolute; }
+/* Nivel nuevo: la escena la dibuja features/levelup/scene.js; aquí, el premio y el botón */
+.lvl { position: fixed; inset: 0; z-index: 120; overflow: hidden; background: linear-gradient(#0b2560, #1246ae 42%, #1a6be8 80%, #2c86f5); color: #fff; text-align: center; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.lvl-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; font-family: var(--font-feather); font-weight: 900; }
+.lvl-info { position: absolute; inset: auto 0 0; width: min(100%, 460px); margin: 0 auto; padding: 0 24px calc(24px + var(--safe-bottom)); display: grid; justify-items: center; gap: 14px; visibility: hidden; }
+.lvl-info h2 { margin: 0; font-family: var(--font-feather); font-weight: 900; font-size: 30px; line-height: 1.15; color: #fff; }
+.lvl-prize { font-size: var(--text-body-size); line-height: 1.3; text-align: center; }
+.lvl-info.is-in { visibility: visible; }
+.lvl-info.is-in > * { animation: lvl-rise .5s var(--spring) both; }
+.lvl-info.is-in > .lvl-prize { animation-delay: .14s; }
+.lvl-info.is-in > .btn { animation-delay: .28s; }
+@keyframes lvl-rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Nubes: bajan como si la cámara subiera */
-.lvl-cloud { --cw: min(var(--w), calc(62 * var(--vh))); width: var(--cw); left: calc(50% + var(--x) - var(--cw) / 2); bottom: var(--y); }
-.lvl-cloud.is-far { --c: #4f95ee; --sh: #3f84e2; opacity: .55; animation: lvl-far 2.8s cubic-bezier(.3, 0, .2, 1) var(--s) both; }
-.lvl-cloud.is-near { --c: #fff; --sh: #c5e6ff; z-index: 5; animation: lvl-near 1s cubic-bezier(.2, .8, .3, 1) calc(var(--d, 0s) + var(--s)) both; }
-
-/* Fuente de monedas */
-.lvl-coins { left: 50%; bottom: 30%; }
-.lvl-coins span { position: absolute; width: clamp(30px, 8vmin, 52px); margin-left: -20px; animation: lvl-coin-x 1.7s linear calc(var(--burst) + var(--d)) both; }
-.lvl-coins i { display: block; animation: lvl-coin-y 1.7s calc(var(--burst) + var(--d)) both; }
-.lvl-coins svg { display: block; width: 100%; animation: lvl-coin-flip .5s linear calc(var(--burst) + var(--d)) 4; }
-
-/* Punch y su peluche, parados sobre la nube del centro */
-.lvl-cast { inset: 0; z-index: 4; animation: lvl-enter .7s cubic-bezier(.2, .8, .3, 1) both; }
-.lvl-cast .mascot { position: absolute; left: 0; bottom: 9%; width: 100%; height: 88%; overflow: visible; }
-.lvl-cast .lvl-cloud { position: absolute; }
-.lvl-cloud.is-floor { --c: #fff; --sh: #c5e6ff; width: min(88%, calc(60 * var(--vh))); left: 50%; bottom: -8%; transform: translateX(-50%); }
-
-/* Estallido */
-.lvl-flash, .lvl-ring { left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax; border-radius: 50%; pointer-events: none; }
-.lvl-flash { z-index: 3; background: radial-gradient(#fff 55%, #fff6b8 66%, rgba(255, 226, 60, 0) 72%); animation: lvl-flash 1s cubic-bezier(.2, .8, .3, 1) calc(2.36s + var(--s)) both; }
-.lvl-ring { z-index: 3; border: 1.6vmax solid #ffe23c; opacity: 0; animation: lvl-ring .9s ease-out var(--burst); }
-.lvl-rays {
-  left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255, 255, 255, .13) 0 9deg, transparent 9deg 24deg);
-  -webkit-mask: radial-gradient(#000 10%, transparent 48%); mask: radial-gradient(#000 10%, transparent 48%);
-  opacity: 0;
-  animation: lvl-fade .6s ease-out var(--burst) forwards;
-}
-.lvl-spark { position: absolute; color: #ffe23c; animation: lvl-spark 4.2s ease-in-out calc(4.2s + var(--d) + var(--s)) infinite both; }
-
-/* Texto */
-.lvl-info { position: relative; z-index: 5; width: min(100%, 460px); margin: 0 auto; padding: 8px 24px calc(28px + var(--safe-bottom)); display: grid; justify-items: center; gap: 10px; }
-.lvl-info small { font-weight: 800; font-size: var(--text-nav-label); letter-spacing: var(--tracking-nav-label); text-transform: uppercase; opacity: .9; animation: lvl-label .3s ease-out calc(2.95s + var(--s)) backwards; }
-.lvl-num, .lvl-bar { animation: lvl-label .3s ease-out calc(.5s + var(--s)) backwards; }
-.lvl-num { display: grid; font-family: var(--font-feather); font-weight: 900; font-size: clamp(64px, calc(13 * var(--vh)), 104px); line-height: 1; text-shadow: 0 5px 0 rgba(4, 30, 100, .35); }
-.lvl-num b { grid-area: 1 / 1; font-weight: 900; }
-.lvl-num .is-old { animation: lvl-old .25s ease-in calc(2.45s + var(--s)) both; }
-.lvl-num .is-new { color: #ffe23c; animation: lvl-new .7s calc(2.89s + var(--s)) both; }
-.lvl-swap { width: 100%; display: grid; align-items: center; min-height: 58px; }
-.lvl-swap > * { grid-area: 1 / 1; }
-.lvl-prize { animation: lvl-rise .5s var(--spring) calc(3.6s + var(--s)) both; }
-.lvl-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-weight: 900; animation: lvl-label .3s ease-out calc(.5s + var(--s)) backwards, lvl-out .25s ease-in calc(2.45s + var(--s)) forwards; }
-.lvl-bar div { height: 16px; border-radius: 99px; background: rgba(255, 255, 255, .3); overflow: hidden; }
-.lvl-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #58cc02, #ffe23c); transform-origin: 0 50%; animation: lvl-fill 1.9s cubic-bezier(.5, 0, .3, 1) calc(.5s + var(--s)) both; }
-.lvl .btn { margin-top: 6px; animation: lvl-rise .5s var(--spring) calc(4s + var(--s)) both; }
-
-@keyframes lvl-fade { to { opacity: .9; } }
-@keyframes lvl-label { from { opacity: 0; } }
-@keyframes lvl-out { to { opacity: 0; } }
-@keyframes lvl-far { from { transform: translateY(calc(30 * var(--vh))); } to { transform: none; } }
-@keyframes lvl-enter { from { transform: translateY(calc(60 * var(--vh))); } to { transform: none; } }
-@keyframes lvl-near { from { transform: translateY(calc(50 * var(--vh))); } to { transform: none; } }
-@keyframes lvl-coin-x { from { transform: none; } to { transform: translateX(var(--x)); } }
-@keyframes lvl-coin-y { 0% { transform: translateY(calc(20 * var(--vh))); opacity: 0; animation-timing-function: cubic-bezier(.333, .667, .667, 1); } 4% { opacity: 1; } 48% { transform: translateY(var(--h)); opacity: 1; animation-timing-function: cubic-bezier(.333, 0, .667, .333); } 100% { transform: translateY(calc(30 * var(--vh))); opacity: 0; } }
-@keyframes lvl-coin-flip { 50% { transform: scaleX(.12); } }
-@keyframes lvl-flash { 0% { transform: scale(0); opacity: 1; } 34% { transform: scale(2.6); opacity: 1; } 100% { transform: scale(2.9); opacity: 0; } }
-@keyframes lvl-ring { from { transform: scale(.1); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
-@keyframes lvl-spark { 0%, 40%, 100% { transform: scale(0) rotate(0); } 20% { transform: scale(1) rotate(60deg); } }
-@keyframes lvl-old { to { transform: translateY(-70%) scale(.6); opacity: 0; } }
-@keyframes lvl-new { 0% { transform: translateY(60%) scale(.4); opacity: 0; } 45% { transform: translateY(-10%) scale(1.3); opacity: 1; } 72% { transform: scale(.92); } 100% { transform: none; opacity: 1; } }
-@keyframes lvl-rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lvl-fill { from { transform: scaleX(.12); } to { transform: none; } }
-
-/* Pantallas bajas y anchas: escena a la izquierda, texto a la derecha */
+/* Pantallas bajas y anchas: Punch a la izquierda, premio a la derecha */
 @media (max-height: 520px) and (orientation: landscape) {
-  .lvl { grid-template: 1fr / 1fr 1fr; align-items: center; }
-  .lvl-stage { align-self: stretch; margin-bottom: 0; }
+  .lvl-info { inset: 0 0 0 50%; width: auto; max-width: 420px; align-content: center; padding-bottom: 0; }
 }
 
 /* ---------- Racha de aciertos dentro de la lección ---------- */
@@ -142,7 +61,6 @@
 @keyframes punch-says { 0% { opacity: 0; transform: translate(-50%, -85%) scale(.8); } 9% { opacity: 1; transform: translate(-50%, -103%) scale(1.03); } 14%, 88% { opacity: 1; transform: translate(-50%, -100%); } 100% { opacity: 0; transform: translate(-50%, -106%); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lvl, .lvl * { animation-delay: 0s !important; }
-  .lvl { --s: -4s; }
-  .lvl-flash, .lvl-ring, .lvl-coins, .combo-pop { display: none; }
+  .lvl-info.is-in > * { animation: none; }
+  .combo-pop { display: none; }
 }

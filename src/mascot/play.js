@@ -37,7 +37,7 @@ const MOVES = {
   cheek: ['shy', 'love', 'kiss', 'peekaboo'],
   belly: ['tickle', 'laugh', 'tickle', 'disco'],
   toy: ['cradle', 'hug', 'wave', 'celebrate'],
-  air: ['wave', 'surprise', 'glide', 'robot', 'bow'],
+  air: ['wave', 'twirl', 'surprise', 'glide', 'robot', 'bow'],
   dizzy: ['dizzy'], enough: ['laugh', 'bighug'], hold: ['bighug'], stroke: ['patted']
 };
 const TOY_MOVES = {

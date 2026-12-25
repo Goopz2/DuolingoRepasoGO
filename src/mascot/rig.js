@@ -10,7 +10,8 @@ const COMMON = {
   eo: 1, ea: 1, ex: 0, ey: 0, es: 0, pu: 1, // ojos: apertura, arco al cerrar, mirada, estrellas, pupila
   br: 0, ba: 0, mw: 1, ms: 1, mo: 0, // cejas y boca (ancho, sonrisa, apertura)
   eh: 0, ed: 0, ec: 0, wk: 0, bl: 0, tg: 0, // ojos de corazón, mareo, bizco, guiño (1 derecho, -1 izquierdo), rubor y lengua afuera
-  zl: 1, zr: 1, zleg: 0
+  zl: 1, zr: 1, zleg: 0,
+  yw: 0, lz: 0, rz: 0, rf: 0 // giro del cuerpo entero en grados y cuánto se acerca cada mano a quien mira (-1 a 1); rf: mano derecha cerrada
 };
 export const PUNCH_POSE = {
   ...COMMON, y: -92, lx: 14, ly: 108, rx: 14, ry: 108, flx: 42, fly: -16, frx: 42, fry: -16,
@@ -75,6 +76,7 @@ function spine(S, q) {
   return { at, top, angle: a1, fat: 1 / Math.sqrt(q.st) };
 }
 
+const facing = (q) => (q.yw ? Math.cos(q.yw * R) : 1); // 1 de frente, 0 de perfil, -1 de espaldas
 const pick = (pose, prefix) => {
   const o = {};
   for (const k of Object.keys(pose)) if (k.startsWith(prefix)) o[k.slice(2)] = pose[k];
@@ -82,11 +84,12 @@ const pick = (pose, prefix) => {
 };
 
 function legs(S, q) {
-  const l = turn(-S.hip, 4, q.lean);
-  const r = turn(S.hip, 4, q.lean);
+  const f = facing(q);
+  const l = turn(-S.hip * f, 4, q.lean);
+  const r = turn(S.hip * f, 4, q.lean);
   return {
-    legL: joint([q.x + l[0], q.y + l[1]], [-q.flx, q.fly], S.hu, S.hl, 1),
-    legR: joint([q.x + r[0], q.y + r[1]], [q.frx, q.fry], S.hu, S.hl, -1)
+    legL: joint([q.x + l[0], q.y + l[1]], [-q.flx * f, q.fly], S.hu, S.hl, 1),
+    legR: joint([q.x + r[0], q.y + r[1]], [q.frx * f, q.fry], S.hu, S.hl, -1)
   };
 }
 // held: con las manos en el libro, los codos salen hacia afuera y el brazo se ve completo
@@ -133,14 +136,15 @@ export function solve(pose, sim, clock) {
   const tSp = spine(TOY, t);
   const tc = tSp.at(TOY.st);
   const rag = (from, posed, s, len) => mix2(posed, [from[0] - Math.sin(s.v * R) * len, from[1] + Math.cos(s.v * R) * len], t.limp);
-  const tHand = (from, side, x, y, s) => { const o = turn(side * spread(TOY, x, y), y, tc.a); return rag(from, [from[0] + o[0], from[1] + o[1]], s, 48); };
+  const tf = facing(t);
+  const tHand = (from, side, x, y, s) => { const o = turn(side * tf * spread(TOY, x, y), y, tc.a); return rag(from, [from[0] + o[0], from[1] + o[1]], s, 48); };
   // Manos juntas en el pecho: quedan un poco más abajo que el hombro, para que se vean como manos y no se pierdan en él
   const front = (from, side, hand) => {
     const k = 1 - ramp(Math.hypot(hand[0] - from[0], hand[1] - from[1] - 4), 10, 40);
-    const o = turn(-side * 9 * k, 20 * k, tc.a);
+    const o = turn(-side * tf * 9 * k, 20 * k, tc.a);
     return [hand[0] + o[0], hand[1] + o[1]];
   };
-  const tArm = (side, x, y, s) => { const from = armpit(TOY, tc, side); return armJoint(TOY, from, front(from, side, tHand(shoulder(TOY, tc, side), side, x, y, s)), side); };
+  const tArm = (side, x, y, s) => { const from = armpit(TOY, tc, side * tf); return armJoint(TOY, from, front(from, side, tHand(shoulder(TOY, tc, side * tf), side, x, y, s)), tf < 0 ? -side : side); };
   // Al sujetar un libro o una lámina, la mano va al borde aunque el objeto se mueva o se incline
   const hold = (name, side, x) => {
     const [cx, cy, a, edge, y] = GRIPS[name];
@@ -166,10 +170,11 @@ export function solve(pose, sim, clock) {
 
   // Manos de Punch: libres, agarradas al peluche o acomodando los lentes
   const head = [pSp.top[0], pSp.top[1] + p.hy];
-  const pSL = shoulder(PUNCH, pc, -1);
-  const pSR = shoulder(PUNCH, pc, 1);
+  const pf = facing(p);
+  const pSL = shoulder(PUNCH, pc, -pf);
+  const pSR = shoulder(PUNCH, pc, pf);
   const reach = (from, side, x, y, g, gx, gy) => {
-    const o = turn(side * spread(PUNCH, x, y), y, pc.a);
+    const o = turn(side * pf * spread(PUNCH, x, y), y, pc.a);
     const free = [from[0] + o[0], from[1] + o[1]];
     if (g <= 0) return free;
     const w = toWorld(tRoot, gx * t.k, gy * t.k);
@@ -193,8 +198,8 @@ export function solve(pose, sim, clock) {
   };
   const punch = {
     q: p, root: pRoot, sp: pSp, chest: pc, ...legs(PUNCH, p),
-    armL: carry(armJoint(PUNCH, armpit(PUNCH, pc, -1), handL, -1, book * scene.gripL), -1, p.zl, p.gl),
-    armR: carry(armJoint(PUNCH, armpit(PUNCH, pc, 1), handR, 1, book * scene.gripR), 1, p.zr, p.gr),
+    armL: carry(armJoint(PUNCH, armpit(PUNCH, pc, -pf), handL, pf < 0 ? 1 : -1, book * scene.gripL), -1, p.zl, p.gl),
+    armR: carry(armJoint(PUNCH, armpit(PUNCH, pc, pf), handR, pf < 0 ? -1 : 1, book * scene.gripR), 1, p.zr, p.gr),
     head, headAng: pHeadA, headW: toWorld(pRoot, head[0], head[1]), headAngW: pHeadA + pRoot.a
   };
   return { punch, toy, scene, sim, clock };

@@ -1,5 +1,6 @@
 // Actuaciones con las expresiones nuevas: amor, mareo, guiño, rubor, lengua afuera, susto, estornudo…
 // El formato de las claves está explicado en clips.js. Al final se saca la versión del peluche de casi todas.
+import { deepen } from './depth.js';
 import { P_BOX, T_BOX, SIDE, SIDE_ARM, HUG, HUG_ARMS, SIT, T_SIT, beat } from './stances.js';
 
 const WIDE = [-206, -440, 412, 460];
@@ -345,6 +346,27 @@ const PUNCH = {
       [0.6, { hy: 4, ha: 1, lean: 0, x: 0, y: -90 }, { ha: 4 }], [1.2, { hy: 9, ha: 10, lean: 3, x: 4, y: -86, mo: 0.3 }, { ha: 8, mo: 0.5 }], [1.8, { hy: 4, ha: 1, lean: 0, x: 0, y: -90 }, { ha: 2 }]
     ]
   }),
+  // Pirueta: toma impulso, da la vuelta entera en el aire y remata. El peluche lo intenta y termina mareado
+  twirl: pair({
+    calm: true, dur: 5.2, still: 1.45, gaze: 0.3,
+    keys: [
+      [0, { ...CALM, ...R0, ...L0, yw: 0, jy: 0, lz: 0, rz: 0, flx: 42, frx: 42, fly: -16, fry: -16 }, { ...T0, yw: 0, jy: 0, ed: 0 }],
+      [0.4, { y: -66, st: 0.94, yw: -42, tx: 0.5, ha: -4, lean: -3, lx: 62, ly: 26, rx: 58, ry: 40, rz: 0.25, br: 0.5, ms: 1.1 }, { tx: -0.55, ex: -0.6 }],
+      [0.56, { y: -63, yw: -46, tx: 0.55 }],
+      [0.66, { y: -101, st: 1.06, jy: 0, lean: 0, tx: 0, ha: 0, br: 1 }, { ty: -0.3 }], [0.68, { eo: 0 }],
+      [0.86, { jy: [-52, 'up'], ...both(6, 40, 0.1), fly: -30, fry: -30, flx: 30, frx: 30 }],
+      [1.06, { jy: [0, 'down'], fly: -16, fry: -16, flx: 48, frx: 48, y: -92, eo: 0 }], [1.1, { yw: [368, 'io'] }],
+      [1.16, { y: -62, st: 0.93, jy: 0, mo: 0.4, eo: 1, ...both(60, 40, 0.8) }, { ty: 0 }],
+      [1.36, { y: -100, st: 1.04, yw: 360, mo: 0.95, ha: 7, lean: 4, ...both(86, -58, 1), lz: 0.35, rz: 0.35 }, { mo: 0.8, br: 0.8, ...both(38, -30), tx: -0.5 }],
+      [1.7, { y: -94, st: 1, ha: 5, ...both(82, -50) }, { ...both(30, -42) }], [2.1, { mo: 0.7, ...both(80, -46), br: 0.8 }, { mo: 0.6, ...both(36, -30) }],
+      [2.11, { yw: [0, 'hold'] }],
+      // le toca al peluche
+      [2.45, { ...both(16, 100, 0.4), lz: 0, rz: 0, tx: 0.7, ex: 0.7, ty: 0.25, ey: 0.4, ha: 5, lean: 2, mo: 0.2, flx: 42, frx: 42 }, { y: -34, st: 0.94, yw: -40, tx: 0.4, ex: 0, ...both(8, 34), mo: 0.1 }],
+      [2.6, {}, { y: -55, st: 1.05, jy: 0, tx: 0, ed: 0, eo: 1 }], [2.8, { br: 1, hy: -4 }, { jy: [-30, 'up'], ...both(6, 20) }], [3, { mo: 0.5 }, { jy: [0, 'down'] }],
+      [3.3, {}, { yw: [720, 'io'], y: -44, st: 0.96, jy: 0, ed: 1, mo: 0.3, mw: 0.7, ...both(40, -4) }], [3.31, {}, { yw: [0, 'hold'] }],
+      [3.55, { mo: 0.8, ha: 8 }, { lean: 11, ha: 12, x: 5, ...both(42, -12) }], [3.85, { hy: 4 }, { lean: -11, ha: -12, x: -5, ...both(36, 10) }], [4.15, { hy: -2, mo: 0.8 }, { lean: 8, ha: 9, x: 3, ed: 1 }], [4.4, { hy: 3 }, { lean: -4, ha: -5, x: -2, ed: 1, eo: 1 }], [4.5, {}, { ed: 0, eo: 0 }], [4.62, { mo: 0.5 }, { eo: 1, lean: 0, ha: 4, mo: 0.5, mw: 1, tx: -0.5, ex: -0.5 }], [4.95, { ...CALM, mo: 0.2, tx: 0.3, ex: 0.3 }, { ...T0, mo: 0.2 }]
+    ]
+  }),
   // ¿Eh? Para la oreja
   listen: side({
     dur: 3, loop: false, still: 0.8, extra: 'askP',
@@ -378,6 +400,8 @@ const PUNCH = {
     ]
   })
 };
+
+for (const [name, clip] of Object.entries(PUNCH)) PUNCH[name] = deepen(name, clip);
 
 // ---------- El peluche, por su cuenta ----------
 // Tiene las mismas proporciones que Punch a la mitad de tamaño: hace lo mismo, a su escala.

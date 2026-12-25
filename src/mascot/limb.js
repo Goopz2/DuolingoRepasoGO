@@ -59,7 +59,7 @@ const THUMB = [[1, -0.02], [1.01, -0.09], [1.07, -0.13], ...ring(1.22, -0.5, 0.3
 const palm = (big) => [...PALM.map((q) => [...q, 2]), ...(big < 0.02 ? [] : THUMB.map(([x, y], i) => [mix(1, x, big), mix(-0.02 - i * 0.1275, y, Math.min(1, big * 2)), 1]))];
 
 // Silueta completa. half y hand: medio ancho del brazo y de la mano; thumb: de -1 a 1, de qué lado y cuánto asoma
-export function limb(line, { half, hand, thumb = 0, from = 0 }) {
+export function limb(line, { half, hand, thumb = 0, from = 0, cuff: sleeve = 1.42 }) {
   const side = thumb < 0 ? -1 : 1;
   const n = line.length;
   const run = [0];
@@ -91,10 +91,14 @@ export function limb(line, { half, hand, thumb = 0, from = 0 }) {
   }
   if (side < 0) pts.reverse(); // siempre en el mismo sentido
   // Solo la mano, con el puño de la manga recto: los mismos puntos de la silueta
-  const cuff = hand * 1.42;
+  const cuff = hand * sleeve;
   const cut = (s) => { let i = n - 1; while (i > 1 && total - run[i - 1] < cuff) i -= 1; const k = clamp((total - cuff - run[i - 1]) / (run[i] - run[i - 1] || 1), 0, 1); return mix2(out(i - 1, s), out(i, s), k); };
   const inMitt = (q) => q.u > total - cuff + 2;
   const mitt = [{ p: cut(-side), u: total - cuff }, ...A.filter(inMitt), ...tip.filter((q) => q.thumb === 2 || inMitt(q)), ...B.filter(inMitt), { p: cut(side), u: total - cuff }];
+  if (sleeve < 1.4) { // mano cerrada: el puño sale redondo, como una bolita
+    const [c, k] = [mix2(cut(-side), cut(side), 0.5), hand * 1.1 * (1.42 - sleeve)];
+    mitt.push({ p: [c[0] - t[0] * k, c[1] - t[1] * k], u: total - cuff });
+  }
   if (side < 0) mitt.reverse();
   return { pts, mitt, total, start: run[from] };
 }
@@ -103,9 +107,10 @@ export function limb(line, { half, hand, thumb = 0, from = 0 }) {
 const facing = (P, i) => { const n = P.length; const [a, b] = [P[(i - 1 + n) % n].p, P[(i + 1) % n].p]; const l = dist(a, b) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
 
 // Sombra que el brazo deja sobre lo que tiene detrás: nace en la axila y crece hasta la mano.
-// lay: 1 si el antebrazo va acostado; entonces solo cae hacia abajo, nunca por arriba
+// lay: 1 si el antebrazo va acostado; entonces solo cae hacia abajo, nunca por arriba.
+// Donde no hay sombra se mete un pelito debajo del brazo, para que no asome una rayita oscura por la orilla
 export function castShadow(P, size, begin, full, lay = 1) {
-  return curve(P.map(({ p, u, thumb }, i) => { const n = facing(P, i); const g = size * ramp(u, begin, full) * mix(1, thumb === 1 ? 0 : thumb ? ramp(n[1], -0.6, 0.05) : ramp(n[1], 0, 0.5), lay); return [p[0] + n[0] * g, p[1] + n[1] * g]; }));
+  return curve(P.map(({ p, u, thumb }, i) => { const n = facing(P, i); const k = size * ramp(u, begin, full) * mix(1, thumb === 1 ? 0 : thumb ? ramp(n[1], -0.6, 0.05) : ramp(n[1], 0, 0.5), lay); const g = k - 1.4 * clamp(1 - k / 2.8, 0, 1); return [p[0] + n[0] * g, p[1] + n[1] * g]; }));
 }
 
 // Sombra propia: media luna por la panza del brazo cuando va acostado. Se recorta con la misma silueta.

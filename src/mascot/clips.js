@@ -2,6 +2,7 @@
 // Un valor [v, 'up'|'down'|…] fija la curva con la que se llega a él; sin curva, el paso es fluido.
 // Los canales están descritos en rig.js. El piso está en y = 0 y hacia arriba es negativo.
 import { PROP } from './rig.js';
+import { deepen } from './depth.js';
 
 import { P_BOX, T_BOX, SIDE, SIDE_ARM, HUG, HUG_ARMS, SIT, T_SIT, solo } from './stances.js';
 import { PUNCH_CLIPS } from './clips-punch.js';
@@ -429,3 +430,4 @@ export const CLIPS = {
   ...TOY_CLIPS,
   ...MORE_CLIPS
 };
+for (const name of ['wave', 'fist']) CLIPS[name] = deepen(name, CLIPS[name]);

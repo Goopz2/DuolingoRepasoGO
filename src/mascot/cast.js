@@ -51,8 +51,8 @@ const SCENES = {
   yes: { punch: ['celebrate', 'fist', 'clap', 'groove', 'highfive', 'love', 'kiss', 'bow'], toy: ['toyDance', 'toyClap', 'toySpin', 'toyHeart', 'toyFive', 'toyLove', 'toyKiss', 'toyBow'] },
   // Falló: cariño y ánimo, nunca burla
   no: { punch: ['sad', 'oops', 'shrug', 'hug', 'again', 'cradle'], toy: ['toyThink', 'toyPeek', 'toyAgain', 'toyShy'] },
-  passed: { punch: ['celebrate', 'groove', 'clap', 'guitar', 'juggle', 'fist', 'bow', 'love'] },
-  perfect: { punch: ['muscles', 'disco', 'love', 'celebrate', 'bow'] },
+  passed: { punch: ['celebrate', 'twirl', 'groove', 'clap', 'guitar', 'juggle', 'fist', 'bow', 'love'] },
+  perfect: { punch: ['twirl', 'muscles', 'disco', 'love', 'celebrate', 'bow'] },
   failed: { punch: ['hug', 'cocoa', 'again', 'cradle'], toy: ['toyHeart', 'toyPlant', 'toyAgain', 'toyBighug'] },
   learn: { punch: ['study', 'laptop', 'cocoa', 'idea'], toy: ['toyRead', 'toyIdea'] },
   practice: { punch: ['lift', 'exam', 'juggle', 'stretch'], toy: ['toySkate', 'toyStretch'] },
@@ -60,7 +60,7 @@ const SCENES = {
   gym: { punch: ['lift', 'stretch', 'muscles'] },
   splash: { toy: ['toyDance', 'toySkate', 'toyBalloon', 'toySpin', 'toyGlide', 'toyWave'] },
   quit: { punch: ['sad', 'beg'] },
-  games: { punch: ['juggle', 'silly', 'peekaboo', 'robot', 'chicken', 'laugh'] }
+  games: { punch: ['juggle', 'twirl', 'silly', 'peekaboo', 'robot', 'chicken', 'laugh'] }
 };
 export const isNap = (clip) => clip === 'sleep' || clip === 'toyNap';
 // De noche recibe con sueño y temprano se estira

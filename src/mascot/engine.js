@@ -3,6 +3,7 @@
 import { PUNCH_POSE, TOY_POSE, SCENE_POSE, solve } from './rig.js';
 import { CLIPS } from './clips.js';
 import { newLife, enliven } from './life.js';
+import { newFollow, follow, wrists } from './follow.js';
 
 const DEFAULTS = {};
 for (const [prefix, pose] of [['p', PUNCH_POSE], ['t', TOY_POSE], ['s', SCENE_POSE]]) {
@@ -198,7 +199,7 @@ function evaluate(clip, t, clock) {
 const FREE = () => ({ v: 0, d: 0 });
 const newSim = () => ({
   pEarL: FREE(), pEarR: FREE(), pTuft: FREE(), tTuft: FREE(), tHead: FREE(),
-  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null, elbows: {}, hands: {}, aims: {}
+  tArmL: FREE(), tArmR: FREE(), tLegL: FREE(), tLegR: FREE(), last: null, elbows: {}, hands: {}, aims: {}, follow: newFollow()
 });
 const spring = (s, target, k, c, push, dt, limit) => {
   s.d += (k * (target - s.v) - c * s.d + push) * dt;
@@ -279,6 +280,9 @@ export const canPause = (name) => PAUSES.has(name) || !!CLIPS[name].calm;
 const STEP = 1 / 60;
 const BLEND = 0.22;
 
+// Manos que sostienen algo o se tocan entre sí: la muñeca no se les suelta
+const busy = (name, pose, id, s) => (id === 'punch' ? pose['s.prop'] > 0 && ![3, 4, 5, 6, 7, 14, 15, 16, 17].includes(pose['s.prop']) || pose[`p.g${s.toLowerCase()}`] > 0 || pose['p.gg'] > 0 : pose['t.limp'] > 0 || pose['s.prop'] > 0) || TOUCH.has(name);
+
 // Con `live`, además mira hacia donde le señalen (look), hace gestos sueltos, descansa un momento entre
 // vuelta y vuelta (clip.calm) y al terminar una reacción vuelve a lo suyo (onEnd).
 export class Player {
@@ -297,7 +301,7 @@ export class Player {
   set(name, blend = BLEND) {
     this.from = this.pose ? { ...this.pose } : null;
     // Si lo interrumpen a media voltereta, termina el giro por el lado corto
-    if (this.from) for (const k of ['p.jr', 't.jr']) if (Math.abs(this.from[k]) > 180) this.from[k] = wrap(this.from[k]);
+    if (this.from) for (const k of ['p.jr', 't.jr', 'p.yw', 't.yw']) if (Math.abs(this.from[k]) > 180) this.from[k] = wrap(this.from[k]);
     this.mixT = 0;
     this.blend = blend;
     this.name = name;
@@ -341,9 +345,11 @@ export class Player {
     this.pose = pose;
     const shown = this.life ? enliven(this, { ...pose }, dt) : { ...pose };
     if ((this.clip.cast || 'both') === 'both' && !TOUCH.has(this.name)) shown['t.ha'] += this.sim.tHead.v;
+    follow(this.sim.follow, shown, dt);
     this.skeleton = solve(shown, this.sim, this.clock);
     if (dt > 0) {
       easeArms(this.sim, this.skeleton);
+      wrists(this.sim.follow, this.skeleton, dt, (id, s) => busy(this.name, shown, id, s));
       simulate(this.sim, this.skeleton, dt);
     }
   }

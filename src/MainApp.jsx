@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useProgress } from './hooks/useProgress';
 import { useCourses } from './hooks/useCourses';
 import { allItems, itemByQuestionId, lessonItems, moduleTitle, shuffle } from './utils/questions';
-import { playSound } from './utils/audio';
+import { cue, playSound, preload } from './utils/audio';
 import { useAuth } from './contexts/AuthContext';
 import { hydrateAllCoursesFromCloud } from './lib/progressSync';
 import Login from './components/Login';
@@ -18,7 +18,6 @@ import CourseRoute from './components/CourseRoute';
 import LessonIntro from './components/LessonIntro';
 import Guidebook from './components/Guidebook';
 import QuizEngine from './components/QuizEngine';
-import LevelUp from './components/LevelUp';
 import ResultScreen from './components/ResultScreen';
 import Flashcards from './components/Flashcards';
 import WordBook from './components/WordBook';
@@ -42,6 +41,10 @@ import { examsApi } from './lib/exams';
 import NewsCard from './features/news/NewsCard';
 import CertificateCard from './features/certificate/CertificateCard';
 
+const loadLevelUp = () => import('./components/LevelUp');
+// Si no se puede bajar la celebración (sin internet), se salta: el premio queda en la ruta de niveles
+const LevelUp = lazy(() => loadLevelUp().catch(() => ({ default: SkipLevelUp })));
+function SkipLevelUp({ onClose }) { useEffect(() => { onClose(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 const Certificate = lazy(() => import('./features/certificate/Certificate'));
 const Shop = lazy(() => import('./features/shop/Shop'));
 const GamesHub = lazy(() => import('./features/games/GamesHub'));
@@ -276,12 +279,18 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
   }, [certifies, lessonsLeft, cert]); // eslint-disable-line react-hooks/exhaustive-deps
   const celebrateCert = () => { const won = freshCert.current; freshCert.current = false; return won ? { type: 'certificate', fresh: true } : null; };
 
+  // Si esta sesión subió de nivel, la celebración se va cargando mientras se ven los resultados
+  const leveled = layer?.type === 'result' && startLevel.current != null && wallet.level > startLevel.current;
+  useEffect(() => { if (leveled) { loadLevelUp().catch(() => {}); if (state.sound) preload('level'); } }, [leveled]); // eslint-disable-line react-hooks/exhaustive-deps
+
   function closeResult() {
     const before = startLevel.current;
     const { level } = wallet;
     startLevel.current = null;
     setResult(null);
-    setLayer(before != null && level > before ? { type: 'levelup', level } : celebrateCert());
+    const up = before != null && level > before;
+    if (up) cue('level', state.sound);
+    setLayer(up ? { type: 'levelup', level, from: before } : celebrateCert());
   }
   const weak = useMemo(() => modules.map((m) => ({ id: m.id, p: progress.mastery(m.id) })).sort((a, b) => a.p - b.p).slice(0, 3), [state.mastery, modules]);
 
@@ -584,7 +593,7 @@ function LearningApp({ course, courseList, onCourseChange, onImport, onRemoveCou
       {layer.type === 'guide' && <Guidebook module={layer.module} onClose={closeLayer} onPractice={() => { closeLayer(); unitReview(layer.module); }} />}
       {layer.type === 'quiz' && <QuizEngine data={data} initialItems={layer.items} meta={layer.meta} state={state} onProgress={handleProgress} onFinish={finishSession} onClose={quit} />}
       {layer.type === 'result' && result && <ResultScreen result={result} data={data} xpTotal={wallet.totalXp} hasMistakes={state.mistakes.length > 0} onMistakes={mistakes} onClose={closeResult} />}
-      {layer.type === 'levelup' && <LevelUp level={layer.level} onClaim={() => wallet.claimLevels(REWARDS.filter((x) => x.level <= layer.level))} sound={state.sound} onClose={() => { startLevel.current = null; setLayer(celebrateCert()); }} />}
+      {layer.type === 'levelup' && <Suspense fallback={<div className="lvl" />}><LevelUp level={layer.level} from={layer.from} onClaim={() => wallet.claimLevels(REWARDS.filter((x) => x.level <= layer.level))} sound={state.sound} onClose={() => { startLevel.current = null; setLayer(celebrateCert()); }} /></Suspense>}
       {layer.type === 'certificate' && cert && <Suspense fallback={<p className="teacher-wait">Preparando tu certificado…</p>}><Certificate course={course} cert={cert} profileName={profile?.display_name} fresh={layer.fresh} sound={state.sound} onRename={progress.certify} onClose={closeLayer} /></Suspense>}
       {layer.type === 'flash' && <Flashcards cards={data.flashcards} sound={state.sound} onXp={(n) => gain(n)} onClose={closeResult} />}
       {layer.type === 'words' && <WordBook glossary={glossary} seen={state.seen._w} voice={voice} onClose={closeLayer} onFlash={() => setLayer({ type: 'flash' })} />}
