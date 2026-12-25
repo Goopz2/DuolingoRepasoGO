@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { FILMS } from './films';
 
+// La versión del video que mejor llena la ventana; cerca del límite se queda con la que ya estaba.
+const pick = (cuts, now) => {
+  const shape = window.innerWidth / window.innerHeight;
+  const n = cuts.findIndex((c) => shape < c.upTo), k = cuts.indexOf(now);
+  return k >= 0 && shape < now.upTo * 1.04 && shape > (cuts[k - 1]?.upTo || 0) * 0.96 ? now : cuts[n];
+};
+
 // Video de bienvenida de un curso, a pantalla completa: vertical en el celular y horizontal en la computadora.
 // Si el navegador no deja sonar sin un toque, arranca en silencio con subtítulos y el botón del sonido a la vista.
 export default function CourseWelcome({ id, sound, onClose, onFail = onClose }) {
   const film = FILMS[id];
-  const [cut] = useState(() => (window.innerHeight > window.innerWidth * 1.1 ? film.tall : film.wide));
+  const [cut, setCut] = useState(() => pick(film.cuts));
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches); // no se mueve solo: espera al botón
   const [mode, setMode] = useState(still ? 'wait' : 'play'); // wait: falta un toque · play · end
   const [quiet, setQuiet] = useState(!sound);
@@ -14,8 +21,7 @@ export default function CourseWelcome({ id, sound, onClose, onFail = onClose }) 
   const [step, setStep] = useState(0); // 1: el botón final ya responde · 2: ya se ve
   const root = useRef(null);
   const video = useRef(null);
-  const box = useRef(null);
-  const edges = useRef([]);
+  const resume = useRef(null); // al cambiar de versión: por dónde iba
   const alive = useRef(true);
 
   async function start() {
@@ -46,34 +52,39 @@ export default function CourseWelcome({ id, sound, onClose, onFail = onClose }) 
     const hide = () => { if (document.hidden) v.pause(); else if (!v.ended && v.currentTime > 0) v.play().catch(() => {}); };
     document.addEventListener('visibilitychange', hide);
 
-    // Si la pantalla no tiene la forma del video, el borde de cada cuadro se alarga hasta llenarla. Aquí también van subtítulos y botón, con el reloj del video.
+    // Si giran el celular o cambian el tamaño de la ventana, sigue por donde iba con la versión que mejor la llena.
+    const fit = () => setCut((now) => {
+      const next = pick(film.cuts, now);
+      if (next !== now && !resume.current) resume.current = { t: v.currentTime, on: !v.paused && !v.ended };
+      return next;
+    });
+    window.addEventListener('resize', fit);
+
+    // Subtítulos y botón, con el reloj del video.
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
+      if (resume.current) return;
       const t = v.currentTime;
       setLine(film.lines.find(([a, b]) => t >= a && t < b)?.[2] || '');
       setStep(t >= film.show ? 2 : t >= film.ready ? 1 : 0);
-      if (v.readyState < 2) return;
-      const { left: x, top: y, height: h0 } = box.current.getBoundingClientRect(), tall = root.current.getBoundingClientRect().height;
-      const side = x > 1;
-      if (!side && y < 1) return; // ya llena la pantalla
-      const W = v.videoWidth, H = v.videoHeight, sy = Math.max(0, -y / h0) * H, sh = Math.min(1, tall / h0) * H;
-      edges.current.forEach((c, n) => {
-        const w = side ? 1 : 180, h = side ? 180 : 1;
-        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.className = side ? 'is-side' : ''; }
-        const from = (size) => (n ? size - 4 : 2);
-        c.getContext('2d').drawImage(v, side ? from(W) : 0, side ? sy : from(H), side ? 2 : W, side ? sh : 2, 0, 0, w, h);
-      });
     };
     tick();
-    return () => { alive.current = false; cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', hide); v.pause(); };
+    return () => { alive.current = false; cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', hide); window.removeEventListener('resize', fit); v.pause(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const [left, top, width, height] = cut.at;
-  return <div className={`wel ${cut === film.tall ? 'is-tall' : 'is-wide'}`} role="dialog" aria-modal="true" aria-label={film.title} tabIndex={-1} ref={root} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
-    {[0, 1].map((n) => <canvas key={n} ref={(el) => { if (el) edges.current[n] = el; }} width="1" height="2" aria-hidden="true" />)}
-    <div className="wel-film" ref={box} style={{ '--ratio': cut.ratio, '--safe': cut.safe }} onClick={quiet && mode === 'play' ? toggleSound : undefined}>
-      <video ref={video} src={cut.src} poster={mode === 'wait' && cut === film.wide ? film.poster : undefined} preload="auto" playsInline disablePictureInPicture disableRemotePlayback onEnded={() => { setMode('end'); setStep(2); }} onError={onFail} />
+  function loaded() {
+    const back = resume.current;
+    if (!back) return;
+    resume.current = null;
+    video.current.currentTime = back.t;
+    if (back.on) start();
+  }
+
+  const [left, top, width, height] = cut.at, [w, h] = cut.full, [sw, sh] = cut.safe;
+  return <div className="wel" role="dialog" aria-modal="true" aria-label={film.title} tabIndex={-1} ref={root} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}>
+    <div className="wel-film" style={{ '--ratio': w / h, '--by-w': w / sw, '--by-h': w / sh, '--btn': width }} onClick={quiet && mode === 'play' ? toggleSound : undefined}>
+      <video ref={video} src={cut.src} preload="auto" playsInline disablePictureInPicture disableRemotePlayback onLoadedMetadata={loaded} onEnded={() => { setMode('end'); setStep(2); }} onError={onFail} />
       {step > 0 && <button type="button" className={`btn wel-go ${step > 1 ? 'is-on' : ''}`} style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` }} onClick={onClose}>¡{film.end}!</button>}
     </div>
     {mode === 'wait' && <button type="button" className="wel-play" onClick={start} aria-label="Ver el video"><Icon name="play" size={44} /></button>}
