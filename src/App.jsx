@@ -10,6 +10,9 @@ const loadApp = () => import('./MainApp');
 const MainApp = lazy(loadApp);
 const ExamTake = lazy(() => import('./features/exams/ExamTake'));
 
+// Quien ya tiene la sesión guardada no espera a que se confirme: la app se descarga mientras tanto.
+try { if (Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k))) loadApp().catch(() => {}); } catch { /* sin almacenamiento se carga al entrar */ }
+
 const params = () => { try { return new URLSearchParams(window.location.search); } catch { return new URLSearchParams(); } };
 
 // ?aporte=CODIGO   el alumno responde un aporte (sin cuenta)

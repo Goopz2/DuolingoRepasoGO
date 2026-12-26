@@ -14,16 +14,32 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 const live = new Set();
 let frame = 0;
 let last = 0;
+// En equipos lentos cada mascota se dibuja la mitad de las veces (unas 30 por segundo), por turnos.
+// El movimiento va por el reloj, así que dura lo mismo; lo que se gana queda para la app.
+let calm = false;
+let slow = 0; // cuadros lentos menos cuadros a tiempo, de los últimos segundos
+const HALF = 0.03;
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const gap = (now - last) / 1000;
+  const dt = Math.min(0.1, gap);
   last = now;
-  live.forEach((step) => step(dt));
+  if (!calm && gap < 0.25) { slow = Math.max(0, slow + (gap > 0.021 ? 1 : -1)); calm = slow > 60; }
+  live.forEach((it) => {
+    it.wait += dt;
+    if (calm && it.wait < HALF) return;
+    // Lo que queda tapado por una lección u otra pantalla descansa
+    it.look -= it.wait;
+    if (it.look <= 0) { it.look = 0.3; it.hidden = !it.inLayer && !!document.querySelector('.layer'); }
+    if (!it.hidden) it.step(it.wait);
+    it.wait = 0;
+  });
   frame = live.size ? requestAnimationFrame(loop) : 0;
 }
-function start(step) {
-  live.add(step);
+function start(step, svg) {
+  const it = { step, wait: (live.size % 2) * 0.016, look: 0, hidden: false, inLayer: !!svg.closest('.layer') };
+  live.add(it);
   if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
-  return () => live.delete(step);
+  return () => live.delete(it);
 }
 
 // Dibuja la plantilla una vez y después solo toca los atributos que cambian.
@@ -143,7 +159,9 @@ class Stage {
 
   step(dt) {
     if (this.alive) this.watch();
+    const clock = this.player.clock;
     const skeleton = this.player.tick(dt);
+    if (this.player.clock === clock && !this.sparks?.list.length) return; // en pantallas de 120 Hz, entre paso y paso no cambia nada
     if ((this.alive || this.pace) && this.player.name !== this.now) {
       const before = `${this.prop}|${JSON.stringify([this.wear.p?.hat, this.wear.t?.hat])}`;
       this.adapt(this.player.name);
@@ -158,6 +176,8 @@ class Stage {
       if (!nodes) continue;
       const old = this.values[key] || (this.values[key] = {});
       const next = out[key];
+      // Lo que no se ve solo se apaga: el resto se pone al día cuando vuelve a aparecer
+      if (next.display === 'none') { if (old.display !== 'none') { old.display = 'none'; nodes.forEach((n) => n.setAttribute('display', 'none')); } continue; }
       for (const a in next) if (old[a] !== next[a]) { old[a] = next[a]; nodes.forEach((n) => n.setAttribute(a, next[a])); }
     }
     const now = `${order}|${toyOrder}|${overOrder}`;
@@ -185,7 +205,8 @@ export default function Mascot({ clip, outfit, className = '', box, title, alive
   const view = box || CLIPS[clip].box;
 
   useEffect(() => {
-    const s = new Stage(svg.current, clip, uid, worn, alive, pace);
+    const node = svg.current;
+    const s = new Stage(node, clip, uid, worn, alive, pace);
     stage.current = s;
     if (stageRef) stageRef.current = s;
     if (import.meta.env.DEV) svg.current.stage = s; // para las pruebas
@@ -195,7 +216,7 @@ export default function Mascot({ clip, outfit, className = '', box, title, alive
     if (still()) return end;
     let stop = null;
     const watch = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !stop) stop = start((dt) => s.step(dt));
+      if (e.isIntersecting && !stop) stop = start((dt) => s.step(dt), node);
       else if (!e.isIntersecting && stop) { stop(); stop = null; }
     }, { rootMargin: '80px' });
     watch.observe(svg.current);

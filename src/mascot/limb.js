@@ -5,28 +5,38 @@ import { pt } from './svg.js';
 
 const RAD = Math.PI / 180;
 const ramp = (v, a, b) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const dist = (a, b) => { const x = b[0] - a[0]; const y = b[1] - a[1]; return Math.sqrt(x * x + y * y); };
 
 const n2 = (v) => Math.round(v * 100) / 100;
-const p2 = (p) => `${n2(p[0])} ${n2(p[1])}`;
 // Curva suave que pasa por todos los puntos. Entre cada par traza un arco casi de círculo, así no se notan los tramos.
+// Es lo que más se repite en cada cuadro: va con números sueltos, sin crear listas intermedias.
 export const curve = (P, closed = true) => {
   const n = P.length;
-  const at = (i) => (closed ? P[(i + n) % n] : P[clamp(i, 0, n - 1)]);
-  const lean = P.map((b, i) => {
-    const [a, c] = [at(i - 1), at(i + 1)];
-    const [l1, l2] = [dist(a, b), dist(b, c)];
-    const [k1, k2] = [l1 ? l2 / l1 : 0, l2 ? l1 / l2 : 0];
-    const t = l1 && l2 ? [(b[0] - a[0]) * k1 + (c[0] - b[0]) * k2, (b[1] - a[1]) * k1 + (c[1] - b[1]) * k2] : [c[0] - a[0], c[1] - a[1]];
-    const m = Math.hypot(...t) || 1;
-    return [t[0] / m, t[1] / m];
-  });
-  let d = `M${p2(P[0])}`;
-  for (let i = 0; i < (closed ? n : n - 1); i += 1) {
-    const [b, c, u, v] = [P[i], at(i + 1), lean[i], lean[(i + 1) % n]];
-    const turned = Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1));
-    const h = dist(b, c) / (3 * Math.cos(Math.min(turned, 2) / 4) ** 2);
-    d += `C${p2([b[0] + u[0] * h, b[1] + u[1] * h])} ${p2([c[0] - v[0] * h, c[1] - v[1] * h])} ${p2(c)}`;
+  const lx = new Array(n); const ly = new Array(n); const len = new Array(n); // dirección en cada punto y distancia al siguiente
+  for (let i = 0; i < n; i += 1) len[i] = dist(P[i], P[i + 1 < n ? i + 1 : closed ? 0 : i]);
+  for (let i = 0; i < n; i += 1) {
+    const b = P[i];
+    const a = P[i > 0 ? i - 1 : closed ? n - 1 : 0];
+    const c = P[i + 1 < n ? i + 1 : closed ? 0 : i];
+    const l1 = i > 0 ? len[i - 1] : closed ? len[n - 1] : 0;
+    const l2 = len[i];
+    let x = c[0] - a[0]; let y = c[1] - a[1];
+    if (l1 && l2) {
+      const k1 = l2 / l1; const k2 = l1 / l2;
+      x = (b[0] - a[0]) * k1 + (c[0] - b[0]) * k2; y = (b[1] - a[1]) * k1 + (c[1] - b[1]) * k2;
+    }
+    const m = Math.sqrt(x * x + y * y) || 1;
+    lx[i] = x / m; ly[i] = y / m;
+  }
+  let d = `M${n2(P[0][0])} ${n2(P[0][1])}`;
+  const end = closed ? n : n - 1;
+  for (let i = 0; i < end; i += 1) {
+    const j = i + 1 < n ? i + 1 : 0;
+    const b = P[i]; const c = P[j];
+    const turned = Math.acos(clamp(lx[i] * lx[j] + ly[i] * ly[j], -1, 1));
+    const cos = Math.cos(Math.min(turned, 2) / 4);
+    const h = len[i] / (3 * cos * cos);
+    d += `C${n2(b[0] + lx[i] * h)} ${n2(b[1] + ly[i] * h)} ${n2(c[0] - lx[j] * h)} ${n2(c[1] - ly[j] * h)} ${n2(c[0])} ${n2(c[1])}`;
   }
   return closed ? `${d}Z` : d;
 };
@@ -72,7 +82,17 @@ export function limb(line, { half, hand, thumb = 0, from = 0, cuff: sleeve = 1.4
   const wide = (i) => mix(half, hand, ramp(run[i], total - hand * 3.4, total - hand * 1.2));
   const out = (i, s) => { const t = dir(i); const w = wide(i); return [line[i][0] + t[1] * w * s, line[i][1] - t[0] * w * s]; };
   // Por dentro del codo la orilla se cruza consigo misma: esos puntos sobran
-  const near = (p) => { let best = 1e9; for (let i = 1; i < n; i += 1) { const [a, b] = [line[i - 1], line[i]]; const l = dist(a, b) ** 2 || 1; best = Math.min(best, dist(p, mix2(a, b, clamp(((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l, 0, 1)))); } return best; };
+  const near = ([px, py]) => {
+    let best = 1e18;
+    for (let i = 1; i < n; i += 1) {
+      const a = line[i - 1]; const b = line[i];
+      const dx = b[0] - a[0]; const dy = b[1] - a[1];
+      const k = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      const x = a[0] + dx * k - px; const y = a[1] + dy * k - py;
+      best = Math.min(best, x * x + y * y);
+    }
+    return Math.sqrt(best);
+  };
   const edge = (s, stop) => line.map((_, i) => ({ p: out(i, s), u: run[i], i })).filter(({ p, i, u }) => i >= from && total - u > stop && near(p) > half - 0.5);
   const t = dir(n - 1);
   // Más atrás de la mano, el eje es el del propio brazo: el pulgar se dobla con él

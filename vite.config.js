@@ -1,5 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
+
+const local = (file) => fileURLToPath(new URL(file, import.meta.url));
 
 // En desarrollo sirve /api/generate-course con la misma función que usa Netlify,
 // para probar la generación con IA usando solo `npm run dev`.
@@ -41,6 +44,11 @@ function netlifyFunctionsInDev() {
 
 export default defineConfig({
   plugins: [react(), netlifyFunctionsInDev()],
+  // Partes de Supabase que la app no usa: se cambian por un reemplazo mínimo para no descargarlas
+  resolve: { alias: {
+    '@supabase/realtime-js': local('./src/lib/sin-uso/supabase-realtime.js'),
+    '@supabase/storage-js': local('./src/lib/sin-uso/supabase-storage.js')
+  } },
   build: {
     target: 'es2020',
     // Los cursos van en su propio archivo: se guardan aparte y solo se bajan al entrar.
